@@ -12,7 +12,6 @@ import {
   Mail,
   MapPin,
   MessageCircle,
-  ShieldCheck,
   UserCircle,
   UserPlus,
 } from "lucide-react";
@@ -122,10 +121,12 @@ export default function ProfilePage() {
               </div>
             </div>
             <div className="flex flex-wrap gap-2">
-              <span className={`ui-chip ${isMember ? "border-indigo-100 bg-indigo-50 text-indigo-700" : account.isAuthorized ? "border-emerald-100 bg-emerald-50 text-emerald-700" : "border-amber-100 bg-amber-50 text-amber-700"}`}>
-                {isMember ? <MessageCircle className="h-4 w-4" /> : <ShieldCheck className="h-4 w-4" />}
-                {isMember ? "Member" : account.isAuthorized ? account.badgeLabel || "Verified club" : "Pending verification"}
-              </span>
+              {(isMember || account.isAuthorized) && (
+                <span className={`ui-chip ${isMember ? "border-indigo-100 bg-indigo-50 text-indigo-700" : "border-blue-100 bg-blue-50 text-blue-700"}`}>
+                  {isMember ? <MessageCircle className="h-4 w-4" /> : <BadgeCheck className="h-4 w-4 fill-blue-500 text-white" />}
+                  {isMember ? "Member" : "Verified club"}
+                </span>
+              )}
               <button onClick={logout} className="ui-button ui-button-ghost inline-flex min-h-9 items-center gap-2 px-3 text-xs">
                 <LogOut className="h-4 w-4" />
                 Logout

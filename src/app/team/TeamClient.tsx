@@ -120,7 +120,7 @@ export default function TeamClient({ initialMembers }: Props) {
           <PageHeader
             title={
               <span className="ui-heading-row">
-                <span>Team Across The</span>
+                <span>Team</span>{" "}
                 <span className="ui-title-accent">IIITians Network</span>
               </span>
             }

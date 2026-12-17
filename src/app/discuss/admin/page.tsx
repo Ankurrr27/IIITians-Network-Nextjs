@@ -13,6 +13,7 @@ import {
   XCircle,
   AlertCircle,
   Sparkles,
+  BadgeCheck,
   Plus,
   Pin,
   Pencil,
@@ -407,17 +408,21 @@ export default function DiscussAdminPage() {
           ) : (
             <div className="overflow-x-auto border-y border-slate-200">
               <div className="min-w-[1220px]">
-                <div className="grid grid-cols-[minmax(240px,1.1fr)_minmax(180px,0.9fr)_150px_170px_minmax(390px,1.6fr)] border-b border-slate-200 bg-slate-50 px-3 py-2.5 text-[10px] font-bold uppercase tracking-wide text-slate-500">
+                <div className="grid grid-cols-[minmax(240px,1.1fr)_minmax(180px,0.9fr)_150px_minmax(390px,1.6fr)] border-b border-slate-200 bg-slate-50 px-3 py-2.5 text-[10px] font-bold uppercase tracking-wide text-slate-500">
                   <div>Club</div>
                   <div>Contact</div>
                   <div>Role</div>
-                  <div>Status</div>
                   <div className="text-right">Actions</div>
                 </div>
                 {accounts.map((account) => (
-                  <div key={account._id} className="grid grid-cols-[minmax(240px,1.1fr)_minmax(180px,0.9fr)_150px_170px_minmax(390px,1.6fr)] items-center gap-4 border-b-2 border-slate-200 px-3 py-4 last:border-b-0 hover:bg-slate-50/70">
+                  <div key={account._id} className="grid grid-cols-[minmax(240px,1.1fr)_minmax(180px,0.9fr)_150px_minmax(390px,1.6fr)] items-center gap-4 border-b-2 border-slate-200 px-3 py-4 last:border-b-0 hover:bg-slate-50/70">
                     <div className="min-w-0">
-                      <div className="text-sm font-bold text-slate-900">{account.clubName}</div>
+                      <div className="flex min-w-0 items-center gap-1.5">
+                        <div className="min-w-0 break-words text-sm font-bold text-slate-900">{account.clubName}</div>
+                        {account.isAuthorized && (
+                          <BadgeCheck className="h-4 w-4 shrink-0 fill-blue-500 text-white" aria-label="Verified club" />
+                        )}
+                      </div>
                       <div className="mt-1 flex flex-wrap gap-2 text-xs text-slate-500">
                         <span className="inline-flex items-center gap-1">
                           <Building2 className="h-3.5 w-3.5" />
@@ -445,13 +450,6 @@ export default function DiscussAdminPage() {
                         ))}
                       </select>
                     </div>
-                    <div>
-                      <span className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase ring-1 ${
-                        account.isAuthorized ? "bg-emerald-50 text-emerald-700 ring-emerald-100" : "bg-amber-50 text-amber-700 ring-amber-100"
-                      }`}>
-                        {account.badgeLabel || (account.isAuthorized ? "Verified" : "Pending")}
-                      </span>
-                    </div>
                     <div className="flex flex-nowrap justify-end gap-1.5">
                       <button
                         type="button"
@@ -473,7 +471,7 @@ export default function DiscussAdminPage() {
                         disabled={savingId === account._id}
                         onClick={() => updateAccount(account._id, {
                           isAuthorized: !account.isAuthorized,
-                          badgeLabel: !account.isAuthorized ? account.badgeLabel || "Verified by network" : "Pending verification",
+                          badgeLabel: account.isAuthorized ? "" : "Verified by network",
                         })}
                         className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md bg-slate-900 px-2.5 py-1.5 text-xs font-semibold text-white transition hover:bg-slate-800 disabled:opacity-50"
                       >
@@ -534,9 +532,9 @@ export default function DiscussAdminPage() {
                   </div>
                   <div className="divide-y divide-slate-200">
                     {adminPinnedPosts.map((post) => (
-                      <article key={post._id} className="border-l-2 border-amber-400 py-4 pl-4 first:pt-2 last:pb-2">
-                        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-                          <div className="max-w-3xl space-y-3">
+                      <article key={post._id} className="rounded-2xl border border-amber-200 bg-amber-50/20 p-3 shadow-sm sm:p-4">
+                        <div className="flex min-w-0 flex-col gap-4 lg:flex-row lg:items-start">
+                          <div className="min-w-0 flex-1 space-y-3">
                             <div className="flex flex-wrap items-center gap-2">
                               <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-white">
                                 <Pin className="h-3.5 w-3.5 fill-white" /> Pinned
@@ -550,8 +548,8 @@ export default function DiscussAdminPage() {
                               )}
                               {post.isFeatured && <span className="rounded-full bg-sky-50 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-sky-700">Featured</span>}
                             </div>
-                            <h3 className="text-lg font-semibold text-slate-900">{post.title}</h3>
-                            <p className="text-sm leading-relaxed text-slate-600">{post.description}</p>
+                            <h3 className="break-words text-lg font-semibold text-slate-900">{post.title}</h3>
+                            <p className="break-words text-sm leading-relaxed text-slate-600">{post.description}</p>
                             {post.banner?.url && (
                               <button type="button" onClick={() => openBannerPreview(post.banner!.url!, post.title)} className="group relative flex h-44 w-full items-center justify-center overflow-hidden rounded-xl bg-slate-950 ring-1 ring-amber-200">
                                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -562,40 +560,42 @@ export default function DiscussAdminPage() {
                                 </span>
                               </button>
                             )}
-                            <p className="text-xs text-slate-500 font-semibold">
+                            <p className="break-words text-xs font-semibold text-slate-600">
                               Submitted by: {post.contactName || "Unknown"}
                               {post.contactPhone ? ` · Contact: ${post.contactPhone}` : ""}
                               {post.contactEmail ? ` · Email: ${post.contactEmail}` : ""}
                               {post.createdAt && ` · Posted: ${new Date(post.createdAt).toLocaleDateString()}`}
                             </p>
                           </div>
-                          <div className="flex flex-col gap-2 shrink-0">
-                            <div className="flex flex-wrap gap-2">
+                          <div className="w-full space-y-2 lg:w-96 lg:flex-none">
+                            <div className="grid grid-cols-3 gap-1.5 rounded-xl bg-slate-50 p-1">
                               {statusOptions.map((status) => (
                                 <button key={status} type="button" disabled={savingId === post._id} onClick={() => updateStatus(post._id, status)}
-                                  className={`rounded-full px-3 py-1.5 text-xs font-semibold capitalize transition cursor-pointer ${
+                                  aria-pressed={post.status === status}
+                                  className={`min-h-9 rounded-lg px-2 py-1.5 text-[11px] font-semibold capitalize transition cursor-pointer ${
                                     post.status === status ? "bg-slate-900 text-white" : "bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-slate-100"
                                   }`}>{status}</button>
                               ))}
                             </div>
-                            <div className="flex gap-2">
+                            <div className="grid grid-cols-2 gap-2">
                               <button type="button" disabled={savingId === post._id} onClick={() => openPostEditor(post)}
-                                className="inline-flex items-center justify-center gap-1.5 rounded-full bg-white px-3 py-2 text-xs font-bold text-slate-700 ring-1 ring-slate-200 transition hover:bg-slate-100 disabled:opacity-50">
+                                className="inline-flex min-h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-white px-3 py-2 text-xs font-semibold text-slate-700 ring-1 ring-slate-200 transition hover:bg-slate-100 disabled:opacity-50">
                                 <Pencil className="h-3.5 w-3.5" /> Edit
                               </button>
                               <button type="button" disabled={savingId === post._id}
                                 onClick={() => updatePostFeatured(post._id, !post.isFeatured)}
-                                className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-full px-3 py-2 text-xs font-bold transition cursor-pointer disabled:opacity-50 ${post.isFeatured ? "bg-sky-600 text-white hover:bg-sky-700" : "bg-white text-sky-700 ring-1 ring-sky-200 hover:bg-sky-50"}`}>
-                                <Sparkles className="h-4 w-4" /> {post.isFeatured ? "Unfeature" : "Feature"}
+                                className={`inline-flex min-h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-xs font-semibold transition cursor-pointer disabled:opacity-50 ${post.isFeatured ? "bg-sky-600 text-white hover:bg-sky-700" : "bg-white text-sky-700 ring-1 ring-sky-200 hover:bg-sky-50"}`}>
+                                <Sparkles className="h-3.5 w-3.5" /> {post.isFeatured ? "Unfeature" : "Feature"}
                               </button>
                               <button type="button" disabled={savingId === post._id}
                                 onClick={() => updatePostPin(post._id, false)}
-                                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-amber-500 px-4 py-2 text-sm font-bold text-white transition hover:bg-amber-600 cursor-pointer disabled:opacity-50">
-                                <Pin className="h-4 w-4 fill-white" /> Unpin Post
+                                className="inline-flex min-h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-amber-500 px-3 py-2 text-xs font-semibold text-white transition hover:bg-amber-600 disabled:opacity-50">
+                                <Pin className="h-3.5 w-3.5 fill-white" /> Unpin
                               </button>
                               <button type="button" disabled={savingId === post._id} onClick={() => deletePost(post._id)}
-                                className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-700 transition hover:bg-rose-100 disabled:opacity-50 cursor-pointer">
-                                <Trash2 className="h-4 w-4" />
+                                aria-label={`Delete ${post.title}`}
+                                className="inline-flex min-h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 transition hover:bg-rose-100 disabled:opacity-50">
+                                <Trash2 className="h-3.5 w-3.5" /> Delete
                               </button>
                             </div>
                           </div>
@@ -618,9 +618,9 @@ export default function DiscussAdminPage() {
                   )}
                   <div className="divide-y divide-slate-200">
                     {adminRegularPosts.map((post) => (
-                      <article key={post._id} className="py-4 first:pt-2 last:pb-2">
-                        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-                          <div className="max-w-3xl space-y-3">
+                      <article key={post._id} className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
+                        <div className="flex min-w-0 flex-col gap-4 lg:flex-row lg:items-start">
+                          <div className="min-w-0 flex-1 space-y-3">
                             <div className="flex flex-wrap items-center gap-2">
                               <StatusPill status={post.status} />
                               <span className="rounded-full bg-white px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-600 ring-1 ring-slate-200">{post.type}</span>
@@ -631,8 +631,8 @@ export default function DiscussAdminPage() {
                               )}
                               {post.isFeatured && <span className="rounded-full bg-sky-50 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-sky-700">Featured</span>}
                             </div>
-                            <h3 className="text-lg font-semibold text-slate-900">{post.title}</h3>
-                            <p className="text-sm leading-relaxed text-slate-600">{post.description}</p>
+                            <h3 className="break-words text-lg font-semibold text-slate-900">{post.title}</h3>
+                            <p className="break-words text-sm leading-relaxed text-slate-600">{post.description}</p>
                             {post.banner?.url && (
                               <button type="button" onClick={() => openBannerPreview(post.banner!.url!, post.title)} className="group relative flex h-44 w-full items-center justify-center overflow-hidden rounded-xl bg-slate-950 ring-1 ring-slate-200">
                                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -643,40 +643,42 @@ export default function DiscussAdminPage() {
                                 </span>
                               </button>
                             )}
-                            <p className="text-xs text-slate-500 font-semibold">
+                            <p className="break-words text-xs font-semibold text-slate-600">
                               Submitted by: {post.contactName || "Unknown"}
                               {post.contactPhone ? ` · Contact: ${post.contactPhone}` : ""}
                               {post.contactEmail ? ` · Email: ${post.contactEmail}` : ""}
                               {post.createdAt && ` · Posted: ${new Date(post.createdAt).toLocaleDateString()}`}
                             </p>
                           </div>
-                          <div className="flex flex-col gap-2 shrink-0">
-                            <div className="flex flex-wrap gap-2">
+                          <div className="w-full space-y-2 lg:w-96 lg:flex-none">
+                            <div className="grid grid-cols-3 gap-1.5 rounded-xl bg-slate-50 p-1">
                               {statusOptions.map((status) => (
                                 <button key={status} type="button" disabled={savingId === post._id} onClick={() => updateStatus(post._id, status)}
-                                  className={`rounded-full px-3 py-1.5 text-xs font-semibold capitalize transition cursor-pointer ${
+                                  aria-pressed={post.status === status}
+                                  className={`min-h-9 rounded-lg px-2 py-1.5 text-[11px] font-semibold capitalize transition cursor-pointer ${
                                     post.status === status ? "bg-slate-900 text-white" : "bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-slate-100"
                                   }`}>{status}</button>
                               ))}
                             </div>
-                            <div className="flex gap-2">
+                            <div className="grid grid-cols-2 gap-2">
                               <button type="button" disabled={savingId === post._id} onClick={() => openPostEditor(post)}
-                                className="inline-flex items-center justify-center gap-1.5 rounded-full bg-white px-3 py-2 text-xs font-bold text-slate-700 ring-1 ring-slate-200 transition hover:bg-slate-100 disabled:opacity-50">
+                                className="inline-flex min-h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-white px-3 py-2 text-xs font-semibold text-slate-700 ring-1 ring-slate-200 transition hover:bg-slate-100 disabled:opacity-50">
                                 <Pencil className="h-3.5 w-3.5" /> Edit
                               </button>
                               <button type="button" disabled={savingId === post._id}
                                 onClick={() => updatePostFeatured(post._id, !post.isFeatured)}
-                                className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-full px-3 py-2 text-xs font-bold transition cursor-pointer disabled:opacity-50 ${post.isFeatured ? "bg-sky-600 text-white hover:bg-sky-700" : "bg-white text-sky-700 ring-1 ring-sky-200 hover:bg-sky-50"}`}>
-                                <Sparkles className="h-4 w-4" /> {post.isFeatured ? "Unfeature" : "Feature"}
+                                className={`inline-flex min-h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-xs font-semibold transition cursor-pointer disabled:opacity-50 ${post.isFeatured ? "bg-sky-600 text-white hover:bg-sky-700" : "bg-white text-sky-700 ring-1 ring-sky-200 hover:bg-sky-50"}`}>
+                                <Sparkles className="h-3.5 w-3.5" /> {post.isFeatured ? "Unfeature" : "Feature"}
                               </button>
                               <button type="button" disabled={savingId === post._id}
                                 onClick={() => updatePostPin(post._id, true)}
-                                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-bold text-slate-700 ring-1 ring-slate-300 transition hover:bg-amber-50 hover:text-amber-700 hover:ring-amber-300 cursor-pointer disabled:opacity-50">
-                                <Pin className="h-4 w-4" /> Pin to Top
+                                className="inline-flex min-h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-white px-3 py-2 text-xs font-semibold text-slate-700 ring-1 ring-slate-300 transition hover:bg-amber-50 hover:text-amber-700 hover:ring-amber-300 disabled:opacity-50">
+                                <Pin className="h-3.5 w-3.5" /> Pin to Top
                               </button>
                               <button type="button" disabled={savingId === post._id} onClick={() => deletePost(post._id)}
-                                className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-700 transition hover:bg-rose-100 disabled:opacity-50 cursor-pointer">
-                                <Trash2 className="h-4 w-4" />
+                                aria-label={`Delete ${post.title}`}
+                                className="inline-flex min-h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 transition hover:bg-rose-100 disabled:opacity-50">
+                                <Trash2 className="h-3.5 w-3.5" /> Delete
                               </button>
                             </div>
                           </div>

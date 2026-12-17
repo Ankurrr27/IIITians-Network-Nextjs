@@ -154,11 +154,11 @@ export default function PlacementAnalytics({
 
           {hasPlacementRate && (
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="p-4">
-              <span className="flex items-center gap-1 text-[9px] font-black uppercase tracking-wider text-slate-400">
+              <span className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-slate-600">
                 <Percent className="h-3 w-3 text-indigo-600" /> Placed
               </span>
               <div className="mt-1.5 flex items-center justify-between">
-                <p className="text-xl font-black tracking-tight text-slate-900">{currentSummary.placementRate.toFixed(1)}%</p>
+                <p className="text-xl font-black tracking-tight text-slate-950">{currentSummary.placementRate.toFixed(1)}%</p>
                 <div className="relative flex h-10 w-10 shrink-0 items-center justify-center">
                   <svg viewBox="0 0 56 56" className="absolute h-full w-full -rotate-90">
                     <circle cx="28" cy="28" r="23" className="stroke-slate-100 fill-none" strokeWidth="4" />
@@ -167,7 +167,7 @@ export default function PlacementAnalytics({
                       strokeDashoffset={(2 * Math.PI * 23) * (1 - currentSummary.placementRate / 100)}
                       strokeLinecap="round" />
                   </svg>
-                  <span className="text-[9px] font-black text-indigo-700">{Math.round(currentSummary.placementRate)}%</span>
+                  <span className="text-[10px] font-black text-indigo-800">{Math.round(currentSummary.placementRate)}%</span>
                 </div>
               </div>
             </motion.div>
@@ -175,29 +175,29 @@ export default function PlacementAnalytics({
 
           {hasHighestPkg && (
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.04 }} className="p-4">
-              <span className="flex items-center gap-1 text-[9px] font-black uppercase tracking-wider text-slate-400">
+              <span className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-slate-600">
                 <Award className="h-3 w-3 text-rose-500" /> Offer
                 <span className="ml-auto rounded-full bg-rose-50 px-1.5 py-0.5 text-[8px] font-black text-rose-700">MAX</span>
               </span>
               <p className="mt-1.5 text-xl font-black tracking-tight text-slate-900">{formatLpa(currentSummary.highestPackage)}</p>
-              <p className="mt-0.5 text-[9px] font-bold text-rose-600/70 truncate">{currentSummary.topBranch?.branch ?? "All branches"}</p>
+              <p className="mt-0.5 truncate text-[10px] font-semibold text-rose-700">{currentSummary.topBranch?.branch ?? "All branches"}</p>
             </motion.div>
           )}
 
           {hasAvgPkg && (
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.08 }} className="p-4">
-              <span className="flex items-center gap-1 text-[9px] font-black uppercase tracking-wider text-slate-400">
+              <span className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-slate-600">
                 <Briefcase className="h-3 w-3 text-emerald-500" /> Avg Pkg
                 <span className="ml-auto rounded-full bg-emerald-50 px-1.5 py-0.5 text-[8px] font-black text-emerald-700">MEAN</span>
               </span>
               <p className="mt-1.5 text-xl font-black tracking-tight text-slate-900">{formatLpa(currentSummary.averagePackage)}</p>
-              <p className="mt-0.5 text-[9px] font-bold text-emerald-600/70">{currentSummary.branchCount} branches</p>
+              <p className="mt-0.5 text-[10px] font-semibold text-emerald-700">{currentSummary.branchCount} branches</p>
             </motion.div>
           )}
 
           {hasMedianPkg && (
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.12 }} className="p-4">
-              <span className="flex items-center gap-1 text-[9px] font-black uppercase tracking-wider text-slate-400">
+              <span className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-slate-600">
                 <TrendingUp className="h-3 w-3 text-amber-500" /> Median
                 <span className="ml-auto rounded-full bg-amber-50 px-1.5 py-0.5 text-[8px] font-black text-amber-700">MED</span>
               </span>
@@ -279,43 +279,45 @@ export default function PlacementAnalytics({
         <motion.div 
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="border-y border-slate-200 py-4"
+          className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4"
         >
-          <div className="mb-3 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">
-            <TrendingUp className="h-3.5 w-3.5 text-indigo-600" />
+          <div className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.12em] text-slate-700">
+            <TrendingUp className="h-4 w-4 text-indigo-700" />
             Year-by-Year
           </div>
-          <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar sm:grid sm:grid-cols-3 sm:gap-3 md:grid-cols-4 lg:grid-cols-5">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3">
             {summaries.map((s) => (
               <div 
                 key={s.year} 
-                className={`shrink-0 border-l px-3 py-1.5 sm:w-auto ${
+                className={`min-w-0 rounded-xl border p-3 ${
                   s.year === year 
-                    ? "border-indigo-600"
-                    : "border-slate-200"
+                    ? "border-indigo-300 bg-indigo-50/70"
+                    : "border-slate-200 bg-slate-50/70"
                 }`}
               >
-                <div className="flex items-center justify-between">
-                  <span className={`text-sm font-semibold ${s.year === year ? "text-indigo-700" : "text-slate-900"}`}>{s.year}</span>
-                  <span className="text-[9px] font-medium text-slate-400">{s.branchCount} branches</span>
+                <div className="flex items-center justify-between gap-2">
+                  <span className={`text-base font-bold ${s.year === year ? "text-indigo-800" : "text-slate-950"}`}>{s.year}</span>
+                  <span className="whitespace-nowrap rounded-full border border-slate-200 bg-white px-2 py-1 text-[10px] font-semibold text-slate-700">
+                    {s.branchCount} branches
+                  </span>
                 </div>
-                <div className="mt-2 space-y-1 text-xs">
+                <div className="mt-3 grid grid-cols-2 gap-2">
                   {s.averagePackage > 0 && (
-                    <div className="flex justify-between gap-1">
-                      <span className="font-medium text-slate-400">Avg:</span>
-                      <span className="text-slate-800">{s.averagePackage.toFixed(1)}L</span>
+                    <div className="rounded-lg border border-slate-200/80 bg-white px-2.5 py-2">
+                      <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-600">Average</p>
+                      <p className="mt-1 text-sm font-bold tabular-nums text-slate-950">{s.averagePackage.toFixed(1)} LPA</p>
                     </div>
                   )}
                   {s.highestPackage > 0 && (
-                    <div className="flex justify-between gap-1">
-                      <span className="font-medium text-slate-400">Max:</span>
-                      <span className="text-slate-800">{s.highestPackage.toFixed(1)}L</span>
+                    <div className="rounded-lg border border-slate-200/80 bg-white px-2.5 py-2">
+                      <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-600">Highest</p>
+                      <p className="mt-1 text-sm font-bold tabular-nums text-slate-950">{s.highestPackage.toFixed(1)} LPA</p>
                     </div>
                   )}
                   {s.placementRate > 0 && (
-                    <div className="flex justify-between gap-1">
-                      <span className="font-medium text-slate-400">%:</span>
-                      <span className="text-indigo-600">{s.placementRate.toFixed(0)}%</span>
+                    <div className="rounded-lg border border-indigo-100 bg-white px-2.5 py-2">
+                      <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-600">Placed</p>
+                      <p className="mt-1 text-sm font-bold tabular-nums text-indigo-800">{s.placementRate.toFixed(0)}%</p>
                     </div>
                   )}
                 </div>

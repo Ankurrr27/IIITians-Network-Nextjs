@@ -115,7 +115,21 @@ export default function SiteHeader({
   const [isOpen, setIsOpen] = useState(false);
   const [mobileQuickOpen, setMobileQuickOpen] = useState("");
   const [isScrolled, setIsScrolled] = useState(false);
+  const [profilePhoto, setProfilePhoto] = useState("");
+  const [profileEmail, setProfileEmail] = useState("");
   const isSolidNav = isDarkMode || isScrolled;
+
+  useEffect(() => {
+    const syncProfilePhoto = () => {
+      const hasProfileSession = !!localStorage.getItem("legacyProfileToken");
+      setProfilePhoto(hasProfileSession ? localStorage.getItem("legacyProfilePhoto") || "" : "");
+      setProfileEmail(hasProfileSession ? localStorage.getItem("legacyProfileEmail") || "" : "");
+    };
+
+    syncProfilePhoto();
+    window.addEventListener("legacy-profile-updated", syncProfilePhoto);
+    return () => window.removeEventListener("legacy-profile-updated", syncProfilePhoto);
+  }, []);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -140,6 +154,10 @@ export default function SiteHeader({
     setIsOpen(false);
     setMobileQuickOpen("");
   };
+
+  const profileHref = profileEmail
+    ? `/legacy/profile/${encodeURIComponent(profileEmail.split("@")[0])}`
+    : "/legacy/profile";
 
   const headerClass = [
     styles.navbarRoot,
@@ -225,6 +243,23 @@ export default function SiteHeader({
           </div>
 
           <div className={styles.menuButtons}>
+            <a
+              href={profileHref}
+              onClick={(event) => handleLinkClick(event, profileHref)}
+              className={`${styles.profileLink} ${isSolidNav ? styles.profileLinkSolid : styles.profileLinkTop}`}
+              aria-label="Open your legacy profile"
+              title="My legacy profile"
+            >
+              {profilePhoto ? (
+                <img src={profilePhoto} alt="" className={styles.profileAvatar} />
+              ) : (
+                <img
+                  src="/legacy-graduate-avatar.png"
+                  alt=""
+                  className={`${styles.profileAvatar} ${styles.profileAvatarDefault}`}
+                />
+              )}
+            </a>
             {onDocsSidebarToggle && (
               <button
                 type="button"

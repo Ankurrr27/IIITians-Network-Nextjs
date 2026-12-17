@@ -3,29 +3,42 @@ import connectDB from "@/lib/mongoose";
 import DiscussAccount from "@/models/DiscussAccount";
 import bcrypt from "bcryptjs";
 
-const DOMAIN = "@iiitiansnetwork";
-
-function normalizeHandle(value = ""): string {
-  const raw = value.trim().toLowerCase();
-  if (!raw) return "";
-  const handle = raw.includes("@") ? raw.split("@")[0] : raw;
-  const safe = handle.replace(/[^a-z0-9._-]/g, "");
-  return safe ? `${safe}${DOMAIN}` : "";
+function normalizeInstagramHandle(value = ""): string {
+  return value.trim().replace(/^@/, "");
 }
 
 export async function POST(req: NextRequest) {
   try {
     await connectDB();
     const body = await req.json();
-    const { collegeName, clubName, contactName, contactPhone, website, handle, email, password } = body;
+    const collegeName = typeof body.collegeName === "string" ? body.collegeName.trim() : "";
+    const clubName = typeof body.clubName === "string" ? body.clubName.trim() : "";
+    const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+    const handle = typeof body.handle === "string"
+      ? body.handle
+      : typeof body.instagramHandle === "string"
+        ? body.instagramHandle
+        : "";
+    const instagramHandle = normalizeInstagramHandle(handle);
+    const password = typeof body.password === "string" ? body.password : "";
+    const contactName = typeof body.contactName === "string" ? body.contactName.trim() : "";
+    const contactPhone = typeof body.contactPhone === "string" ? body.contactPhone.trim() : "";
+    const website = typeof body.website === "string" ? body.website.trim() : "";
 
-    const normalizedEmail = normalizeHandle(handle || email);
-
-    if (!collegeName || !clubName || !contactName || !normalizedEmail || !password) {
-      return NextResponse.json({ message: "All required fields must be provided" }, { status: 400 });
+    if (
+      !collegeName ||
+      !clubName ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+      !/^[a-zA-Z0-9._]{1,30}$/.test(instagramHandle) ||
+      !password
+    ) {
+      return NextResponse.json(
+        { message: "Enter a valid email, Instagram handle, club name, college, and password" },
+        { status: 400 }
+      );
     }
 
-    const exists = await DiscussAccount.findOne({ email: normalizedEmail });
+    const exists = await DiscussAccount.findOne({ email });
     if (exists) {
       return NextResponse.json({ message: "Discuss account already exists" }, { status: 409 });
     }
@@ -38,7 +51,8 @@ export async function POST(req: NextRequest) {
       contactName,
       contactPhone,
       website,
-      email: normalizedEmail,
+      email,
+      instagramHandle,
       password: hashed,
     });
 
@@ -49,6 +63,7 @@ export async function POST(req: NextRequest) {
         collegeName: account.collegeName,
         clubName: account.clubName,
         contactName: account.contactName,
+        instagramHandle: account.instagramHandle,
         email: account.email,
         isAuthorized: account.isAuthorized,
         createdAt: account.createdAt,

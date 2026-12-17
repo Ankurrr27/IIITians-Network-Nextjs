@@ -1,0 +1,730 @@
+"use client";
+/* eslint-disable react-hooks/set-state-in-effect */
+
+import { useCallback, useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import Image from "next/image";
+import Script from "next/script";
+import { useRouter } from "next/navigation";
+import {
+  BadgeCheck,
+  ExternalLink,
+  ImagePlus,
+  LogOut,
+  Mail,
+  Pencil,
+  Save,
+  UserCircle,
+} from "lucide-react";
+import api from "@/lib/apiClient";
+import type { IAlumni } from "@/types";
+
+type GoogleCredentialResponse = { credential?: string };
+
+declare global {
+  interface Window {
+    google?: {
+      accounts: {
+        id: {
+          initialize: (options: {
+            client_id: string;
+            callback: (response: GoogleCredentialResponse) => void;
+            context: "signin" | "signup";
+          }) => void;
+          renderButton: (
+            target: HTMLElement,
+            options: {
+              theme: "outline";
+              size: "large";
+              text: "signin_with" | "signup_with";
+              shape: "rectangular";
+              logo_alignment: "left";
+              width: number;
+            }
+          ) => void;
+        };
+      };
+    };
+  }
+}
+
+type ProfileForm = {
+  name: string;
+  iiit: string;
+  graduationYear: string;
+  generation: string;
+  branch: string;
+  networkPost: string;
+  currentRole: string;
+  currentCompany: string;
+  location: string;
+  linkedin: string;
+  instagram: string;
+  twitter: string;
+  bio: string;
+  contribution: string;
+};
+
+const emptyForm: ProfileForm = {
+  name: "",
+  iiit: "",
+  graduationYear: "",
+  generation: "",
+  branch: "",
+  networkPost: "",
+  currentRole: "",
+  currentCompany: "",
+  location: "",
+  linkedin: "",
+  instagram: "",
+  twitter: "",
+  bio: "",
+  contribution: "",
+};
+
+function updateNavbarPhoto(photoUrl?: string) {
+  if (photoUrl) localStorage.setItem("legacyProfilePhoto", photoUrl);
+  else localStorage.removeItem("legacyProfilePhoto");
+  window.dispatchEvent(new Event("legacy-profile-updated"));
+}
+
+type ProfileField = {
+  key: keyof ProfileForm;
+  label: string;
+  type?: "text" | "number" | "url";
+  multiline?: boolean;
+  wide?: boolean;
+};
+
+const fieldGroups: Array<{ title: string; description: string; fields: ProfileField[] }> = [
+  {
+    title: "Profile & education",
+    description: "Keep your name, campus, and batch details up to date.",
+    fields: [
+      { key: "name", label: "Full name" },
+      { key: "iiit", label: "College / IIIT" },
+      { key: "generation", label: "Team term or batch" },
+      { key: "graduationYear", label: "Graduation year", type: "number" },
+      { key: "branch", label: "Branch" },
+    ],
+  },
+  {
+    title: "Network & career",
+    description: "Share your network role and what you are working on now.",
+    fields: [
+      { key: "networkPost", label: "Latest network post" },
+      { key: "currentRole", label: "Current role / designation" },
+      { key: "currentCompany", label: "Current company / organization" },
+      { key: "location", label: "Current location" },
+    ],
+  },
+  {
+    title: "Links & story",
+    description: "Add ways to connect and a short introduction.",
+    fields: [
+      { key: "linkedin", label: "LinkedIn profile URL", type: "url", wide: true },
+      { key: "instagram", label: "Instagram profile URL", type: "url", wide: true },
+      { key: "twitter", label: "X / Twitter profile URL", type: "url", wide: true },
+      { key: "bio", label: "About you", multiline: true, wide: true },
+      { key: "contribution", label: "Network contribution", multiline: true, wide: true },
+    ],
+  },
+];
+
+function profileToForm(profile: IAlumni): ProfileForm {
+  return {
+    name: profile.name || "",
+    iiit: profile.iiit || "",
+    graduationYear: profile.graduationYear ? String(profile.graduationYear) : "",
+    generation: profile.generation || "",
+    branch: profile.branch || "",
+    networkPost: profile.networkPost || "",
+    currentRole: profile.currentRole || "",
+    currentCompany: profile.currentCompany || "",
+    location: profile.location || "",
+    linkedin: profile.linkedin || "",
+    instagram: profile.instagram || "",
+    twitter: profile.twitter || "",
+    bio: profile.bio || "",
+    contribution: profile.contribution || "",
+  };
+}
+
+function getErrorMessage(error: unknown, fallback: string) {
+  if (typeof error === "object" && error !== null && "response" in error) {
+    const response = (error as { response?: { data?: { message?: unknown } } }).response;
+    if (typeof response?.data?.message === "string") return response.data.message;
+  }
+  return error instanceof Error ? error.message : fallback;
+}
+
+function getSafeExternalUrl(value?: string) {
+  if (!value) return "";
+  try {
+    const url = new URL(value);
+    return url.protocol === "http:" || url.protocol === "https:" ? url.toString() : "";
+  } catch {
+    return "";
+  }
+}
+
+function ProfileDetail({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3">
+      <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500">{label}</p>
+      <p className="mt-1 break-words text-sm font-semibold text-slate-900">{value}</p>
+    </div>
+  );
+}
+
+export default function LegacyProfilePage() {
+  const router = useRouter();
+  const [profile, setProfile] = useState<IAlumni | null>(null);
+  const [form, setForm] = useState<ProfileForm>(emptyForm);
+  const [isEditing, setIsEditing] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [authenticating, setAuthenticating] = useState(false);
+  const [clientId, setClientId] = useState("");
+  const [scriptReady, setScriptReady] = useState(false);
+  const [configError, setConfigError] = useState("");
+  const [authError, setAuthError] = useState("");
+  const [saveMessage, setSaveMessage] = useState("");
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const googleButtonRef = useRef<HTMLDivElement>(null);
+  const googleInitializedRef = useRef(false);
+  const credentialHandlerRef = useRef<(credential: string) => void>(() => {});
+
+  const handleGoogleCredential = useCallback(async (credential: string) => {
+    setAuthenticating(true);
+    setAuthError("");
+    try {
+      const response = await api.post<{ token: string; profile: IAlumni }>(
+        "/alumni/profile/google",
+        { credential }
+      );
+      localStorage.setItem("legacyProfileToken", response.data.token);
+      localStorage.setItem("legacyProfileEmail", response.data.profile.email);
+      setProfile(response.data.profile);
+      setForm(profileToForm(response.data.profile));
+      setPhotoFile(null);
+      setIsEditing(false);
+      updateNavbarPhoto(response.data.profile.photo?.url);
+      router.replace(`/legacy/profile/${encodeURIComponent(response.data.profile.email.split("@")[0])}`);
+    } catch (error: unknown) {
+      setAuthError(getErrorMessage(error, "Could not sign in with Google."));
+    } finally {
+      setAuthenticating(false);
+    }
+  }, [router]);
+
+  useEffect(() => {
+    credentialHandlerRef.current = handleGoogleCredential;
+  }, [handleGoogleCredential]);
+
+  useEffect(() => {
+    let active = true;
+    api.get("/discuss-accounts/google")
+      .then((response) => {
+        const nextClientId = response.data?.clientId;
+        if (typeof nextClientId !== "string") throw new Error("Google sign-in is not configured.");
+        if (active) setClientId(nextClientId);
+      })
+      .catch((error: unknown) => {
+        if (active) setConfigError(getErrorMessage(error, "Google sign-in is unavailable."));
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    const container = googleButtonRef.current;
+    if (loading || profile || !clientId || !scriptReady || !window.google || !container) return;
+
+    container.replaceChildren();
+    if (!googleInitializedRef.current) {
+      window.google.accounts.id.initialize({
+        client_id: clientId,
+        callback: (response) => {
+          if (response.credential) credentialHandlerRef.current(response.credential);
+        },
+        context: "signin",
+      });
+      googleInitializedRef.current = true;
+    }
+    window.google.accounts.id.renderButton(container, {
+      theme: "outline",
+      size: "large",
+      text: "signin_with",
+      shape: "rectangular",
+      logo_alignment: "left",
+      width: Math.min(400, Math.max(220, container.clientWidth)),
+    });
+  }, [clientId, scriptReady, loading, profile]);
+
+  useEffect(() => {
+    let active = true;
+    const token = localStorage.getItem("legacyProfileToken");
+    if (!token) {
+      setLoading(false);
+      return () => {
+        active = false;
+      };
+    }
+
+    api.get<{ profile: IAlumni }>("/alumni/profile/me", {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then((response) => {
+        if (!active) return;
+        setProfile(response.data.profile);
+        localStorage.setItem("legacyProfileEmail", response.data.profile.email);
+        setForm(profileToForm(response.data.profile));
+        setIsEditing(false);
+        updateNavbarPhoto(response.data.profile.photo?.url);
+      })
+      .catch((error: unknown) => {
+        if (!active) return;
+        const status = (error as { response?: { status?: number } }).response?.status;
+        if (status === 401 || status === 404) {
+          localStorage.removeItem("legacyProfileToken");
+          localStorage.removeItem("legacyProfileEmail");
+          updateNavbarPhoto();
+        }
+        setAuthError(getErrorMessage(error, "Could not load your legacy profile."));
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleFieldChange = (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    setForm((current) => ({ ...current, [event.target.name]: event.target.value }));
+  };
+
+  const handleSave = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const token = localStorage.getItem("legacyProfileToken");
+    if (!token) {
+      setAuthError("Sign in with Google before saving changes.");
+      setProfile(null);
+      return;
+    }
+
+    setSaving(true);
+    setSaveMessage("");
+    setAuthError("");
+    try {
+      const formData = new FormData();
+      Object.entries(form).forEach(([key, value]) => formData.append(key, value));
+      if (photoFile) formData.append("photo", photoFile);
+
+      const response = await api.put<{ message: string; profile: IAlumni }>(
+        "/alumni/profile/me",
+        formData,
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      setProfile(response.data.profile);
+      setForm(profileToForm(response.data.profile));
+      setPhotoFile(null);
+      setIsEditing(false);
+      updateNavbarPhoto(response.data.profile.photo?.url);
+      setSaveMessage(response.data.message);
+    } catch (error: unknown) {
+      setAuthError(getErrorMessage(error, "Could not save your profile changes."));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const logout = () => {
+    localStorage.removeItem("legacyProfileToken");
+    localStorage.removeItem("legacyProfileEmail");
+    updateNavbarPhoto();
+    setProfile(null);
+    setForm(emptyForm);
+    setIsEditing(false);
+    setPhotoFile(null);
+    setSaveMessage("");
+    setAuthError("");
+    router.replace("/legacy/profile");
+  };
+
+  const inputClass =
+    "mt-1.5 min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100";
+  const isTeamMember = profile?.legacyType === "team_member";
+  const educationDetails = profile
+    ? [
+        { label: "College / IIIT", value: profile.iiit },
+        { label: "Branch", value: profile.branch || "" },
+        { label: "Team term / batch", value: profile.generation || "" },
+        { label: "Graduation year", value: profile.graduationYear ? String(profile.graduationYear) : "" },
+      ].filter((detail) => detail.value)
+    : [];
+  const networkDetails = profile
+    ? [
+        { label: "Latest network post", value: profile.networkPost || "" },
+        { label: "Current role", value: profile.currentRole || "" },
+        { label: "Company / organization", value: profile.currentCompany || "" },
+        { label: "Location", value: profile.location || "" },
+      ].filter((detail) => detail.value)
+    : [];
+  const socialLinks = profile
+    ? [
+        { label: "LinkedIn", url: getSafeExternalUrl(profile.linkedin) },
+        { label: "Instagram", url: getSafeExternalUrl(profile.instagram) },
+        { label: "X / Twitter", url: getSafeExternalUrl(profile.twitter) },
+      ].filter((link) => link.url)
+    : [];
+
+  return (
+    <main className="ui-page-bg min-h-screen pb-12 pt-24 text-slate-950 sm:pt-28">
+      <Script
+        src="https://accounts.google.com/gsi/client"
+        strategy="afterInteractive"
+        onReady={() => setScriptReady(true)}
+        onError={() => setConfigError("Google sign-in could not load. Check your connection and try again.")}
+      />
+      <div className="ui-page-shell space-y-5">
+        {loading && (
+          <div className="ui-panel mx-auto h-72 max-w-3xl animate-pulse bg-white" aria-label="Loading profile" />
+        )}
+
+        <section className={`mx-auto max-w-xl ${loading || profile ? "hidden" : ""}`}>
+          <div className="px-1 py-6 sm:px-2 sm:py-10">
+            <div className="flex items-center gap-3">
+              <div className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-2xl bg-indigo-50 p-1.5 ring-1 ring-indigo-100">
+                <Image src="/legacy-graduate-avatar.png" alt="" width={48} height={48} unoptimized className="h-full w-full object-contain" />
+              </div>
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-indigo-600">Network legacy</p>
+                <p className="mt-1 text-sm font-semibold text-slate-700">Secure member access</p>
+              </div>
+            </div>
+
+            <h1 className="mt-8 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">Continue with Google</h1>
+            <p className="mt-3 max-w-xl text-sm leading-6 text-slate-600 sm:text-base">
+              Use the Google account with the same verified email address as your existing legacy profile.
+            </p>
+
+            {(authError || configError) && (
+              <p role="alert" className="mt-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm leading-5 text-rose-700">
+                {authError || configError}
+              </p>
+            )}
+
+            <div className="mt-7 flex min-h-12 justify-center" aria-busy={authenticating}>
+              {clientId && scriptReady ? (
+                <div className={`w-full ${authenticating ? "pointer-events-none opacity-60" : ""}`}>
+                  <div ref={googleButtonRef} className="flex min-h-11 w-full justify-center" />
+                </div>
+              ) : !configError ? (
+                <p className="self-center text-sm font-medium text-slate-500">Loading Google sign-in...</p>
+              ) : null}
+            </div>
+
+            <div className="mt-6 border-l-2 border-indigo-200 pl-4">
+              <p className="text-xs leading-5 text-slate-600">
+                Only an existing profile linked to that email can be opened. Your profile email is verified by Google and cannot be changed here.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {profile && !isEditing && (
+          <section className="ui-panel mx-auto max-w-7xl overflow-hidden">
+            <div className="flex flex-col gap-4 border-b border-indigo-100 bg-gradient-to-br from-indigo-50 via-white to-sky-50 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-7">
+              <div className="flex min-w-0 items-center gap-4">
+                <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-white bg-white text-slate-400 shadow-sm ring-1 ring-indigo-100">
+                  {profile.photo?.url ? (
+                    <Image src={profile.photo.url} alt={`${profile.name} profile`} width={64} height={64} unoptimized className="h-full w-full object-cover" />
+                  ) : (
+                    <UserCircle className="h-10 w-10" />
+                  )}
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-indigo-600">Legacy member</p>
+                  <div className="mt-1 flex flex-wrap items-center gap-2">
+                    <h1 className="break-words text-2xl font-black tracking-tight text-slate-950">{profile.name}</h1>
+                    <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-1 text-[10px] font-bold text-blue-700">
+                      <BadgeCheck className="h-3.5 w-3.5 fill-blue-500 text-white" />
+                      Email verified
+                    </span>
+                  </div>
+                  <p className="mt-1 text-sm font-medium text-slate-600">
+                    {[profile.networkPost, profile.iiit].filter(Boolean).join(" · ")}
+                  </p>
+                  <p className="mt-2 inline-flex max-w-full items-center gap-1.5 break-all text-xs font-medium text-slate-500">
+                    <Mail className="h-3.5 w-3.5 shrink-0" />
+                    {profile.email}
+                  </p>
+                </div>
+              </div>
+              <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setForm(profileToForm(profile));
+                    setPhotoFile(null);
+                    setAuthError("");
+                    setSaveMessage("");
+                    setIsEditing(true);
+                  }}
+                  className="ui-button ui-button-primary inline-flex min-h-10 items-center justify-center gap-2 px-4 text-xs font-bold"
+                >
+                  <Pencil className="h-4 w-4" />
+                  Edit profile
+                </button>
+                <button type="button" onClick={logout} className="ui-button ui-button-ghost inline-flex min-h-10 items-center justify-center gap-2 px-3 text-xs">
+                  <LogOut className="h-4 w-4" />
+                  Sign out
+                </button>
+              </div>
+            </div>
+
+             <div className="space-y-4 p-4 sm:p-6">
+              {saveMessage && (
+                <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
+                  {saveMessage}
+                </p>
+              )}
+              {authError && (
+                <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+                  {authError}
+                </p>
+              )}
+
+              {educationDetails.length > 0 && (
+                <section className="rounded-2xl border border-slate-200 bg-slate-50/60 p-3.5 sm:p-4">
+                  <div className="mb-3">
+                    <h2 className="text-sm font-extrabold text-slate-900">Education & campus</h2>
+                    <p className="mt-1 text-xs leading-5 text-slate-500">The academic details linked to your Legacy profile.</p>
+                  </div>
+                  <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                    {educationDetails.map((detail) => (
+                      <ProfileDetail key={detail.label} label={detail.label} value={detail.value} />
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {networkDetails.length > 0 && (
+                <section className="rounded-2xl border border-slate-200 bg-white p-3.5 sm:p-4">
+                  <div className="mb-3">
+                    <h2 className="text-sm font-extrabold text-slate-900">Network & career</h2>
+                    <p className="mt-1 text-xs leading-5 text-slate-500">Your latest network role and current professional details.</p>
+                  </div>
+                  <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                    {networkDetails.map((detail) => (
+                    <ProfileDetail key={detail.label} label={detail.label} value={detail.value} />
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {!!profile.roleHistory?.length && (
+                <section className="rounded-2xl border border-slate-200 bg-white p-3.5 sm:p-4">
+                  <div className="mb-3">
+                    <h2 className="text-sm font-extrabold text-slate-900">Network history</h2>
+                    <p className="mt-1 text-xs leading-5 text-slate-500">Past teams and positions in the network.</p>
+                  </div>
+                  <div className="space-y-2">
+                    {profile.roleHistory.map((item, index) => (
+                      <div key={`${item.team}-${item.role}-${item.year}-${index}`} className="flex items-start gap-3 rounded-xl bg-slate-50 px-3.5 py-2.5">
+                        <span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-indigo-600 ring-4 ring-indigo-100" />
+                        <div className="min-w-0 flex-1 sm:flex sm:items-center sm:justify-between sm:gap-4">
+                          <div>
+                            <p className="break-words text-sm font-bold text-slate-900">{item.role || "Team member"}</p>
+                            <p className="mt-1 text-xs font-medium text-slate-600">{item.team || "IIITians Network"}</p>
+                          </div>
+                          {item.year && (
+                            <span className="mt-2 inline-flex w-fit shrink-0 rounded-full bg-white px-2.5 py-1 text-[10px] font-bold text-indigo-700 ring-1 ring-indigo-100 sm:mt-0">
+                              {item.year}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {(profile.bio || profile.contribution) && (
+                <section className="grid gap-4 sm:grid-cols-2">
+                  {profile.bio && (
+                    <div className="rounded-2xl border border-slate-200 bg-slate-50/60 p-4 sm:p-5">
+                      <h2 className="text-sm font-extrabold text-slate-900">About</h2>
+                      <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-600">{profile.bio}</p>
+                    </div>
+                  )}
+                  {profile.contribution && (
+                    <div className="rounded-2xl border border-slate-200 bg-slate-50/60 p-4 sm:p-5">
+                      <h2 className="text-sm font-extrabold text-slate-900">Network contribution</h2>
+                      <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-600">{profile.contribution}</p>
+                    </div>
+                  )}
+                </section>
+              )}
+
+              {socialLinks.length > 0 && (
+                <section className="border-t border-slate-200 pt-5">
+                  <h2 className="text-sm font-extrabold text-slate-900">Connect</h2>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {socialLinks.map((link) => (
+                      <a
+                        key={link.label}
+                        href={link.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex min-h-9 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 transition hover:border-indigo-300 hover:text-indigo-700"
+                      >
+                        {link.label}
+                        <ExternalLink className="h-3.5 w-3.5" />
+                      </a>
+                    ))}
+                  </div>
+                </section>
+              )}
+            </div>
+          </section>
+        )}
+
+        {profile && isEditing && (
+          <section className="ui-panel mx-auto max-w-4xl overflow-hidden">
+            <div className="relative flex flex-col gap-4 overflow-hidden border-b border-indigo-100 bg-gradient-to-br from-indigo-50 via-white to-sky-50 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-7 sm:py-6">
+              <div className="absolute -right-10 -top-20 h-56 w-56 rounded-full bg-indigo-100/60 blur-3xl" aria-hidden="true" />
+              <div className="relative flex items-center gap-3">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-indigo-600 text-white shadow-sm shadow-indigo-200">
+                  <UserCircle className="h-6 w-6" />
+                </div>
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-indigo-600">Your account</p>
+                  <h1 className="mt-0.5 text-xl font-black tracking-tight text-slate-950 sm:text-2xl">Edit your legacy profile</h1>
+                  <p className="mt-1 text-sm text-slate-600">Keep your network profile current and easy to find.</p>
+                </div>
+              </div>
+              <div className="relative flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setForm(profileToForm(profile));
+                    setPhotoFile(null);
+                    setIsEditing(false);
+                  }}
+                  className="ui-button ui-button-ghost inline-flex min-h-10 items-center justify-center px-3 text-xs"
+                >
+                  Cancel
+                </button>
+                <button type="button" onClick={logout} className="ui-button ui-button-ghost inline-flex min-h-10 items-center justify-center gap-2 px-3 text-xs">
+                  <LogOut className="h-4 w-4" />
+                  Sign out
+                </button>
+              </div>
+            </div>
+
+            <form onSubmit={handleSave} className="space-y-6 p-5 sm:p-7">
+              <div className="flex flex-col gap-4 rounded-2xl border border-indigo-100 bg-gradient-to-r from-indigo-50/80 to-slate-50 p-4 sm:flex-row sm:items-center">
+                <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-400">
+                  {profile.photo?.url ? (
+                    <Image src={profile.photo.url} alt={`${profile.name} profile`} width={80} height={80} unoptimized className="h-full w-full object-cover" />
+                  ) : (
+                    <UserCircle className="h-10 w-10" />
+                  )}
+                </div>
+                <div className="min-w-0">
+                  <p className="text-sm font-bold text-slate-900">Profile photo</p>
+                  <p className="mt-0.5 text-xs text-slate-500">Shown beside your name on the Legacy page.</p>
+                  <label className="mt-2 inline-flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 transition hover:border-indigo-300 hover:text-indigo-700">
+                    <ImagePlus className="h-4 w-4" />
+                    Choose image
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="sr-only"
+                      onChange={(event) => setPhotoFile(event.target.files?.[0] || null)}
+                    />
+                  </label>
+                  <p className="mt-1 text-xs text-slate-500">{photoFile?.name || "Optional. Maximum 8 MB."}</p>
+                </div>
+                <div className="min-w-0 sm:ml-auto sm:text-right">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-blue-700">
+                    <BadgeCheck className="h-3.5 w-3.5 fill-blue-500 text-white" />
+                    Verified email
+                  </span>
+                  <p className="mt-1.5 break-all text-sm font-semibold text-slate-800">{profile.email}</p>
+                </div>
+              </div>
+
+              {saveMessage && (
+                <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
+                  {saveMessage}
+                </p>
+              )}
+              {authError && (
+                <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+                  {authError}
+                </p>
+              )}
+
+              <div className="space-y-4">
+                {fieldGroups.map((group) => (
+                  <section key={group.title} className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+                    <div className="mb-4 border-b border-slate-100 pb-3">
+                      <h2 className="text-sm font-extrabold text-slate-900">{group.title}</h2>
+                      <p className="mt-1 text-xs leading-5 text-slate-500">{group.description}</p>
+                    </div>
+                    <div className="grid gap-x-4 gap-y-4 sm:grid-cols-2">
+                      {group.fields.map((field) => {
+                        const required = field.key === "name" || field.key === "iiit" ||
+                          (!isTeamMember && ["generation", "branch", "graduationYear"].includes(field.key));
+                        return (
+                          <label key={field.key} className={`block text-sm font-semibold text-slate-700 ${field.wide ? "sm:col-span-2" : ""}`}>
+                            {field.label}
+                            {field.multiline ? (
+                              <textarea
+                                name={field.key}
+                                value={form[field.key]}
+                                onChange={handleFieldChange}
+                                rows={4}
+                                maxLength={field.key === "bio" ? 500 : 800}
+                                className={`${inputClass} min-h-28 resize-y`}
+                              />
+                            ) : (
+                              <input
+                                name={field.key}
+                                type={field.type || "text"}
+                                value={form[field.key]}
+                                onChange={handleFieldChange}
+                                required={required}
+                                min={field.key === "graduationYear" ? 2000 : undefined}
+                                max={field.key === "graduationYear" ? 2100 : undefined}
+                                className={inputClass}
+                              />
+                            )}
+                          </label>
+                        );
+                      })}
+                    </div>
+                  </section>
+                ))}
+              </div>
+
+              <div className="flex flex-col gap-3 border-t border-slate-200 pt-5 sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-xs leading-5 text-slate-500">Your changes will update the information shown on your public Legacy profile.</p>
+                <button type="submit" disabled={saving} className="ui-button ui-button-primary inline-flex min-h-11 w-full items-center justify-center gap-2 text-sm font-bold sm:w-auto sm:px-6">
+                  <Save className="h-4 w-4" />
+                  {saving ? "Saving profile..." : "Save changes"}
+                </button>
+              </div>
+            </form>
+          </section>
+        )}
+      </div>
+    </main>
+  );
+}

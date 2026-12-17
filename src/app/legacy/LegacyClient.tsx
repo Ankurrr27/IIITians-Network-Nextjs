@@ -1043,7 +1043,7 @@ function LegacyEntryCard({
       }`}
     >
       <div className="grid lg:grid-cols-[16rem_minmax(0,1fr)] xl:grid-cols-[18rem_minmax(0,1fr)] ">
-        <div className="relative min-h-68 overflow-hidden bg-slate-50 sm:min-h-72 lg:min-h-[21rem] rounded-none md:rounded-l-2xl">
+        <div className="relative min-h-56 overflow-hidden bg-slate-50 sm:min-h-72 lg:min-h-[21rem] rounded-none md:rounded-l-2xl">
           {entry.photo?.url ? (
             <Image
               src={entry.photo.url}
@@ -1054,7 +1054,7 @@ function LegacyEntryCard({
               unoptimized
             />
           ) : (
-            <div className="flex h-full min-h-72 items-center justify-center bg-gradient-to-br from-indigo-50 to-violet-50 text-7xl font-extrabold text-indigo-200">
+            <div className="flex h-full min-h-56 items-center justify-center bg-gradient-to-br from-indigo-50 to-violet-50 text-7xl font-extrabold text-indigo-200 sm:min-h-72">
               {entry.name?.[0]}
             </div>
           )}
@@ -1062,8 +1062,8 @@ function LegacyEntryCard({
           {/* Mobile-only overlay inside the image container */}
           <div className="absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-black via-black/75 to-transparent p-4 pt-12 flex flex-col justify-end lg:hidden">
             <div className="flex items-end justify-between gap-2">
-              <div>
-                <h3 className="text-lg leading-tight font-black tracking-tight text-white drop-shadow-sm" style={{ color: '#ffffff' }}>
+              <div className="min-w-0">
+                <h3 className="line-clamp-2 text-lg leading-tight font-black tracking-tight text-white drop-shadow-sm" style={{ color: '#ffffff' }}>
                   {entry.name}
                 </h3>
                 <p className="mt-1 text-xs font-semibold text-white/85 drop-shadow-sm" style={{ color: 'rgba(255, 255, 255, 0.85)' }}>{serviceLine}</p>

@@ -575,12 +575,12 @@ function CollegeDetailDrawer({
 
       {/* Drawer */}
       <aside
-        className="fixed right-0 top-0 z-50 flex h-full w-full flex-col border-l border-slate-200 bg-white shadow-[-8px_0_30px_rgba(0,0,0,0.08)] sm:w-[50vw] lg:w-[50vw] xl:w-[46vw]"
+        className="fixed right-0 top-0 z-50 flex h-[100dvh] w-full max-w-full flex-col border-l border-slate-200 bg-white shadow-[-8px_0_30px_rgba(0,0,0,0.08)] sm:w-[80vw] sm:max-w-2xl sm:rounded-l-2xl"
         style={{ animation: "slideInRight 0.25s cubic-bezier(0.16,1,0.3,1)" }}
       >
         {/* Header */}
-        <div className="flex items-center gap-3 border-b border-slate-100 px-5 py-4">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-slate-200">
+        <div className="flex items-center gap-3 border-b border-slate-100 bg-slate-50/70 px-4 py-3 sm:px-5">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-slate-200">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={logoSrc} alt={`${name} logo`} className="h-8 w-8 object-contain" />
           </div>
@@ -610,13 +610,13 @@ function CollegeDetailDrawer({
         </div>
 
         {/* Tab Bar */}
-        <div className="flex border-b border-slate-100 bg-white px-4 overflow-x-auto scrollbar-none">
+        <div aria-label="Campus details sections" className="flex min-w-0 overflow-x-auto border-b border-slate-100 bg-white px-3 scrollbar-none sm:px-4">
           {tabs.map((tab) => (
             <button
               key={tab.key}
               type="button"
               onClick={() => setActiveTab(tab.key)}
-              className={`relative shrink-0 px-3 py-2.5 text-xs font-bold transition ${
+              className={`relative shrink-0 px-2.5 py-2.5 text-xs font-bold transition sm:px-3 ${
                 activeTab === tab.key
                   ? "text-indigo-600"
                   : "text-slate-400 hover:text-slate-600"
@@ -636,12 +636,12 @@ function CollegeDetailDrawer({
         </div>
 
         {/* Tab Content — Scrollable */}
-        <div className="flex-1 overflow-y-auto">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-slate-50/30">
           {/* Overview Tab */}
           {activeTab === "overview" && (
             <>
               {/* Quick Stats */}
-              <div className="flex items-center gap-5 border-b border-slate-100 bg-slate-50/70 px-5 py-3">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-slate-100 bg-white px-4 py-3 sm:px-5">
                 <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-600">
                   <Images size={13} className="text-indigo-500" /> {galleryCount} <span className="text-slate-400 font-medium">photos</span>
                 </div>
@@ -655,9 +655,9 @@ function CollegeDetailDrawer({
 
               {/* About */}
               {description && (
-                <div className="border-b border-slate-100 px-5 py-4">
+                <div className="border-b border-slate-100 bg-white px-4 py-3 sm:px-5 sm:py-4">
                   <h3 className="mb-2 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">About</h3>
-                  <p className="text-sm leading-relaxed text-slate-600 font-medium whitespace-pre-line">{description}</p>
+                  <p className="max-w-prose whitespace-pre-line text-[13px] font-medium leading-6 text-slate-600 sm:text-sm">{description}</p>
                 </div>
               )}
 
@@ -854,9 +854,9 @@ function CollegeDetailDrawer({
                           <h4 className="mb-3 text-xs font-extrabold text-slate-800">Class of {yearData.year}</h4>
                           <div className="grid gap-3">
                             {yearData.placements.map((p: any, i: number) => (
-                              <div key={i} className="rounded-lg border border-slate-200 bg-white p-3 shadow-sm flex items-center justify-between">
-                                <div className="font-bold text-sm text-slate-700">{p.branch}</div>
-                                <div className="text-right flex flex-col gap-0.5">
+                              <div key={i} className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white p-3 shadow-sm">
+                                <div className="min-w-0 break-words text-sm font-bold text-slate-700">{p.branch}</div>
+                                <div className="shrink-0 text-right flex flex-col gap-0.5">
                                   <span className="text-xs font-bold text-emerald-600">Avg: {p.averagePackage} LPA</span>
                                   <span className="text-[10px] text-slate-500">Highest: {p.highestPackage} LPA</span>
                                 </div>

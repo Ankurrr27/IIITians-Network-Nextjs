@@ -297,6 +297,69 @@
   gap: 0.25rem;
 }
 
+.profileLink {
+  display: inline-flex;
+  width: 2.25rem;
+  height: 2.25rem;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px solid;
+  border-radius: 9999px;
+  background: #ffffff;
+  text-decoration: none;
+  transition:
+    color 180ms ease,
+    background-color 180ms ease,
+    border-color 180ms ease;
+}
+
+.profileAvatar {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+}
+
+.profileAvatarDefault {
+  object-fit: contain;
+  padding: 2px;
+}
+
+.profileLinkTop {
+  border-color: rgba(255, 255, 255, 0.55);
+  color: #ffffff;
+}
+
+.profileLinkTop:hover {
+  border-color: #ffffff;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.profileLinkSolid {
+  border-color: #cbd5e1;
+  background: #ffffff;
+  color: #475569;
+}
+
+.profileLinkSolid:hover {
+  border-color: #94a3b8;
+  background: #f8fafc;
+  color: #0f172a;
+}
+
+.navbarDark .profileLinkSolid {
+  border-color: #334155;
+  background: #0f172a;
+  color: #cbd5e1;
+}
+
+.navbarDark .profileLinkSolid:hover {
+  border-color: #475569;
+  background: #1e293b;
+  color: #ffffff;
+}
+
 .docsSidebarToggle {
   display: none;
   align-items: center;
