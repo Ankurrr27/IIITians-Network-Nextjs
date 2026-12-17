@@ -162,24 +162,10 @@ function PlacementPageClient() {
       <div className="pointer-events-none absolute inset-0 opacity-60 [background-image:radial-gradient(circle_at_20%_20%,rgba(59,130,246,0.16),transparent_0_22%),radial-gradient(circle_at_80%_18%,rgba(125,211,252,0.18),transparent_0_20%),radial-gradient(circle_at_72%_72%,rgba(96,165,250,0.12),transparent_0_24%)]" />
 
       <div className="ui-page-shell relative z-10 w-full min-w-0 space-y-7 pb-10 sm:space-y-9 sm:pb-14">
-        <header className="grid min-w-0 gap-7 border-b border-slate-200/80 pb-7 pt-1 sm:grid-cols-[minmax(0,1.1fr)_minmax(20rem,0.9fr)] sm:items-end sm:gap-10 sm:pb-9">
-          <div className="min-w-0">
-            <h1 className="max-w-3xl text-4xl font-bold leading-[0.98] tracking-[-0.055em] text-slate-950 sm:text-6xl">
-              <span className="block">Placement</span>
-              <span className="mt-1 block text-indigo-700">Across IIITs</span>
-            </h1>
-            <p className="mt-5 max-w-xl break-words text-sm leading-6 text-slate-600 sm:text-base sm:leading-7">
-              Explore campus and branch-level placement data, compare years, and follow salary trends.
-            </p>
-          </div>
-
-          <div className="relative min-w-0 w-full">
-            <label htmlFor="placement-campus-search" className="mb-2 block text-xs font-semibold text-slate-700">
-              Find a campus
-            </label>
-            <div className="flex min-w-0 flex-col gap-2 rounded-xl border border-slate-300 bg-white p-2 shadow-[0_8px_24px_rgba(15,23,42,0.06)] transition focus-within:border-indigo-400 focus-within:ring-4 focus-within:ring-indigo-100/70 sm:min-h-14 sm:flex-row sm:items-center sm:gap-3 sm:px-4 sm:py-0">
-              <div className="flex min-h-10 min-w-0 items-center gap-3 px-2 sm:flex-1 sm:px-0">
-                <Search size={18} className="shrink-0 text-slate-400" />
+        <header className="border-b border-slate-200/80 pb-7 pt-1 sm:pb-9">
+          <div className="relative min-w-0 w-full max-w-3xl pr-3 sm:pr-0">
+            <div className="flex min-h-11 min-w-0 items-center gap-2 rounded-xl border border-slate-300 bg-white px-3 shadow-sm transition focus-within:border-indigo-400 focus-within:ring-4 focus-within:ring-indigo-100/70">
+                <Search size={16} className="shrink-0 text-slate-400" />
                 <input
                   id="placement-campus-search"
                   value={college}
@@ -209,17 +195,6 @@ function PlacementPageClient() {
                   </button>
                 )}
               </div>
-              <button
-                type="button"
-                onClick={() => searchCollege(college)}
-                disabled={!college.trim() || loading}
-                className="inline-flex h-10 w-full shrink-0 items-center justify-center gap-1.5 rounded-lg bg-slate-950 px-3 text-xs font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto"
-              >
-                {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : "Explore"}
-                {!loading && <ArrowUpRight size={14} />}
-              </button>
-            </div>
-
             <AnimatePresence>
               {showSuggestions && (
                 <motion.div

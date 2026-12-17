@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import connectDB from "@/lib/mongoose";
 import Alumni from "@/models/Alumni";
+import TeamMember from "@/models/TeamMember";
 import type { IAlumniDocument } from "@/models/Alumni";
 import { deleteFromCloudinary, uploadToCloudinary } from "@/lib/cloudinary";
 import { normalizeProfileFields } from "@/lib/dataNormalization";
@@ -11,8 +12,13 @@ function getToken(req: NextRequest) {
   return authorization?.startsWith("Bearer ") ? authorization.slice(7) : "";
 }
 
-function serializeProfile(profile: IAlumniDocument) {
-  return profile.toObject();
+async function serializeProfile(profile: IAlumniDocument) {
+  const serialized = profile.toObject();
+  if (profile.legacyType === "team_member" && profile.sourceTeamMemberId) {
+    const teamMember = await TeamMember.findById(profile.sourceTeamMemberId).select("photo").lean();
+    if (teamMember?.photo?.url) serialized.photo = teamMember.photo;
+  }
+  return serialized;
 }
 
 async function findOwnedProfile(req: NextRequest) {
@@ -44,7 +50,7 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ message: "The legacy profile could not be found." }, { status: 404 });
     }
 
-    return NextResponse.json({ profile: serializeProfile(profile) });
+    return NextResponse.json({ profile: await serializeProfile(profile) });
   } catch (error: unknown) {
     return NextResponse.json(
       { message: error instanceof Error ? error.message : "Could not load the legacy profile." },
@@ -148,7 +154,7 @@ export async function PUT(req: NextRequest) {
 
     return NextResponse.json({
       message: "Legacy profile updated successfully.",
-      profile: serializeProfile(updated),
+      profile: await serializeProfile(updated),
     });
   } catch (error: unknown) {
     return NextResponse.json(

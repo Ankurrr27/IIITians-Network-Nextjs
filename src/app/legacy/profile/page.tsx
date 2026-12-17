@@ -173,7 +173,7 @@ function getSafeExternalUrl(value?: string) {
 
 function ProfileDetail({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3">
+    <div className="border-b border-slate-100 px-0 py-3 sm:rounded-xl sm:border sm:border-slate-200 sm:bg-slate-50/70 sm:px-4 sm:py-3">
       <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500">{label}</p>
       <p className="mt-1 break-words text-sm font-semibold text-slate-900">{value}</p>
     </div>
@@ -504,20 +504,19 @@ export default function LegacyProfilePage() {
         </section>
 
         {profile && !isEditing && (
-          <section className="ui-panel mx-auto max-w-7xl overflow-hidden">
-            <div className="flex flex-col gap-5 border-b border-indigo-100 bg-gradient-to-br from-indigo-50 via-white to-sky-50 px-5 py-6 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+          <section className="mx-auto max-w-7xl overflow-hidden sm:rounded-2xl sm:border sm:border-slate-200 sm:bg-white sm:shadow-sm">
+            <div className="flex flex-col gap-5 border-b border-indigo-100 bg-white px-5 py-6 sm:flex-row sm:items-center sm:justify-between sm:px-8">
               <div className="flex min-w-0 items-center gap-5">
-                <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-3xl border-2 border-white bg-white text-slate-400 shadow-md ring-1 ring-indigo-100 sm:h-28 sm:w-28">
+                <div className="flex h-32 w-32 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-slate-100 text-slate-400 sm:h-36 sm:w-36">
                   {profile.photo?.url ? (
-                    <Image src={profile.photo.url} alt={`${profile.name} profile`} width={112} height={112} unoptimized className="h-full w-full object-cover" />
+                    <Image src={profile.photo.url} alt={`${profile.name} profile`} width={144} height={144} unoptimized className="h-full w-full object-cover" />
                   ) : (
                     <UserCircle className="h-10 w-10" />
                   )}
                 </div>
                 <div className="min-w-0">
-                  <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-indigo-600">Legacy member</p>
                   <div className="mt-1 flex flex-wrap items-center gap-2">
-                    <h1 className="break-words text-2xl font-black tracking-tight text-slate-950 sm:text-3xl">{profile.name}</h1>
+                    <h1 className="whitespace-nowrap text-2xl font-black tracking-tight text-slate-950 sm:text-3xl">{profile.name}</h1>
                     <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-1 text-[10px] font-bold text-blue-700">
                       <BadgeCheck className="h-3.5 w-3.5 fill-blue-500 text-white" />
                       Email verified
@@ -532,7 +531,7 @@ export default function LegacyProfilePage() {
                   </p>
                 </div>
               </div>
-              <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+              <div className="flex w-full flex-row gap-2 sm:w-auto">
                 {canEditProfile && (
                 <button
                   type="button"
@@ -543,13 +542,13 @@ export default function LegacyProfilePage() {
                     setSaveMessage("");
                     setIsEditing(true);
                   }}
-                  className="ui-button ui-button-primary inline-flex min-h-10 items-center justify-center gap-2 px-4 text-xs font-bold"
+                  className="ui-button ui-button-primary inline-flex min-h-10 flex-1 items-center justify-center gap-2 px-3 text-xs font-bold sm:flex-none sm:px-4"
                 >
                   <Pencil className="h-4 w-4" />
                   Edit profile
                 </button>
                 )}
-                <button type="button" onClick={logout} className="ui-button ui-button-ghost inline-flex min-h-10 items-center justify-center gap-2 px-3 text-xs">
+                <button type="button" onClick={logout} className="ui-button ui-button-ghost inline-flex min-h-10 flex-1 items-center justify-center gap-2 px-3 text-xs sm:flex-none">
                   <LogOut className="h-4 w-4" />
                   Sign out
                 </button>
@@ -569,7 +568,7 @@ export default function LegacyProfilePage() {
               )}
 
               {educationDetails.length > 0 && (
-                <section className="rounded-2xl border border-slate-200 bg-slate-50/60 p-3.5 sm:p-4 order-3">
+                <section className="rounded-none border-0 bg-transparent p-0 sm:rounded-2xl sm:border sm:border-slate-200 sm:bg-slate-50/60 sm:p-4 order-3">
                   <div className="mb-3">
                     <h2 className="text-sm font-extrabold text-slate-900">Education & campus</h2>
                     <p className="mt-1 text-xs leading-5 text-slate-500">The academic details linked to your Legacy profile.</p>
@@ -583,7 +582,7 @@ export default function LegacyProfilePage() {
               )}
 
               {networkDetails.length > 0 && (
-                <section className="rounded-2xl border border-slate-200 bg-white p-3.5 sm:p-4 order-4">
+                <section className="rounded-none border-0 bg-transparent p-0 sm:rounded-2xl sm:border sm:border-slate-200 sm:bg-white sm:p-4 order-4">
                   <div className="mb-3">
                     <h2 className="text-sm font-extrabold text-slate-900">Network & career</h2>
                     <p className="mt-1 text-xs leading-5 text-slate-500">Your latest network role and current professional details.</p>
@@ -597,22 +596,22 @@ export default function LegacyProfilePage() {
               )}
 
               {!!profile.roleHistory?.length && (
-                <section className="rounded-2xl border border-slate-200 bg-white p-3.5 sm:p-4 lg:col-span-2 order-2">
+                <section className="rounded-none border-0 bg-transparent p-0 sm:rounded-2xl sm:border sm:border-slate-200 sm:bg-white sm:p-4 lg:col-span-2 order-2">
                   <div className="mb-3">
                     <h2 className="text-sm font-extrabold text-slate-900">Network history</h2>
                     <p className="mt-1 text-xs leading-5 text-slate-500">Past teams and positions in the network.</p>
                   </div>
                    <div className="grid gap-2 sm:grid-cols-2">
                     {profile.roleHistory.map((item, index) => (
-                      <div key={`${item.team}-${item.role}-${item.year}-${index}`} className="flex items-start gap-3 rounded-xl bg-slate-50 px-3.5 py-2.5">
-                        <span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-indigo-600 ring-4 ring-indigo-100" />
-                        <div className="min-w-0 flex-1 sm:flex sm:items-center sm:justify-between sm:gap-4">
+                       <div key={`${item.team}-${item.role}-${item.year}-${index}`} className="flex items-center gap-2 border-b border-slate-100 bg-transparent px-0 py-2 sm:rounded-xl sm:border-0 sm:bg-slate-50 sm:px-3 sm:py-2">
+                         <span className="h-2 w-2 shrink-0 rounded-full bg-indigo-600 ring-4 ring-indigo-100" />
+                         <div className="flex min-w-0 flex-1 items-center justify-between gap-2">
                           <div>
-                            <p className="break-words text-sm font-bold text-slate-900">{item.role || "Team member"}</p>
-                            <p className="mt-1 text-xs font-medium text-slate-600">{item.team || "IIITians Network"}</p>
+                             <p className="break-words text-xs font-bold text-slate-900 sm:text-sm">{item.role || "Team member"}</p>
+                             <p className="text-[10px] font-medium text-slate-500 sm:text-xs">{item.team || "IIITians Network"}</p>
                           </div>
                           {item.year && (
-                            <span className="mt-2 inline-flex w-fit shrink-0 rounded-full bg-white px-2.5 py-1 text-[10px] font-bold text-indigo-700 ring-1 ring-indigo-100 sm:mt-0">
+                             <span className="inline-flex w-fit shrink-0 rounded-full bg-white px-2 py-1 text-[9px] font-bold text-indigo-700 ring-1 ring-indigo-100">
                               {item.year}
                             </span>
                           )}
@@ -626,13 +625,13 @@ export default function LegacyProfilePage() {
               {(profile.bio || profile.contribution) && (
                 <section className="grid gap-4 sm:grid-cols-2 lg:col-span-2 order-1">
                   {profile.bio && (
-                    <div className="rounded-2xl border border-slate-200 bg-slate-50/60 p-4 sm:p-5">
+                     <div className="rounded-none border-0 bg-transparent p-0 sm:rounded-2xl sm:border sm:border-slate-200 sm:bg-slate-50/60 sm:p-5">
                       <h2 className="text-sm font-extrabold text-slate-900">About</h2>
                       <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-600">{profile.bio}</p>
                     </div>
                   )}
                   {profile.contribution && (
-                    <div className="rounded-2xl border border-slate-200 bg-slate-50/60 p-4 sm:p-5">
+                     <div className="rounded-none border-0 bg-transparent p-0 sm:rounded-2xl sm:border sm:border-slate-200 sm:bg-slate-50/60 sm:p-5">
                       <h2 className="text-sm font-extrabold text-slate-900">Network contribution</h2>
                       <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-600">{profile.contribution}</p>
                     </div>
@@ -670,8 +669,8 @@ export default function LegacyProfilePage() {
         )}
 
         {profile && isEditing && (
-          <section className="ui-panel mx-auto max-w-6xl overflow-hidden">
-            <div className="relative flex flex-col gap-5 overflow-hidden border-b border-indigo-100 bg-gradient-to-br from-indigo-50 via-white to-sky-50 px-5 py-6 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+          <section className="ui-panel mx-auto max-w-6xl overflow-hidden rounded-none border-0 bg-transparent shadow-none sm:rounded-2xl sm:border sm:bg-white sm:shadow-sm">
+            <div className="relative flex flex-col gap-5 overflow-hidden border-b border-slate-200 bg-transparent px-0 py-5 sm:flex-row sm:items-center sm:justify-between sm:border-indigo-100 sm:bg-white sm:px-8 sm:py-6">
               <div className="absolute -right-10 -top-20 h-56 w-56 rounded-full bg-indigo-100/60 blur-3xl" aria-hidden="true" />
               <div className="relative flex items-center gap-4">
                 <div>
@@ -699,8 +698,8 @@ export default function LegacyProfilePage() {
               </div>
             </div>
 
-            <form onSubmit={handleSave} className="space-y-4 p-4 sm:p-6">
-              <div className="flex flex-col gap-4 rounded-2xl border border-indigo-100 bg-gradient-to-r from-indigo-50/80 to-slate-50 p-4 sm:flex-row sm:items-center sm:p-5">
+            <form onSubmit={handleSave} className="space-y-4 py-4 sm:p-6">
+              <div className="flex flex-row flex-wrap items-center gap-3 rounded-none border-0 border-b border-slate-200 bg-transparent px-0 pb-4 sm:rounded-2xl sm:border sm:border-indigo-100 sm:bg-gradient-to-r sm:from-indigo-50/80 sm:to-slate-50 sm:p-5">
                 <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-2 border-white bg-white text-slate-400 shadow-sm ring-1 ring-indigo-100">
                   {profile.photo?.url ? (
                     <Image src={profile.photo.url} alt={`${profile.name} profile`} width={96} height={96} unoptimized className="h-full w-full object-cover" />
@@ -745,7 +744,7 @@ export default function LegacyProfilePage() {
 
               <div className="grid items-start gap-4 lg:grid-cols-2">
                 {!!profile.roleHistory?.length && (
-                <section className="order-2 rounded-2xl border border-slate-200 bg-slate-50/60 p-4 lg:col-span-2 sm:p-5">
+                <section className="order-2 rounded-none border-0 border-b border-slate-200 bg-transparent px-0 pb-4 lg:col-span-2 sm:rounded-2xl sm:border sm:bg-slate-50/60 sm:p-5">
                   <div className="mb-3">
                     <h2 className="text-sm font-extrabold text-slate-900">Network history</h2>
                     <p className="mt-1 text-xs leading-5 text-slate-500">Your network history is managed from active term records.</p>
@@ -765,7 +764,7 @@ export default function LegacyProfilePage() {
                 )}
 
                 {[fieldGroups[2], fieldGroups[0], fieldGroups[1]].map((group, index) => (
-                  <section key={group.title} className={`self-start rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 ${group.title === "Links & story" ? "order-1 lg:col-span-2" : index === 1 ? "order-3" : "order-4"}`}>
+                  <section key={group.title} className={`self-start rounded-none border-0 border-b border-slate-200 bg-transparent px-0 pb-4 sm:rounded-2xl sm:border sm:bg-white sm:p-5 ${group.title === "Links & story" ? "order-1 lg:col-span-2" : index === 1 ? "order-3" : "order-4"}`}>
                     <div className="mb-3 border-b border-slate-100 pb-3">
                       <h2 className="text-sm font-extrabold text-slate-900">{group.title}</h2>
                       <p className="mt-1 text-xs leading-5 text-slate-500">{group.description}</p>

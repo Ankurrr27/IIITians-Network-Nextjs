@@ -385,10 +385,7 @@ export default function LegacyClient({ initialAlumni }: Props) {
       <div className="ui-page-shell relative z-10">
         <PageHeader
           title={
-            <span className="ui-heading-row">
-              <span>Legacy Across The</span>
-              <span className="ui-title-accent">IIITians Network</span>
-            </span>
+            "Legacy Members"
           }
           description="Honoring the achievements and history of alumni across the IIIT network."
           searchValue={search}
@@ -1053,14 +1050,14 @@ function LegacyEntryCard({
           router.push(`/legacy/profile/${encodeURIComponent(entry.email.split("@")[0])}`);
         }
       }}
-      className={`group relative cursor-pointer overflow-hidden transition-all duration-300 md:hover:-translate-y-0.5 md:hover:border-slate-300 md:hover:shadow-[0_12px_28px_rgba(15,23,42,0.08)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 rounded-none md:rounded-[1.25rem] border-x-0 border-t-0 border-b md:border ${
+      className={`group relative cursor-pointer overflow-hidden rounded-xl border transition-all duration-300 md:hover:-translate-y-0.5 md:hover:border-slate-300 md:hover:shadow-[0_12px_28px_rgba(15,23,42,0.08)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 md:rounded-[1.25rem] ${
         isDarkMode
           ? "border-slate-800 bg-transparent md:bg-slate-900/80 shadow-none md:shadow-[0_20px_50px_rgba(2,6,23,0.32)] backdrop-blur-none md:backdrop-blur-md"
           : "border-slate-200 bg-transparent md:bg-white shadow-none md:shadow-[0_8px_24px_rgba(15,23,42,0.06)]"
       }`}
     >
       <div className="grid lg:grid-cols-[16rem_minmax(0,1fr)] xl:grid-cols-[18rem_minmax(0,1fr)] ">
-        <div className="relative min-h-56 overflow-hidden bg-slate-50 sm:min-h-72 lg:min-h-[21rem] rounded-none md:rounded-l-2xl">
+        <div className="relative aspect-[4/3] min-h-0 overflow-hidden bg-slate-50 sm:aspect-auto sm:min-h-72 lg:min-h-[21rem] rounded-none md:rounded-l-2xl">
           {entry.photo?.url ? (
             <Image
               src={entry.photo.url}
@@ -1071,7 +1068,7 @@ function LegacyEntryCard({
               unoptimized
             />
           ) : (
-            <div className="flex h-full min-h-56 items-center justify-center bg-gradient-to-br from-indigo-50 to-violet-50 text-7xl font-extrabold text-indigo-200 sm:min-h-72">
+            <div className="flex h-full min-h-0 items-center justify-center bg-gradient-to-br from-indigo-50 to-violet-50 text-7xl font-extrabold text-indigo-200 sm:min-h-72">
               {entry.name?.[0]}
             </div>
           )}
@@ -1139,7 +1136,7 @@ function LegacyEntryCard({
           </div>
         </div>
 
-        <div className={`grid gap-0 p-4 sm:p-5 ${hasJourney ? "md:grid-cols-[minmax(0,1fr)_15rem] md:gap-5 xl:grid-cols-[minmax(0,1fr)_17rem]" : ""}`}>
+        <div className={`grid gap-0 p-3 sm:p-5 ${hasJourney ? "md:grid-cols-[minmax(0,1fr)_15rem] md:gap-5 xl:grid-cols-[minmax(0,1fr)_17rem]" : ""}`}>
           {/* ── Left: main content ── */}
           <div className="min-w-0">
             {/* Desktop-only: Name row with inline social icons */}
@@ -1229,7 +1226,7 @@ function LegacyEntryCard({
 
             {/* Mobile-only: inline chips below bio */}
             {hasJourney && (
-              <div className="mt-5 md:hidden">
+              <div className="mt-3 md:hidden">
                 <div className="flex items-center gap-3">
                   <span className={`text-[10px] font-bold uppercase tracking-[0.18em] ${isDarkMode ? "text-indigo-400" : "text-indigo-500"}`}>Network Journey</span>
                   <div className={`h-px flex-1 ${isDarkMode ? "bg-gradient-to-r from-indigo-500/30 to-transparent" : "bg-gradient-to-r from-indigo-200 to-transparent"}`} />

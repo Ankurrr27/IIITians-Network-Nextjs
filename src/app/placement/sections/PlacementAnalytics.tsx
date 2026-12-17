@@ -301,21 +301,21 @@ export default function PlacementAnalytics({
                     {s.branchCount} branches
                   </span>
                 </div>
-                <div className="mt-3 grid grid-cols-2 gap-2">
+                <div className="mt-3 grid grid-cols-3 gap-2">
                   {s.averagePackage > 0 && (
-                    <div className="rounded-lg border border-slate-200/80 bg-white px-2.5 py-2">
+                    <div className="min-w-0 px-2 py-1 first:border-l-0 first:pl-0 [&:not(:first-child)]:border-l [&:not(:first-child)]:border-slate-200">
                       <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-600">Average</p>
-                      <p className="mt-1 text-sm font-bold tabular-nums text-slate-950">{s.averagePackage.toFixed(1)} LPA</p>
+                      <p className="mt-1 whitespace-nowrap text-sm font-bold tabular-nums text-slate-950">{s.averagePackage.toFixed(1)} LPA</p>
                     </div>
                   )}
                   {s.highestPackage > 0 && (
-                    <div className="rounded-lg border border-slate-200/80 bg-white px-2.5 py-2">
+                    <div className="min-w-0 px-2 py-1 first:border-l-0 first:pl-0 [&:not(:first-child)]:border-l [&:not(:first-child)]:border-slate-200">
                       <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-600">Highest</p>
-                      <p className="mt-1 text-sm font-bold tabular-nums text-slate-950">{s.highestPackage.toFixed(1)} LPA</p>
+                      <p className="mt-1 whitespace-nowrap text-sm font-bold tabular-nums text-slate-950">{s.highestPackage.toFixed(1)} LPA</p>
                     </div>
                   )}
                   {s.placementRate > 0 && (
-                    <div className="rounded-lg border border-indigo-100 bg-white px-2.5 py-2">
+                    <div className="min-w-0 px-2 py-1 first:border-l-0 first:pl-0 [&:not(:first-child)]:border-l [&:not(:first-child)]:border-slate-200">
                       <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-600">Placed</p>
                       <p className="mt-1 text-sm font-bold tabular-nums text-indigo-800">{s.placementRate.toFixed(0)}%</p>
                     </div>
