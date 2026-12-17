@@ -3,10 +3,18 @@ import connectDB from "@/lib/mongoose";
 import AppNotification from "@/models/AppNotification";
 import { requireAdmin, isNextResponse } from "@/lib/requireAdmin";
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
     await connectDB();
-    const notifications = await AppNotification.find({ isActive: true }).sort({ order: 1, createdAt: -1 });
+    const isAdminRequest = new URL(req.url).searchParams.get("scope") === "admin";
+    if (isAdminRequest) {
+      const payload = requireAdmin(req);
+      if (isNextResponse(payload)) return payload;
+    }
+
+    const notifications = await AppNotification.find(
+      isAdminRequest ? {} : { isActive: true }
+    ).sort({ order: 1, createdAt: -1 });
     return NextResponse.json(notifications);
   } catch (err: unknown) {
     return NextResponse.json({ message: err instanceof Error ? err.message : "Server error" }, { status: 500 });

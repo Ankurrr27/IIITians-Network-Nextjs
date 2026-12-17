@@ -7,8 +7,8 @@ interface FormItemProps {
 
 export default function FormItem({ label, children }: FormItemProps) {
   return (
-    <div className="space-y-2">
-      <label className="ml-1 block text-[10px] font-black uppercase tracking-[0.15em] text-slate-400">
+    <div className="space-y-1.5">
+      <label className="block text-[11px] font-semibold uppercase tracking-wide text-slate-500">
         {label}
       </label>
       {children}

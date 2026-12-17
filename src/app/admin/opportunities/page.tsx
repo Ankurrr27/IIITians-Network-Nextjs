@@ -1,20 +1,18 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { isAxiosError } from "axios";
 import {
   CheckCircle2,
   Clock3,
   Trash2,
   XCircle,
-  ShieldCheck,
   AlertCircle,
   Search,
   Briefcase,
-  Building2,
-  MapPin,
   ExternalLink,
   PlusCircle,
-  Sparkles,
+  X,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import api from "@/lib/apiClient";
@@ -47,6 +45,14 @@ interface OpportunityListing {
 }
 
 type StatusFilter = "all" | "pending" | "approved" | "rejected";
+type SortOrder = "newest" | "oldest" | "title" | "company";
+
+function getRequestErrorMessage(error: unknown, fallback: string) {
+  if (isAxiosError<{ message?: string }>(error)) {
+    return error.response?.data?.message || fallback;
+  }
+  return fallback;
+}
 
 export default function OpportunitiesAdminPage() {
   const router = useRouter();
@@ -54,30 +60,45 @@ export default function OpportunitiesAdminPage() {
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("pending");
   const [searchQuery, setSearchQuery] = useState("");
-  const [sortBy, setSortBy] = useState<"newest" | "oldest" | "title" | "company">("newest");
+  const [sortBy, setSortBy] = useState<SortOrder>("newest");
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [busyId, setBusyId] = useState("");
 
   const [selectedOpp, setSelectedOpp] = useState<OpportunityListing | null>(null);
 
-  const loadListings = async () => {
-    setLoading(true);
+  const loadListings = async (showLoading = true) => {
+    if (showLoading) setLoading(true);
     setError("");
     try {
       const res = await api.get<OpportunityListing[]>("/admin/opportunities");
       setOpportunities(res.data || []);
-    } catch (err: any) {
-      setError(
-        err.response?.data?.message || "Failed to load opportunity listings for moderation."
-      );
+    } catch (error: unknown) {
+      setError(getRequestErrorMessage(error, "Failed to load opportunity listings for moderation."));
     } finally {
-      setLoading(false);
+      if (showLoading) setLoading(false);
     }
   };
 
   useEffect(() => {
-    loadListings();
+    let active = true;
+    const loadInitialListings = async () => {
+      try {
+        const response = await api.get<OpportunityListing[]>("/admin/opportunities");
+        if (active) setOpportunities(response.data || []);
+      } catch (error: unknown) {
+        if (active) {
+          setError(getRequestErrorMessage(error, "Failed to load opportunity listings for moderation."));
+        }
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+
+    void loadInitialListings();
+    return () => {
+      active = false;
+    };
   }, []);
 
   const stats = useMemo(() => {
@@ -141,9 +162,9 @@ export default function OpportunitiesAdminPage() {
       if (selectedOpp && selectedOpp._id === id) {
         setSelectedOpp(res.data);
       }
-      loadListings();
-    } catch (err: any) {
-      setError(err.response?.data?.message || "Failed to update opportunity moderation state.");
+      await loadListings();
+    } catch (error: unknown) {
+      setError(getRequestErrorMessage(error, "Failed to update opportunity moderation state."));
     } finally {
       setBusyId("");
     }
@@ -158,9 +179,9 @@ export default function OpportunitiesAdminPage() {
       await api.delete(`/admin/opportunities/${id}`);
       setSuccess("Opportunity listing permanently deleted.");
       setSelectedOpp(null);
-      loadListings();
-    } catch (err: any) {
-      setError(err.response?.data?.message || "Failed to delete opportunity listing.");
+      await loadListings();
+    } catch (error: unknown) {
+      setError(getRequestErrorMessage(error, "Failed to delete opportunity listing."));
     } finally {
       setBusyId("");
     }
@@ -168,14 +189,14 @@ export default function OpportunitiesAdminPage() {
 
   return (
     <AdminLayout>
+      <div className="space-y-4">
       <AdminHeader
         title="Opportunities Moderation"
         description="Review recruiter job postings, verify recruiter profiles, and manage the talent marketplace."
         badge="Opportunities Gate"
-        backHref="/admin"
         icon={Briefcase}
         stats={
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <div className="flex flex-wrap gap-x-4 gap-y-1">
             <AdminStatCard label="Total Submissions" value={stats.total} color="slate" />
             <AdminStatCard label="Pending Review" value={stats.pending} color="amber" />
             <AdminStatCard label="Approved Jobs" value={stats.approved} color="emerald" />
@@ -200,7 +221,7 @@ export default function OpportunitiesAdminPage() {
         ]}
       />
 
-      <AdminCard className="mb-6">
+      <AdminCard>
         <div className="flex flex-col sm:flex-row gap-3 items-center justify-between">
           <div className="relative flex-1 w-full max-w-lg">
             <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -209,15 +230,15 @@ export default function OpportunitiesAdminPage() {
               placeholder="Search by job title, company, recruiter email..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-10 py-2.5 text-xs font-semibold outline-none focus:border-indigo-600 focus:bg-white transition"
+              className="w-full rounded-md border border-slate-200 bg-sky-50/70 px-10 py-2.5 text-sm font-medium text-slate-900 outline-none transition placeholder:text-slate-500 focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-100"
             />
           </div>
           <div className="flex items-center gap-3">
-            <span className="text-[11px] font-bold text-slate-400">SORT BY:</span>
+            <span className="text-xs font-semibold text-slate-600">SORT BY:</span>
             <select
               value={sortBy}
-              onChange={(e) => setSortBy(e.target.value as any)}
-              className="rounded-full border bg-white px-4 py-1.5 text-xs font-bold text-slate-700 outline-none"
+              onChange={(e) => setSortBy(e.target.value as SortOrder)}
+              className="rounded-md border border-slate-200 bg-white px-3 py-2.5 text-sm font-medium text-slate-800 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
             >
               <option value="newest">Newest first</option>
               <option value="oldest">Oldest first</option>
@@ -231,13 +252,13 @@ export default function OpportunitiesAdminPage() {
       {(error || success) && (
         <div className="space-y-2 mb-6">
           {error && (
-            <div className="flex items-center gap-2 rounded-xl bg-rose-50 p-3.5 text-xs font-bold text-rose-600 border border-rose-100">
+            <div className="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-sm font-semibold text-rose-700">
               <AlertCircle className="h-4 w-4 shrink-0" />
               <span>{error}</span>
             </div>
           )}
           {success && (
-            <div className="flex items-center gap-2 rounded-xl bg-emerald-50 p-3.5 text-xs font-bold text-emerald-700 border border-emerald-100">
+            <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-sm font-semibold text-emerald-700">
               <CheckCircle2 className="h-4 w-4 shrink-0" />
               <span>{success}</span>
             </div>
@@ -250,28 +271,28 @@ export default function OpportunitiesAdminPage() {
           <div className="h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-indigo-600" />
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-[1.2rem] border border-slate-200 bg-white shadow-sm">
-          <table className="min-w-full divide-y divide-slate-200 text-left text-xs text-slate-600">
-            <thead className="bg-slate-55/80 text-[10px] font-black uppercase tracking-wider text-slate-500">
+        <div className="overflow-x-auto border-y border-slate-200 bg-white">
+          <table className="min-w-[1050px] divide-y divide-slate-200 text-left text-sm text-slate-700">
+            <thead className="bg-sky-50 text-xs font-semibold uppercase tracking-wide text-slate-600">
               <tr>
-                <th className="px-6 py-4">Opportunity</th>
-                <th className="px-6 py-4">Details</th>
-                <th className="px-6 py-4">Recruiter Information</th>
-                <th className="px-6 py-4">Status & Flags</th>
-                <th className="px-6 py-4 text-right">Actions</th>
+                <th className="px-4 py-3">Opportunity</th>
+                <th className="px-4 py-3">Details</th>
+                <th className="px-4 py-3">Recruiter Information</th>
+                <th className="px-4 py-3">Status & Flags</th>
+                <th className="min-w-[300px] px-4 py-3 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 bg-white">
+            <tbody className="divide-y divide-slate-200 bg-white">
               {filteredAndSortedListings.map((opp) => (
-                <tr key={opp._id} className="hover:bg-slate-50/50 transition duration-150">
-                  <td className="px-6 py-4.5">
+                <tr key={opp._id} className="odd:bg-white even:bg-slate-50/70 transition-colors hover:bg-indigo-50/40">
+                  <td className="px-4 py-4">
                     <div>
-                      <h4 className="font-extrabold text-slate-900 text-sm leading-snug">{opp.title}</h4>
-                      <p className="text-slate-400 font-semibold mt-0.5">{opp.company}</p>
+                      <h4 className="text-base font-semibold leading-snug text-slate-900">{opp.title}</h4>
+                      <p className="mt-1 font-medium text-slate-600">{opp.company}</p>
                     </div>
                   </td>
-                  <td className="px-6 py-4.5">
-                    <div className="space-y-1 text-[11px] font-medium">
+                  <td className="px-4 py-4">
+                    <div className="space-y-1.5 text-xs font-medium">
                       <div className="flex items-center gap-1">
                         <span className="rounded bg-indigo-50 px-2 py-0.5 font-bold text-indigo-700">
                           {opp.category}
@@ -280,12 +301,12 @@ export default function OpportunitiesAdminPage() {
                           {opp.workMode}
                         </span>
                       </div>
-                      <div className="text-slate-450 mt-1">{opp.location}</div>
+                      <div className="mt-1 text-slate-600">{opp.location}</div>
                     </div>
                   </td>
-                  <td className="px-6 py-4.5">
-                    <div className="space-y-0.5 text-[11px]">
-                      <div className="font-bold text-slate-700">{opp.recruiterEmail}</div>
+                  <td className="px-4 py-4">
+                    <div className="space-y-1 text-xs">
+                      <div className="break-all font-semibold text-slate-800">{opp.recruiterEmail}</div>
                       {opp.recruiterLinkedIn && (
                         <a
                           href={opp.recruiterLinkedIn}
@@ -298,40 +319,40 @@ export default function OpportunitiesAdminPage() {
                       )}
                     </div>
                   </td>
-                  <td className="px-6 py-4.5">
+                  <td className="px-4 py-4">
                     <div className="flex flex-col gap-1.5">
                       <span
-                        className={`inline-flex items-center justify-center rounded-full px-2.5 py-0.5 text-[9px] font-extrabold uppercase w-max tracking-wider border ${
+                        className={`inline-flex w-max items-center justify-center rounded-full border px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider ${
                           opp.status === "approved"
-                            ? "bg-emerald-50 text-emerald-700 border-emerald-100"
+                            ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                             : opp.status === "rejected"
-                            ? "bg-rose-50 text-rose-700 border-rose-100"
-                            : "bg-amber-50 text-amber-700 border-amber-100"
+                            ? "bg-rose-50 text-rose-700 border-rose-200"
+                            : "bg-amber-50 text-amber-700 border-amber-200"
                         }`}
                       >
                         {opp.status}
                       </span>
                       <div className="flex flex-wrap gap-1">
                         {opp.recruiterVerified && (
-                          <span className="inline-flex items-center gap-0.5 rounded bg-emerald-50 px-1 py-0.5 text-[8.5px] font-extrabold text-emerald-700 uppercase border border-emerald-150">
+                          <span className="inline-flex items-center gap-0.5 rounded border border-emerald-200 bg-emerald-50 px-1.5 py-1 text-[10px] font-semibold uppercase text-emerald-700">
                             Verified Recruiter
                           </span>
                         )}
                         {opp.companyVerified && (
-                          <span className="inline-flex items-center gap-0.5 rounded bg-emerald-50 px-1 py-0.5 text-[8.5px] font-extrabold text-emerald-700 uppercase border border-emerald-150">
+                          <span className="inline-flex items-center gap-0.5 rounded border border-emerald-200 bg-emerald-50 px-1.5 py-1 text-[10px] font-semibold uppercase text-emerald-700">
                             Verified Company
                           </span>
                         )}
                         {opp.featured && (
-                          <span className="inline-flex items-center gap-0.5 rounded bg-indigo-50 px-1 py-0.5 text-[8.5px] font-extrabold text-indigo-700 uppercase border border-indigo-150">
+                          <span className="inline-flex items-center gap-0.5 rounded border border-indigo-200 bg-indigo-50 px-1.5 py-1 text-[10px] font-semibold uppercase text-indigo-700">
                             Featured
                           </span>
                         )}
                       </div>
                     </div>
                   </td>
-                  <td className="px-6 py-4.5 text-right">
-                    <div className="flex flex-wrap justify-end gap-1.5">
+                  <td className="whitespace-nowrap px-4 py-4 text-right">
+                    <div className="flex flex-nowrap justify-end gap-1.5">
                       <AdminButton size="sm" variant="outline" onClick={() => setSelectedOpp(opp)}>
                         View Details
                       </AdminButton>
@@ -367,6 +388,7 @@ export default function OpportunitiesAdminPage() {
                         onClick={() => handleDeleteListing(opp._id)}
                         disabled={busyId === opp._id}
                         className="text-rose-500 hover:text-rose-600 hover:bg-rose-50/50"
+                        aria-label="Delete opportunity"
                       />
                     </div>
                   </td>
@@ -374,7 +396,7 @@ export default function OpportunitiesAdminPage() {
               ))}
               {filteredAndSortedListings.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="py-12 text-center text-slate-400 font-semibold">
+                  <td colSpan={5} className="py-12 text-center font-medium text-slate-600">
                     No opportunity listings found in this category.
                   </td>
                 </tr>
@@ -387,43 +409,45 @@ export default function OpportunitiesAdminPage() {
       {/* Moderation Details Modal */}
       {selectedOpp && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm animate-fade-in">
-          <div className="relative w-full max-w-2xl rounded-2xl bg-white border border-slate-200 p-6 shadow-2xl overflow-y-auto max-h-[85vh] text-slate-800">
+          <div className="relative max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-4 text-slate-800 shadow-2xl sm:p-6">
             <div className="flex justify-between items-start border-b pb-4 mb-4">
               <div>
-                <span className="text-[10px] font-black uppercase tracking-widest text-indigo-600">
+                <span className="text-xs font-semibold uppercase tracking-widest text-indigo-700">
                   Opportunity Vetting Panel
                 </span>
-                <h3 className="text-lg font-black text-slate-900 leading-tight mt-0.5">
+                <h3 className="mt-1 text-xl font-semibold leading-tight text-slate-900">
                   {selectedOpp.title}
                 </h3>
-                <p className="text-slate-450 font-bold text-xs mt-0.5">{selectedOpp.company}</p>
+                <p className="mt-1 text-sm font-medium text-slate-600">{selectedOpp.company}</p>
               </div>
               <button
                 onClick={() => setSelectedOpp(null)}
-                className="rounded-full p-1.5 hover:bg-slate-100 transition text-slate-400 hover:text-slate-650"
+                type="button"
+                aria-label="Close opportunity details"
+                className="rounded-full p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
               >
-                <XCircle size={18} />
+                <X size={18} />
               </button>
             </div>
 
-            <div className="grid grid-cols-2 gap-4 text-xs font-semibold">
+            <div className="grid grid-cols-1 gap-5 text-sm font-medium sm:grid-cols-2">
               <div className="space-y-3">
                 <div>
-                  <p className="text-slate-400 text-[10px] font-bold uppercase">Category</p>
+                  <p className="text-xs font-semibold uppercase text-slate-500">Category</p>
                   <p className="font-bold text-slate-800 mt-0.5">{selectedOpp.category}</p>
                 </div>
                 <div>
-                  <p className="text-slate-400 text-[10px] font-bold uppercase">Work Mode & Location</p>
+                  <p className="text-xs font-semibold uppercase text-slate-500">Work Mode & Location</p>
                   <p className="font-bold text-slate-800 mt-0.5">
                     {selectedOpp.workMode} &middot; {selectedOpp.location}
                   </p>
                 </div>
                 <div>
-                  <p className="text-slate-400 text-[10px] font-bold uppercase">Stipend / Compensation</p>
+                  <p className="text-xs font-semibold uppercase text-slate-500">Stipend / Compensation</p>
                   <p className="font-bold text-slate-800 mt-0.5">{selectedOpp.compensation || "—"}</p>
                 </div>
                 <div>
-                  <p className="text-slate-400 text-[10px] font-bold uppercase">Application Link / Email</p>
+                  <p className="text-xs font-semibold uppercase text-slate-500">Application Link / Email</p>
                   <a
                     href={
                       selectedOpp.applicationLink.startsWith("http")
@@ -440,11 +464,11 @@ export default function OpportunitiesAdminPage() {
               </div>
               <div className="space-y-3">
                 <div>
-                  <p className="text-slate-400 text-[10px] font-bold uppercase">Recruiter Work Email</p>
+                  <p className="text-xs font-semibold uppercase text-slate-500">Recruiter Work Email</p>
                   <p className="font-bold text-slate-800 mt-0.5">{selectedOpp.recruiterEmail}</p>
                 </div>
                 <div>
-                  <p className="text-slate-400 text-[10px] font-bold uppercase">Recruiter LinkedIn</p>
+                  <p className="text-xs font-semibold uppercase text-slate-500">Recruiter LinkedIn</p>
                   {selectedOpp.recruiterLinkedIn ? (
                     <a
                       href={selectedOpp.recruiterLinkedIn}
@@ -459,14 +483,14 @@ export default function OpportunitiesAdminPage() {
                   )}
                 </div>
                 <div>
-                  <p className="text-slate-400 text-[10px] font-bold uppercase">Application Deadline</p>
-                  <p className="font-bold text-slate-850 mt-0.5">{selectedOpp.deadline || "—"}</p>
+                  <p className="text-xs font-semibold uppercase text-slate-500">Application Deadline</p>
+                  <p className="mt-0.5 font-semibold text-slate-900">{selectedOpp.deadline || "—"}</p>
                 </div>
                 <div>
-                  <p className="text-slate-400 text-[10px] font-bold uppercase">Skills Required</p>
+                  <p className="text-xs font-semibold uppercase text-slate-500">Skills Required</p>
                   <div className="flex flex-wrap gap-1 mt-1">
                     {selectedOpp.skills.map((s, i) => (
-                      <span key={i} className="rounded bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-700">
+                      <span key={i} className="rounded bg-slate-100 px-2 py-1 text-xs font-medium text-slate-700">
                         {s}
                       </span>
                     ))}
@@ -477,14 +501,14 @@ export default function OpportunitiesAdminPage() {
             </div>
 
             <div className="mt-4">
-              <p className="text-slate-400 text-[10px] font-bold uppercase">Description & Requirements</p>
-              <div className="mt-1.5 p-3 rounded-xl border border-slate-150 bg-slate-50/50 text-xs text-slate-700 leading-relaxed max-h-48 overflow-y-auto whitespace-pre-wrap">
+              <p className="text-xs font-semibold uppercase text-slate-500">Description & Requirements</p>
+              <div className="mt-1.5 max-h-48 overflow-y-auto whitespace-pre-wrap rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm leading-relaxed text-slate-700">
                 {selectedOpp.description}
               </div>
             </div>
 
             <div className="mt-5 border-t pt-4">
-              <p className="text-slate-400 text-[10px] font-bold uppercase mb-2">Verification Controls</p>
+              <p className="mb-2 text-xs font-semibold uppercase text-slate-500">Verification Controls</p>
               <div className="flex flex-wrap gap-2.5">
                 <label className="flex items-center gap-2 rounded-xl border border-slate-200 px-3.5 py-2 hover:bg-slate-50 cursor-pointer select-none text-xs font-bold text-slate-700 transition">
                   <input
@@ -532,7 +556,7 @@ export default function OpportunitiesAdminPage() {
                 Delete Permanently
               </AdminButton>
               
-              <div className="flex gap-2">
+              <div className="flex flex-wrap justify-end gap-2">
                 {selectedOpp.status !== "rejected" && (
                   <AdminButton
                     variant="ghost"
@@ -566,6 +590,7 @@ export default function OpportunitiesAdminPage() {
           </div>
         </div>
       )}
+      </div>
     </AdminLayout>
   );
 }

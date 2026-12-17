@@ -10,13 +10,12 @@ import {
   LayoutGrid,
   Filter,
   ImagePlus,
-  ArrowLeft,
   Save,
 } from "lucide-react";
-import { useRouter } from "next/navigation";
 import api from "@/lib/apiClient";
 import AdminLayout from "@/components/AdminLayout";
 import type { ICollege, GalleryImage } from "@/types";
+import { AdminHeader, AdminStatCard } from "@/components/admin/AdminHeader";
 
 const categoryOptions = [
   { value: "", label: "Uncategorized" },
@@ -32,7 +31,6 @@ interface FlatGalleryImage extends GalleryImage {
 }
 
 export default function AdminGalleryPage() {
-  const router = useRouter();
   const [colleges, setColleges] = useState<ICollege[]>([]);
   const [selectedId, setSelectedId] = useState("all");
   const [loading, setLoading] = useState(false);
@@ -204,59 +202,19 @@ export default function AdminGalleryPage() {
 
   return (
     <AdminLayout>
-      <div className="space-y-5">
-        <section className="relative overflow-hidden rounded-[1.25rem] border border-slate-200 bg-[radial-gradient(circle_at_top_left,_rgba(99,102,241,0.10),_transparent_30%),linear-gradient(180deg,_#f8fbff_0%,_#ffffff_100%)] p-4 shadow-[0_24px_70px_-40px_rgba(79,70,229,0.35)] sm:p-5">
-          <div className="absolute inset-y-0 right-0 w-1/3 bg-[radial-gradient(circle_at_center,_rgba(129,140,248,0.12),_transparent_60%)] pointer-events-none" />
-
-          <div className="relative z-10 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-            <div className="space-y-3">
-              <div className="flex items-center gap-3">
-                <button
-                  onClick={() => router.back()}
-                  className="group flex h-9 w-9 items-center justify-center rounded-full border border-indigo-100 bg-white text-indigo-600 shadow-sm transition-all hover:-translate-x-0.5 hover:text-indigo-700 hover:shadow-md active:scale-95"
-                >
-                  <ArrowLeft
-                    size={18}
-                    className="transition-transform group-hover:-translate-x-0.5"
-                  />
-                </button>
-                <div className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-indigo-700 ring-1 ring-indigo-100 shadow-sm">
-                  Central Gallery Hub
-                </div>
-              </div>
-              <div className="space-y-2">
-                <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-4xl">
-                  Manage <span className="text-indigo-600">Gallery</span>
-                </h1>
-                <p className="max-w-2xl text-sm font-medium leading-6 text-slate-600">
-                  Review community uploads, organize categories, and publish official visuals in the same design language as the public website.
-                </p>
-              </div>
+      <div className="space-y-4">
+        <AdminHeader
+          title="Manage Gallery"
+          description="Review community uploads, organize categories, and publish official visuals across the network."
+          badge="Gallery"
+          icon={Images}
+          stats={
+            <div className="flex flex-wrap gap-x-4 gap-y-1">
+              <AdminStatCard label="Images" value={colleges.flatMap((college) => college.gallery || []).length} />
+              <AdminStatCard label="Institutes" value={colleges.length} />
             </div>
-
-            <div className="w-full max-w-sm rounded-xl border border-white/80 bg-white/85 p-3 shadow-sm backdrop-blur">
-              <div className="mb-2 flex items-center justify-between px-1">
-                <label className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">
-                  Total Network Items
-                </label>
-                <span className="text-[11px] font-semibold text-indigo-600">
-                  {colleges.flatMap((c) => c.gallery || []).length} items
-                </span>
-              </div>
-              <div className="flex items-center gap-3 rounded-2xl bg-white p-3 shadow-sm ring-1 ring-slate-100">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
-                  <Images size={20} />
-                </div>
-                <div>
-                  <p className="text-sm font-bold text-slate-900">Gallery Database</p>
-                  <p className="text-xs font-semibold text-slate-500">
-                    {colleges.length} Institutes Synced
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
+          }
+        />
 
         {/* Compact Messages */}
         {(error || success) && (
@@ -277,17 +235,13 @@ export default function AdminGalleryPage() {
         )}
 
         {/* Compact Gallery Contributor */}
-        <section className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
-          <div className="space-y-4 rounded-[1.25rem] border border-slate-200 bg-white p-4 shadow-[0_20px_60px_-45px_rgba(15,23,42,0.35)]">
-            <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600">
-                <ImagePlus size={20} />
-              </div>
+        <section className="grid gap-5 lg:grid-cols-[1.15fr_0.85fr]">
+          <div className="space-y-4 border-b border-slate-200 pb-4">
+            <div className="flex items-center gap-2 border-b border-slate-200 pb-2">
+              <ImagePlus size={16} className="text-indigo-600" />
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-indigo-600">
-                  Official Upload
-                </p>
-                <h2 className="text-xl font-semibold text-slate-900">Push To Gallery</h2>
+                <h2 className="text-sm font-semibold text-slate-900">Publish a gallery image</h2>
+                <p className="mt-0.5 text-xs text-slate-500">Choose an institute, caption, and category.</p>
               </div>
             </div>
 
@@ -299,7 +253,7 @@ export default function AdminGalleryPage() {
                 <select
                   value={uploadTargetId}
                   onChange={(e) => setUploadTargetId(e.target.value)}
-                  className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-medium text-slate-900 outline-none transition focus:border-indigo-300 focus:bg-white focus:ring-2 focus:ring-indigo-600/10"
+                  className="w-full rounded-md border border-slate-200 bg-sky-50/70 px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-100"
                 >
                   <option value="">-- Select --</option>
                   {colleges.map((c) => (
@@ -319,7 +273,7 @@ export default function AdminGalleryPage() {
                   placeholder="Brief description..."
                   value={uploadCaption}
                   onChange={(e) => setUploadCaption(e.target.value)}
-                  className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-medium text-slate-900 outline-none transition focus:border-indigo-300 focus:bg-white focus:ring-2 focus:ring-indigo-600/10"
+                  className="w-full rounded-md border border-slate-200 bg-sky-50/70 px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-100"
                 />
               </div>
 
@@ -330,7 +284,7 @@ export default function AdminGalleryPage() {
                 <select
                   value={uploadCategory}
                   onChange={(e) => setUploadCategory(e.target.value)}
-                  className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-medium text-slate-900 outline-none transition focus:border-indigo-300 focus:bg-white focus:ring-2 focus:ring-indigo-600/10"
+                  className="w-full rounded-md border border-slate-200 bg-sky-50/70 px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-100"
                 >
                   <option value="infrastructure">Infrastructure</option>
                   <option value="clubs">Clubs</option>
@@ -349,17 +303,15 @@ export default function AdminGalleryPage() {
             <button
               onClick={handleUpload}
               disabled={uploadInProgress}
-              className="w-full rounded-2xl bg-[linear-gradient(135deg,_#4f46e5,_#4338ca)] py-3.5 text-sm font-semibold text-white shadow-[0_20px_40px_-20px_rgba(79,70,229,0.9)] transition hover:translate-y-[-1px] disabled:opacity-50"
+              className="w-full rounded-md bg-indigo-600 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-50"
             >
               {uploadInProgress ? "Publishing..." : "Publish Asset"}
             </button>
           </div>
 
-          <div className="hidden rounded-[2rem] border border-slate-200 bg-[linear-gradient(180deg,_#ffffff_0%,_#f8fbff_100%)] p-7 shadow-[0_20px_60px_-45px_rgba(15,23,42,0.25)] lg:flex lg:flex-col lg:justify-between">
+          <div className="hidden border-l border-slate-200 pl-5 lg:flex lg:flex-col lg:justify-between">
             <div className="space-y-4">
-              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 shadow-sm">
-                <Sparkles size={16} />
-              </div>
+              <Sparkles size={16} className="text-indigo-600" />
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-indigo-600">
                   Publishing Note
@@ -368,24 +320,24 @@ export default function AdminGalleryPage() {
                   Official push appears first
                 </h3>
               </div>
-              <p className="text-sm leading-7 text-slate-600 font-semibold">
+              <p className="text-sm leading-6 text-slate-600">
                 Official uploads are treated as curated visuals for the network. Use clean, high-quality images and add captions that will still read well on the public site.
               </p>
             </div>
-            <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
-              <div className="rounded-2xl border border-slate-200 bg-white px-4 py-4 shadow-sm">
+            <div className="mt-6 divide-y divide-slate-200 border-y border-slate-200">
+              <div className="flex items-center justify-between py-2.5">
                 <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
                   Visible Items
                 </div>
-                <div className="mt-2 text-2xl font-semibold text-slate-900">
+                <div className="text-sm font-semibold text-slate-900">
                   {galleryData.length}
                 </div>
               </div>
-              <div className="rounded-2xl border border-slate-200 bg-white px-4 py-4 shadow-sm">
+              <div className="flex items-center justify-between py-2.5">
                 <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
                   Institutes
                 </div>
-                <div className="mt-2 text-2xl font-semibold text-slate-900">
+                <div className="text-sm font-semibold text-slate-900">
                   {colleges.length}
                 </div>
               </div>
@@ -412,7 +364,7 @@ export default function AdminGalleryPage() {
               <select
                 value={selectedId}
                 onChange={(e) => setSelectedId(e.target.value)}
-                className="w-full appearance-none rounded-xl border border-slate-200 bg-white py-3 pl-11 pr-10 text-sm font-semibold text-slate-900 outline-none transition-all hover:border-indigo-300 focus:ring-2 focus:ring-indigo-600/10 cursor-pointer"
+                className="w-full appearance-none rounded-md border border-slate-200 bg-sky-50/70 py-2 pl-10 pr-9 text-sm font-medium text-slate-900 outline-none transition hover:border-indigo-300 focus:bg-white focus:ring-2 focus:ring-indigo-100 cursor-pointer"
               >
                 <option value="all">All Colleges (Entire Network)</option>
                 <optgroup
@@ -445,10 +397,10 @@ export default function AdminGalleryPage() {
               {paginatedData.map((img, idx) => (
                 <div
                   key={img.url + idx}
-                  className="group relative overflow-hidden rounded-[1.75rem] border border-slate-200 bg-white p-2 shadow-[0_18px_45px_-35px_rgba(15,23,42,0.35)] transition-all hover:-translate-y-1 hover:border-indigo-300 hover:shadow-[0_28px_60px_-38px_rgba(79,70,229,0.35)] flex flex-col justify-between"
+                  className="group relative flex flex-col justify-between overflow-hidden border-b border-slate-200 bg-white pb-3 transition-colors hover:bg-slate-50/70"
                 >
                   <div>
-                    <div className="relative aspect-[4/3] overflow-hidden rounded-[1.2rem] bg-slate-100 shrink-0">
+                    <div className="relative aspect-[4/3] shrink-0 overflow-hidden rounded-md bg-slate-100">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={img.url}
@@ -456,7 +408,7 @@ export default function AdminGalleryPage() {
                         className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                       />
                       <div className="absolute left-3 top-3">
-                        <div className="rounded-full bg-white/95 px-3 py-1 text-[10px] font-semibold text-slate-900 shadow-sm border border-slate-100">
+                        <div                         className="rounded-md bg-white/95 px-2 py-1 text-[10px] font-semibold text-slate-900 border border-slate-100">
                           {img.collegeName}
                         </div>
                       </div>
@@ -475,7 +427,7 @@ export default function AdminGalleryPage() {
                           )
                         }
                         placeholder="Caption"
-                        className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm font-medium text-slate-900 outline-none transition focus:border-indigo-300 focus:bg-white focus:ring-2 focus:ring-indigo-600/10"
+                        className="w-full rounded-md border border-slate-200 bg-sky-50/70 px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-100"
                       />
                       <select
                         value={img.category || ""}
@@ -487,7 +439,7 @@ export default function AdminGalleryPage() {
                             event.target.value
                           )
                         }
-                        className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm font-medium text-slate-900 outline-none transition focus:border-indigo-300 focus:bg-white focus:ring-2 focus:ring-indigo-600/10 cursor-pointer"
+                        className="w-full rounded-md border border-slate-200 bg-sky-50/70 px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-100 cursor-pointer"
                       >
                         {categoryOptions.map((option) => (
                           <option
@@ -505,14 +457,14 @@ export default function AdminGalleryPage() {
                     <button
                       onClick={() => handleSaveImageMeta(img.collegeId, img)}
                       disabled={savingImageUrl === img.url}
-                      className="flex flex-1 items-center justify-center gap-1.5 rounded-2xl bg-[linear-gradient(135deg,_#4f46e5,_#4338ca)] px-3 py-3 text-sm font-semibold text-white transition hover:translate-y-[-1px] disabled:opacity-50"
+                      className="flex flex-1 items-center justify-center gap-1.5 rounded-md bg-indigo-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-50"
                     >
                       <Save size={13} />
                       {savingImageUrl === img.url ? "Saving..." : "Save"}
                     </button>
                     <button
                       onClick={() => handleDelete(img.collegeId, img.url)}
-                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-rose-50 text-rose-600 transition hover:bg-rose-600 hover:text-white"
+                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-rose-50 text-rose-600 transition hover:bg-rose-600 hover:text-white"
                     >
                       <Trash2 size={14} />
                     </button>
@@ -521,7 +473,7 @@ export default function AdminGalleryPage() {
               ))}
             </div>
           ) : (
-            <div className="flex flex-col items-center justify-center rounded-2xl border border-slate-200 bg-white p-16 text-center shadow-sm">
+            <div className="flex flex-col items-center justify-center border-y border-slate-200 py-10 text-center">
               <Images size={32} className="text-slate-200 mb-4 animate-bounce" />
               <h2 className="text-sm font-bold text-slate-900">No photos found</h2>
               <p className="mt-1 text-[12px] text-slate-500 font-semibold">
@@ -535,7 +487,7 @@ export default function AdminGalleryPage() {
               <button
                 onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
                 disabled={currentPage === 1}
-                className="rounded-full border border-slate-200 bg-white px-6 py-2 text-sm font-semibold text-slate-600 transition-all hover:bg-slate-50 disabled:opacity-30 disabled:hover:bg-white"
+                className="rounded-md border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-50 disabled:opacity-30"
               >
                 Previous
               </button>
@@ -546,7 +498,7 @@ export default function AdminGalleryPage() {
               <button
                 onClick={() => setCurrentPage((prev) => Math.min(totalPages, prev + 1))}
                 disabled={currentPage === totalPages}
-                className="rounded-full border border-slate-200 bg-white px-6 py-2 text-sm font-semibold text-slate-600 transition-all hover:bg-slate-50 disabled:opacity-30 disabled:hover:bg-white"
+                className="rounded-md border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-50 disabled:opacity-30"
               >
                 Next
               </button>
@@ -570,7 +522,7 @@ function CompactAssetPicker({ title, file, onPick }: CompactAssetPickerProps) {
   }, [file]);
 
   return (
-    <div className="rounded-[1.5rem] border border-slate-200 bg-slate-50/70 p-4 transition-all hover:border-indigo-100 hover:bg-white">
+    <div className="border-b border-slate-200 py-3">
       <div className="flex items-center gap-4">
         <div className="h-14 w-14 shrink-0 overflow-hidden rounded-2xl bg-white shadow-sm border border-slate-200 relative">
           {file ? (

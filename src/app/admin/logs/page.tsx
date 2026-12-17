@@ -75,48 +75,50 @@ export default function AdminLogsPage() {
 
   return (
     <AdminLayout>
-    <div className="mx-auto max-w-5xl space-y-6 px-4 py-8">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-4xl">System Activity Logs</h1>
-          <p className="text-sm text-slate-500">Track all administrative actions, approvals, and system changes.</p>
-        </div>
-
-        <div className="flex items-center gap-3">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            <input
-              type="text"
-              placeholder="Search details or admin..."
-              value={search}
-              onChange={handleSearchChange}
-              className="w-full rounded-lg border border-slate-200 bg-white py-2 pl-9 pr-4 text-sm text-slate-900 outline-none transition focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 sm:w-64"
-            />
+    <div className="space-y-4">
+      <section className="border-b border-slate-200 pb-3">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h1 className="text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">System Activity Logs</h1>
+            <p className="mt-1 text-xs text-slate-500 sm:text-sm">Track administrative actions, approvals, and system changes.</p>
           </div>
-          <button
-            onClick={fetchLogs}
-            disabled={loading}
-            className="inline-flex h-[38px] flex-shrink-0 items-center justify-center gap-2 rounded-lg bg-white px-4 text-sm font-medium text-slate-700 shadow-sm ring-1 ring-slate-200 transition hover:bg-slate-50 disabled:opacity-50"
-            title="Refresh logs"
-          >
-            <RefreshCcw size={16} className={loading ? "animate-spin text-indigo-500" : ""} />
-            <span className="hidden sm:inline">Refresh</span>
-          </button>
-        </div>
-      </div>
 
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <input
+                type="text"
+                placeholder="Search details or admin..."
+                value={search}
+                onChange={handleSearchChange}
+                className="w-full rounded-md border border-slate-200 bg-sky-50/70 py-2 pl-9 pr-3 text-sm text-slate-900 outline-none transition focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-100 sm:w-64"
+              />
+            </div>
+            <button
+              onClick={fetchLogs}
+              disabled={loading}
+              className="inline-flex h-9 flex-shrink-0 items-center justify-center gap-2 rounded-md border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
+              title="Refresh logs"
+            >
+              <RefreshCcw size={14} className={loading ? "animate-spin text-indigo-500" : ""} />
+              Refresh
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <div className="border-y border-slate-200 bg-white">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm text-slate-600">
-            <thead className="bg-slate-50 text-xs uppercase text-slate-500">
+            <thead className="bg-sky-50 text-[10px] font-semibold uppercase tracking-wide text-slate-500">
               <tr>
-                <th className="px-6 py-4 font-medium">Timestamp</th>
-                <th className="px-6 py-4 font-medium">Admin</th>
-                <th className="px-6 py-4 font-medium">Action</th>
-                <th className="px-6 py-4 font-medium">Details & Links</th>
+                <th className="px-3 py-2.5 font-medium">Timestamp</th>
+                <th className="px-3 py-2.5 font-medium">Admin</th>
+                <th className="px-3 py-2.5 font-medium">Action</th>
+                <th className="px-3 py-2.5 font-medium">Details & Links</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y-2 divide-slate-200">
               {loading && logs.length === 0 ? (
                 <tr>
                   <td colSpan={4} className="px-6 py-12 text-center text-slate-400">
@@ -137,8 +139,8 @@ export default function AdminLogsPage() {
                 logs.map((log) => {
                   const link = getQuickLink(log.targetResource);
                   return (
-                    <tr key={log._id} className="transition-colors hover:bg-slate-50/50">
-                      <td className="whitespace-nowrap px-6 py-4">
+                    <tr key={log._id} className="odd:bg-white even:bg-slate-50/70 transition-colors hover:bg-slate-100/70">
+                      <td className="whitespace-nowrap px-3 py-3">
                         <div className="flex flex-col gap-1">
                           <span className="font-medium text-slate-700">
                             {new Date(log.createdAt).toLocaleDateString()}
@@ -149,10 +151,10 @@ export default function AdminLogsPage() {
                           </span>
                         </div>
                       </td>
-                      <td className="whitespace-nowrap px-6 py-4 font-medium text-slate-900">
+                      <td className="whitespace-nowrap px-3 py-3 font-medium text-slate-900">
                         {log.adminEmail}
                       </td>
-                      <td className="whitespace-nowrap px-6 py-4">
+                      <td className="whitespace-nowrap px-3 py-3">
                         <div className="flex flex-col items-start gap-1">
                           <span className="inline-flex items-center rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-indigo-700 ring-1 ring-inset ring-indigo-600/20">
                             {log.action}
@@ -160,7 +162,7 @@ export default function AdminLogsPage() {
                           <span className="text-xs text-slate-500 font-medium">{log.targetResource}</span>
                         </div>
                       </td>
-                      <td className="px-6 py-4">
+                      <td className="px-3 py-3">
                         <div className="flex items-center justify-between gap-4">
                           <span className="text-slate-600 line-clamp-2" title={log.details}>
                             {log.details || "System action logged."}
@@ -187,7 +189,7 @@ export default function AdminLogsPage() {
 
         {/* Pagination Controls */}
         {totalPages > 1 && (
-          <div className="flex items-center justify-between border-t border-slate-200 bg-slate-50 px-6 py-3">
+          <div className="flex items-center justify-between border-t border-slate-200 px-3 py-2.5">
             <span className="text-sm text-slate-500">
               Page <span className="font-semibold text-slate-900">{page}</span> of{" "}
               <span className="font-semibold text-slate-900">{totalPages}</span>

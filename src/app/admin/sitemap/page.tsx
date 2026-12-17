@@ -11,15 +11,12 @@ import {
   Calendar,
   Briefcase,
   AlertCircle,
-  BarChart3,
-  Activity,
-  GraduationCap,
 } from "lucide-react";
 import Link from "next/link";
-import { motion } from "framer-motion";
 import api from "@/lib/apiClient";
 import type { ICollege } from "@/types";
 import AdminLayout from "@/components/AdminLayout";
+import { AdminHeader } from "@/components/admin/AdminHeader";
 
 export default function AdminSitemapPage() {
   const [colleges, setColleges] = useState<ICollege[]>([]);
@@ -68,148 +65,98 @@ export default function AdminSitemapPage() {
         { name: "System Notifications", path: "/admin/notifications", desc: "Broadcast app notifications" },
         { name: "System Logs", path: "/admin/logs", desc: "View administrative activity logs" },
         { name: "Platform Analytics", path: "/admin/stats", desc: "View real-time traffic and database stats" },
-        { name: "Admin Guide", path: "/admin/guide", desc: "Read operational procedures" },
       ],
     },
   ];
 
   return (
     <AdminLayout>
-    <div className="w-full px-2 py-4 sm:px-0">
-      <div className="mb-6 flex flex-col gap-2">
-        <div className="inline-flex items-center gap-2 rounded-full border border-indigo-100 bg-white/90 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.24em] text-indigo-700 shadow-sm w-fit">
-          <FolderTree size={16} />
-          Workflow Overview
-        </div>
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-4xl">Admin Sitemap</h1>
-        <p className="text-slate-600 font-medium text-sm">
-          A centralized overview of the administrative workflow and management routes.
-        </p>
-      </div>
+      <div className="space-y-5">
+        <AdminHeader
+          title="Admin Sitemap"
+          description="A centralized overview of the administrative workflow and management routes."
+          badge="Workflow overview"
+          icon={FolderTree}
+        />
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {adminSections.map((section, idx) => (
-          <motion.div
-            key={section.title}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 * idx }}
-            className="rounded-[1.15rem] border border-white/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.9),rgba(255,255,255,0.7))] p-4 shadow-[0_20px_60px_rgba(148,163,184,0.12)] backdrop-blur-sm"
-          >
-            <div className="mb-4 flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 ring-1 ring-indigo-100">
-                <section.icon size={19} />
+        <div className="grid gap-6 lg:grid-cols-3">
+          {adminSections.map((section) => (
+            <section key={section.title} className="border-t border-slate-200 pt-3">
+              <div className="mb-1 flex items-center gap-2">
+                <section.icon size={16} className="text-indigo-600" />
+                <h2 className="text-sm font-semibold text-slate-900">{section.title}</h2>
               </div>
-              <h2 className="text-base font-bold text-slate-900">{section.title}</h2>
-            </div>
-            <div className="flex flex-col gap-2">
-              {section.links.map((link) => (
-                <Link
-                  key={link.path}
-                  href={link.path}
-                  className="group block rounded-lg border border-slate-100 bg-white/60 p-3 transition-all hover:border-indigo-200 hover:bg-white hover:shadow-md"
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="font-semibold text-slate-900 transition-colors group-hover:text-indigo-700">
-                      {link.name}
-                    </div>
+              <nav className="divide-y divide-slate-200">
+                {section.links.map((link) => (
+                  <Link
+                    key={link.path}
+                    href={link.path}
+                    className="group flex items-start justify-between gap-3 py-3"
+                  >
+                    <span>
+                      <span className="block text-sm font-medium text-slate-800 transition-colors group-hover:text-indigo-700">
+                        {link.name}
+                      </span>
+                      <span className="mt-0.5 block text-xs text-slate-500">{link.desc}</span>
+                    </span>
                     <ArrowRight
-                      size={16}
-                      className="text-slate-400 transition-transform group-hover:translate-x-1 group-hover:text-indigo-500"
+                      size={15}
+                      className="mt-0.5 shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-indigo-600"
                     />
-                  </div>
-                  <div className="mt-1 text-xs text-slate-500">{link.desc}</div>
-                </Link>
-              ))}
-            </div>
-          </motion.div>
-        ))}
-      </div>
-
-      {/* Dynamic Colleges Section for Admins */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.4 }}
-        className="mt-8 rounded-[1.25rem] border border-white/80 bg-[linear-gradient(180deg,rgba(255,255,255,0.9),rgba(255,255,255,0.7))] p-4 shadow-[0_20px_60px_rgba(148,163,184,0.12)] backdrop-blur-sm sm:p-5"
-      >
-        <div className="mb-6 flex flex-col gap-3 border-b border-indigo-100 pb-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 ring-1 ring-indigo-100">
-              <Building2 size={20} />
-            </div>
-            <div>
-              <h2 className="text-xl font-bold text-slate-900">Detailed College Management</h2>
-              <p className="text-slate-600 font-medium text-sm">Direct administrative workflows for individual IIITs</p>
-            </div>
-          </div>
+                  </Link>
+                ))}
+              </nav>
+            </section>
+          ))}
         </div>
 
-        {loading ? (
-          <div className="flex h-40 items-center justify-center">
-            <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-indigo-600"></div>
+        <section className="border-t border-slate-200 pt-3">
+          <div className="mb-3 flex items-center gap-2 border-b border-slate-200 pb-2">
+            <Building2 size={16} className="text-indigo-600" />
+            <div>
+              <h2 className="text-sm font-semibold text-slate-900">Detailed college management</h2>
+              <p className="mt-0.5 text-xs text-slate-500">Direct administrative workflows for individual IIITs.</p>
+            </div>
           </div>
-        ) : colleges.length > 0 ? (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {colleges.map((college) => {
-              const encodeName = encodeURIComponent(college.name);
 
-              return (
-                <div
-                  key={college._id}
-                  className="rounded-xl border border-slate-200/80 bg-white/80 p-4 shadow-sm transition-all hover:border-indigo-200 hover:shadow-md"
-                >
-                  <div className="mb-4 text-base font-bold text-slate-900">{college.name}</div>
-                  <div className="flex flex-col gap-2.5 border-l-2 border-indigo-100 pl-3">
-                    <Link
-                      href={`/colleges/admin?college=${encodeName}`}
-                      className="group flex items-center gap-3 text-sm font-medium text-slate-600 hover:text-indigo-700"
-                    >
-                      <div className="rounded-lg bg-indigo-50 p-2 ring-1 ring-indigo-100 transition-colors group-hover:bg-indigo-100">
-                        <Building2 size={16} className="text-indigo-600" />
-                      </div>
-                      Manage Details & Clubs
-                    </Link>
-                    <Link
-                      href={`/admin/gallery?college=${encodeName}`}
-                      className="group flex items-center gap-3 text-sm font-medium text-slate-600 hover:text-indigo-700"
-                    >
-                      <div className="rounded-lg bg-sky-50 p-2 ring-1 ring-sky-100 transition-colors group-hover:bg-sky-100">
-                        <Camera size={16} className="text-sky-600" />
-                      </div>
-                      Manage Gallery
-                    </Link>
-                    <Link
-                      href={`/events/admin?college=${encodeName}`}
-                      className="group flex items-center gap-3 text-sm font-medium text-slate-600 hover:text-indigo-700"
-                    >
-                      <div className="rounded-lg bg-amber-50 p-2 ring-1 ring-amber-100 transition-colors group-hover:bg-amber-100">
-                        <Calendar size={16} className="text-amber-600" />
-                      </div>
-                      Manage Events
-                    </Link>
-                    <Link
-                      href={`/placement/admin?college=${encodeName}`}
-                      className="group flex items-center gap-3 text-sm font-medium text-slate-600 hover:text-indigo-700"
-                    >
-                      <div className="rounded-lg bg-emerald-50 p-2 ring-1 ring-emerald-100 transition-colors group-hover:bg-emerald-100">
-                        <Briefcase size={16} className="text-emerald-600" />
-                      </div>
-                      Manage Placements
-                    </Link>
+          {loading ? (
+            <div className="flex justify-center py-8">
+              <div className="h-7 w-7 animate-spin rounded-full border-4 border-indigo-200 border-t-indigo-600" />
+            </div>
+          ) : colleges.length > 0 ? (
+            <div className="divide-y-2 divide-slate-200 border-y border-slate-200">
+              {colleges.map((college) => {
+                const encodeName = encodeURIComponent(college.name);
+
+                return (
+                  <div key={college._id} className="flex flex-col gap-3 px-3 py-3 lg:flex-row lg:items-center">
+                    <h3 className="text-sm font-bold text-slate-900 lg:w-1/4">{college.name}</h3>
+                    <nav className="grid gap-x-4 gap-y-2 sm:grid-cols-2 lg:ml-auto lg:w-3/4 lg:grid-cols-4">
+                      <Link href={`/colleges/admin?college=${encodeName}`} className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-indigo-700">
+                        <Building2 size={14} className="text-indigo-600" /> Manage Details & Clubs
+                      </Link>
+                      <Link href={`/admin/gallery?college=${encodeName}`} className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-indigo-700">
+                        <Camera size={14} className="text-sky-600" /> Manage Gallery
+                      </Link>
+                      <Link href={`/events/admin?college=${encodeName}`} className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-indigo-700">
+                        <Calendar size={14} className="text-amber-600" /> Manage Events
+                      </Link>
+                      <Link href={`/placement/admin?college=${encodeName}`} className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-indigo-700">
+                        <Briefcase size={14} className="text-emerald-600" /> Manage Placements
+                      </Link>
+                    </nav>
                   </div>
-                </div>
-              );
-            })}
-          </div>
-        ) : (
-          <div className="flex flex-col items-center justify-center py-12 text-slate-500">
-            <AlertCircle size={32} className="mb-4 opacity-50" />
-            <p>No colleges found in the system to manage.</p>
-          </div>
-        )}
-      </motion.div>
-    </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="flex items-center gap-2 py-6 text-sm text-slate-500">
+              <AlertCircle size={16} />
+              No colleges found in the system to manage.
+            </div>
+          )}
+        </section>
+      </div>
     </AdminLayout>
   );
 }

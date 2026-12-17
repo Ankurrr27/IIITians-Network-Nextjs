@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { isAxiosError } from "axios";
 import { Upload, X } from "lucide-react";
 import api from "@/lib/apiClient";
 import type { IEvent, ICollege } from "@/types";
@@ -33,24 +34,21 @@ export default function AddEventForm({
   onCancel,
 }: AddEventFormProps) {
   const [collegeOptions, setCollegeOptions] = useState<string[]>([]);
-  const [form, setForm] = useState<EventFormState>(EMPTY_FORM);
+  const [form, setForm] = useState<EventFormState>(() =>
+    editingEvent
+      ? {
+          title: editingEvent.title || "",
+          description: editingEvent.description || "",
+          date: editingEvent.date ? editingEvent.date.slice(0, 10) : "",
+          collegeName: editingEvent.collegeName || "",
+          clubName: editingEvent.clubName || "",
+          link: editingEvent.link || "",
+        }
+      : EMPTY_FORM
+  );
   const [banner, setBanner] = useState<File | null>(null);
-  const [preview, setPreview] = useState("");
+  const [preview, setPreview] = useState(editingEvent?.banner?.url || "");
   const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    if (editingEvent) {
-      setForm({
-        title: editingEvent.title || "",
-        description: editingEvent.description || "",
-        date: editingEvent.date ? editingEvent.date.slice(0, 10) : "",
-        collegeName: editingEvent.collegeName || "",
-        clubName: editingEvent.clubName || "",
-        link: editingEvent.link || "",
-      });
-      setPreview(editingEvent.banner?.url || "");
-    }
-  }, [editingEvent]);
 
   useEffect(() => {
     const loadColleges = async () => {
@@ -101,9 +99,14 @@ export default function AddEventForm({
           });
 
       onSuccess(res.data);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
-      alert(err?.response?.data?.message || "Failed to save event");
+      const message = isAxiosError<{ message?: string }>(err)
+        ? err.response?.data?.message || "Failed to save event"
+        : err instanceof Error
+          ? err.message
+          : "Failed to save event";
+      alert(message);
     } finally {
       setLoading(false);
     }
@@ -112,16 +115,16 @@ export default function AddEventForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="bg-slate-50 border border-slate-200 rounded-[1.6rem] p-6 mb-8 space-y-6 shadow-sm"
+      className="space-y-4"
     >
-      <div className="flex items-center justify-between border-b border-slate-200 pb-3">
-        <h3 className="text-lg font-extrabold text-slate-900">
+      <div className="flex items-center justify-between border-b border-slate-200 pb-2">
+        <h3 id="event-form-title" className="text-lg font-semibold text-slate-900">
           {editingEvent ? "Edit Event" : "Create Event"}
         </h3>
         <button
           type="button"
           onClick={onCancel}
-          className="flex h-8 w-8 items-center justify-center rounded-full bg-white border border-slate-200 text-slate-400 hover:text-slate-600 shadow-sm"
+          className="flex h-8 w-8 items-center justify-center rounded-md border border-slate-200 text-slate-500 transition hover:bg-slate-50 hover:text-slate-900"
         >
           <X size={16} />
         </button>
@@ -130,7 +133,7 @@ export default function AddEventForm({
       {/* Basic Grid */}
       <div className="grid md:grid-cols-2 gap-4">
         <div className="space-y-2">
-          <label className="block text-[10px] font-black uppercase tracking-wider text-slate-500">
+          <label className="block text-[10px] font-semibold uppercase tracking-wider text-slate-500">
             Event Title
           </label>
           <input
@@ -139,12 +142,12 @@ export default function AddEventForm({
             value={form.title}
             onChange={handleChange}
             required
-            className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-800 outline-none focus:border-indigo-600 focus:ring-4 focus:ring-indigo-100"
+            className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100"
           />
         </div>
 
         <div className="space-y-2">
-          <label className="block text-[10px] font-black uppercase tracking-wider text-slate-500">
+          <label className="block text-[10px] font-semibold uppercase tracking-wider text-slate-500">
             Event Date
           </label>
           <input
@@ -153,13 +156,13 @@ export default function AddEventForm({
             value={form.date}
             onChange={handleChange}
             required
-            className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-800 outline-none focus:border-indigo-600 focus:ring-4 focus:ring-indigo-100"
+            className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100"
           />
         </div>
       </div>
 
       <div className="space-y-2">
-        <label className="block text-[10px] font-black uppercase tracking-wider text-slate-500">
+        <label className="block text-[10px] font-semibold uppercase tracking-wider text-slate-500">
           Short Description
         </label>
         <textarea
@@ -169,14 +172,14 @@ export default function AddEventForm({
           onChange={handleChange}
           rows={3}
           required
-          className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold leading-relaxed text-slate-700 outline-none focus:border-indigo-600 focus:ring-4 focus:ring-indigo-100"
+          className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm leading-relaxed text-slate-700 outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100"
         />
       </div>
 
       {/* Meta Grid */}
       <div className="grid md:grid-cols-2 gap-4">
         <div className="space-y-2">
-          <label className="block text-[10px] font-black uppercase tracking-wider text-slate-500">
+          <label className="block text-[10px] font-semibold uppercase tracking-wider text-slate-500">
             College / Institute
           </label>
           <input
@@ -186,7 +189,7 @@ export default function AddEventForm({
             value={form.collegeName}
             onChange={handleChange}
             required
-            className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-800 outline-none focus:border-indigo-600 focus:ring-4 focus:ring-indigo-100"
+            className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100"
           />
           <datalist id="event-college-options">
             {collegeOptions.map((option) => (
@@ -196,7 +199,7 @@ export default function AddEventForm({
         </div>
 
         <div className="space-y-2">
-          <label className="block text-[10px] font-black uppercase tracking-wider text-slate-500">
+          <label className="block text-[10px] font-semibold uppercase tracking-wider text-slate-500">
             Club / Society
           </label>
           <input
@@ -204,14 +207,14 @@ export default function AddEventForm({
             placeholder="e.g. E-Cell IIIT Nagpur"
             value={form.clubName}
             onChange={handleChange}
-            className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-800 outline-none focus:border-indigo-600 focus:ring-4 focus:ring-indigo-100"
+            className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100"
           />
         </div>
       </div>
 
       {/* Link */}
       <div className="space-y-2">
-        <label className="block text-[10px] font-black uppercase tracking-wider text-slate-500">
+        <label className="block text-[10px] font-semibold uppercase tracking-wider text-slate-500">
           Registration Link (Optional)
         </label>
         <input
@@ -219,24 +222,24 @@ export default function AddEventForm({
           placeholder="e.g. https://forms.gle/esummit-registration"
           value={form.link}
           onChange={handleChange}
-          className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-800 outline-none focus:border-indigo-600 focus:ring-4 focus:ring-indigo-100"
+          className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100"
         />
       </div>
 
       {/* Banner Upload */}
       <div className="space-y-3">
-        <label className="block text-[10px] font-black uppercase tracking-wider text-slate-500">
+        <label className="block text-[10px] font-semibold uppercase tracking-wider text-slate-500">
           Event Banner Image
         </label>
 
         {preview && (
-          <div className="relative aspect-[16/9] w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 shadow-sm bg-white">
+          <div className="relative aspect-[16/9] w-full max-w-md overflow-hidden rounded-lg border border-slate-200 bg-white">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={preview} alt="Event Preview" className="h-full w-full object-cover" />
           </div>
         )}
 
-        <label className="group inline-flex cursor-pointer items-center gap-2 rounded-full bg-slate-900 px-5 py-3 text-xs font-bold text-white shadow-md transition hover:bg-slate-800">
+        <label className="group inline-flex cursor-pointer items-center gap-2 rounded-md bg-slate-900 px-3 py-2 text-xs font-semibold text-white transition hover:bg-slate-800">
           <Upload className="h-4 w-4" />
           {banner ? "Change Graphic Banner" : "Select Graphic Banner"}
           <input
@@ -249,18 +252,18 @@ export default function AddEventForm({
       </div>
 
       {/* Actions */}
-      <div className="flex items-center gap-3 pt-4 border-t border-slate-200">
+      <div className="flex items-center gap-2 border-t border-slate-200 pt-3">
         <button
           type="submit"
           disabled={loading}
-          className="inline-flex items-center justify-center rounded-xl bg-indigo-600 px-6 py-2.5 text-xs font-bold text-white transition hover:bg-indigo-700 disabled:opacity-60 shadow-sm"
+          className="inline-flex items-center justify-center rounded-md bg-indigo-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-60"
         >
           {loading ? "Saving Event..." : "Save Event Details"}
         </button>
         <button
           type="button"
           onClick={onCancel}
-          className="rounded-xl border border-slate-200 bg-white px-6 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 shadow-sm"
+          className="rounded-md border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
         >
           Cancel
         </button>
