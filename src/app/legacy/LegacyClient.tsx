@@ -4,10 +4,11 @@ import { useEffect, useMemo, useState } from "react";
 import type React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   Briefcase,
   Building2,
+  ArrowUpRight,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -20,6 +21,7 @@ import {
   ShieldCheck,
   Sparkles,
   Users,
+  X,
 } from "lucide-react";
 import api from "@/lib/apiClient";
 import type { IAlumni, ICollege, ITeamMember } from "@/types";
@@ -623,6 +625,7 @@ function LegacySubmissionSection({
   useTeamPhoto: boolean;
   setUseTeamPhoto: (value: boolean) => void;
 }) {
+  const router = useRouter();
   const [collegeSelect, setCollegeSelect] = useState(() => {
     if (!form.iiit) return "";
     return CANONICAL_COLLEGES.includes(form.iiit) ? form.iiit : "Other";
@@ -1020,8 +1023,8 @@ function LegacyEntryCard({
   isDarkMode: boolean;
   onSharePoster: (entry: IAlumni) => void;
 }) {
+  const router = useRouter();
   const { dedupedRoleHistory, totalTerms } = getLegacyEntryViewModel(entry);
-  const contribution = entry.contribution?.trim();
   const message = entry.bio?.trim();
   const hasJourney = dedupedRoleHistory.length > 0;
   const serviceLine = entry.iiit;
@@ -1036,7 +1039,21 @@ function LegacyEntryCard({
 
   return (
     <article
-      className={`group relative overflow-hidden transition-all duration-500 md:hover:-translate-y-0.5 rounded-none md:rounded-[1.25rem] border-x-0 border-t-0 border-b md:border ${
+      role="link"
+      tabIndex={0}
+      aria-label={`View full profile of ${entry.name}`}
+      onClick={(event) => {
+        const target = event.target as HTMLElement;
+        if (target.closest("a, button")) return;
+        router.push(`/legacy/profile/${encodeURIComponent(entry.email.split("@")[0])}`);
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          router.push(`/legacy/profile/${encodeURIComponent(entry.email.split("@")[0])}`);
+        }
+      }}
+      className={`group relative cursor-pointer overflow-hidden transition-all duration-300 md:hover:-translate-y-0.5 md:hover:border-slate-300 md:hover:shadow-[0_12px_28px_rgba(15,23,42,0.08)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 rounded-none md:rounded-[1.25rem] border-x-0 border-t-0 border-b md:border ${
         isDarkMode
           ? "border-slate-800 bg-transparent md:bg-slate-900/80 shadow-none md:shadow-[0_20px_50px_rgba(2,6,23,0.32)] backdrop-blur-none md:backdrop-blur-md"
           : "border-slate-200 bg-transparent md:bg-white shadow-none md:shadow-[0_8px_24px_rgba(15,23,42,0.06)]"
@@ -1058,6 +1075,17 @@ function LegacyEntryCard({
               {entry.name?.[0]}
             </div>
           )}
+
+          <Link
+            href={`/legacy/profile/${encodeURIComponent(entry.email.split("@")[0])}`}
+            aria-label={`Open full profile of ${entry.name}`}
+            className="absolute bottom-4 right-4 z-30 inline-flex items-center gap-0 overflow-hidden rounded-full border border-white/25 bg-slate-950/75 text-white shadow-lg backdrop-blur transition-all duration-300 hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 sm:opacity-70 sm:group-hover:opacity-100"
+          >
+            <span className="max-w-0 whitespace-nowrap text-[11px] font-bold opacity-0 transition-all duration-300 group-hover:max-w-20 group-hover:px-2 group-hover:opacity-100">Full profile</span>
+            <span className="flex h-9 w-9 items-center justify-center">
+              <ArrowUpRight className="h-4 w-4" />
+            </span>
+          </Link>
 
           {/* Mobile-only overlay inside the image container */}
           <div className="absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-black via-black/75 to-transparent p-4 pt-12 flex flex-col justify-end lg:hidden">
@@ -1175,13 +1203,6 @@ function LegacyEntryCard({
               </div>
             </div>
 
-            {contribution && (
-              <div className={`mt-4 rounded-[1.35rem] border p-3 sm:p-4 ${isDarkMode ? "border-indigo-500/20 bg-indigo-900/10" : "border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50"}`}>
-                <p className={`text-[10px] font-semibold uppercase tracking-[0.12em] ${isDarkMode ? "text-indigo-200" : "text-indigo-700"}`}>Contribution made</p>
-                <p className={`mt-2 line-clamp-4 text-sm leading-6 ${isDarkMode ? "text-slate-300" : "text-slate-800"}`}>{contribution}</p>
-              </div>
-            )}
-
             {roleLine && (
               <div className={`mt-3 flex flex-wrap items-center gap-1.5 text-sm font-medium leading-6 ${isDarkMode ? "text-slate-300" : "text-indigo-800"}`}>
                 {entry.name === "Hiteshwar Kaushik" ? (
@@ -1267,5 +1288,92 @@ function LegacyEntryCard({
         </div>
       </div>
     </article>
+  );
+}
+
+function LegacyPublicProfileModal({
+  entry,
+  isDarkMode,
+  onClose,
+}: {
+  entry: IAlumni;
+  isDarkMode: boolean;
+  onClose: () => void;
+}) {
+  const details = [
+    ["College / IIIT", entry.iiit],
+    ["Branch", entry.branch],
+    ["Graduation year", entry.graduationYear ? String(entry.graduationYear) : ""],
+    ["Team term / batch", entry.generation],
+    ["Network post", entry.networkPost],
+    ["Current role", entry.currentRole],
+    ["Company / organization", entry.currentCompany],
+    ["Location", entry.location],
+    ["Email", entry.email],
+  ].filter(([, value]) => value);
+
+  return (
+    <div className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-sm" onClick={onClose}>
+      <section
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="legacy-public-profile-title"
+        className={`max-h-[92dvh] w-full max-w-4xl overflow-y-auto rounded-3xl border shadow-2xl ${
+          isDarkMode ? "border-slate-700 bg-slate-950 text-slate-100" : "border-slate-200 bg-white text-slate-900"
+        }`}
+        onClick={(event) => event.stopPropagation()}
+      >
+        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-200/80 bg-inherit px-5 py-4 sm:px-7">
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-indigo-600">Legacy profile</p>
+            <h2 id="legacy-public-profile-title" className="mt-1 text-xl font-black tracking-tight sm:text-2xl">{entry.name}</h2>
+          </div>
+          <button type="button" onClick={onClose} aria-label="Close profile" className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900">
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        <div className="grid gap-6 p-5 sm:p-7 md:grid-cols-[180px_minmax(0,1fr)]">
+          <div className="mx-auto h-44 w-44 overflow-hidden rounded-2xl bg-indigo-50 ring-1 ring-indigo-100 md:mx-0">
+            {entry.photo?.url ? <Image src={entry.photo.url} alt={entry.name} width={176} height={176} unoptimized className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center text-6xl font-black text-indigo-200">{entry.name[0]}</div>}
+          </div>
+
+          <div className="min-w-0">
+            <div className="grid gap-3 sm:grid-cols-2">
+              {details.map(([label, value]) => (
+                <div key={label} className="rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-3">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500">{label}</p>
+                  <p className="mt-1 break-words text-sm font-semibold">{value}</p>
+                </div>
+              ))}
+            </div>
+
+            {(entry.linkedin || entry.instagram || entry.twitter) && (
+              <div className="mt-4 flex flex-wrap gap-2">
+                {[['LinkedIn', entry.linkedin], ['Instagram', entry.instagram], ['X / Twitter', entry.twitter]].map(([label, href]) => href && (
+                  <a key={label} href={href} target="_blank" rel="noreferrer" className="rounded-full bg-indigo-50 px-3 py-1.5 text-xs font-bold text-indigo-700 hover:bg-indigo-100">{label}</a>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {(entry.bio || entry.contribution) && (
+          <div className="grid gap-4 border-t border-slate-200 px-5 py-5 sm:grid-cols-2 sm:px-7">
+            {entry.bio && <div><p className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">About</p><p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-600">{entry.bio}</p></div>}
+            {entry.contribution && <div><p className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">Contribution</p><p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-600">{entry.contribution}</p></div>}
+          </div>
+        )}
+
+        {!!entry.roleHistory?.length && (
+          <div className="border-t border-slate-200 px-5 py-5 sm:px-7">
+            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-indigo-600">Network journey</p>
+            <div className="mt-3 grid gap-2 sm:grid-cols-2">
+              {entry.roleHistory.map((item, index) => <div key={`${item.role}-${item.year}-${index}`} className="rounded-xl bg-slate-50 px-3.5 py-3"><p className="text-sm font-bold">{item.role}</p><p className="mt-1 text-xs text-slate-500">{[item.team, item.year].filter(Boolean).join(" · ")}</p></div>)}
+            </div>
+          </div>
+        )}
+      </section>
+    </div>
   );
 }

@@ -198,6 +198,7 @@ export default function ContactPage() {
   const { isDarkMode } = useThemeMode();
   
   const [dbSocialLeads, setDbSocialLeads] = useState<ITeamMember[]>([]);
+  const [dbDevelopers, setDbDevelopers] = useState<ITeamMember[]>([]);
   const [loadingTeam, setLoadingTeam] = useState(true);
 
   useEffect(() => {
@@ -207,6 +208,7 @@ export default function ContactPage() {
         if (!mounted) return;
         const allMembers: ITeamMember[] = res.data || [];
         setDbSocialLeads(allMembers.filter(m => m.team === "Social Media" && m.isActive));
+        setDbDevelopers(allMembers.filter(m => (m.team === "Development" || m.team === "Tech" || m.name.trim().toLowerCase() === "ankur singh") && m.isActive));
         setLoadingTeam(false);
       })
       .catch(() => {
@@ -283,29 +285,30 @@ export default function ContactPage() {
     },
   ];
 
+  const mappedDevelopers = dbDevelopers.map((member) => ({
+    name: member.name,
+    role: member.role,
+    iiit: member.iiit,
+    linkedin: member.linkedin || "#",
+    photoUrl: member.photo?.url,
+  }));
   const developers = [
+    mappedDevelopers.find((developer) => developer.name.toLowerCase() === "ankur singh") || {
+      name: "Ankur Singh",
+      role: "Product & Network Lead",
+      iiit: "IIIT Kota",
+      linkedin: "https://www.linkedin.com/in/ankurrr27/",
+      photoUrl: "/legacy-graduate-avatar.png",
+    },
     {
       name: "Varun Raj",
       role: "Lead Software Developer",
       iiit: "IIIT Ranchi",
-      linkedin: "https://www.linkedin.com/in/varun-raj-85592b324?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=android_app",
-      photoUrl: "https://res.cloudinary.com/iiitians-network/image/upload/v1776864098/colleges/dfyj49a97tb8naiolnts.jpg"
+      linkedin: "https://www.linkedin.com/in/varun-raj-85592b324",
+      photoUrl: "https://res.cloudinary.com/iiitians-network/image/upload/v1776864098/colleges/dfyj49a97tb8naiolnts.jpg",
     },
-    {
-      name: "Yash Kapoor",
-      role: "Development Team",
-      iiit: "IIIT Ranchi",
-      linkedin: "https://www.linkedin.com/in/yash-kapoor-a17026251?utm_source=share_via&utm_content=profile&utm_medium=member_android",
-      photoUrl: "https://res.cloudinary.com/iiitians-network/image/upload/v1775327750/colleges/deyeldaslh5rbqhxddfq.jpg"
-    },
-    {
-      name: "Ankur Singh",
-      role: "Vice President",
-      iiit: "IIIT Kota",
-      linkedin: "https://www.linkedin.com/in/ankurrr27/",
-      photoUrl: "https://res.cloudinary.com/iiitians-network/image/upload/v1775170056/colleges/gmhe0vo8mj9tvyg3halt.jpg"
-    }
-  ];
+    ...mappedDevelopers.filter((developer) => developer.name.toLowerCase() !== "ankur singh"),
+  ].filter((developer, index, list) => list.findIndex((item) => item.name === developer.name) === index);
 
   const fallbackSocialLeads = [
     {
@@ -364,60 +367,12 @@ export default function ContactPage() {
       {/* Radial Gradient Overlay */}
       <div className="pointer-events-none absolute inset-0 opacity-60 [background-image:radial-gradient(circle_at_20%_20%,rgba(59,130,246,0.16),transparent_0_22%),radial-gradient(circle_at_80%_18%,rgba(125,211,252,0.18),transparent_0_20%),radial-gradient(circle_at_72%_72%,rgba(96,165,250,0.12),transparent_0_24%)]" />
 
-      {/* Main Header Section */}
-      <motion.section
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        className="relative z-10 mx-auto max-w-7xl px-4 sm:px-5 lg:px-6"
-      >
-        <div className="mb-6">
-          <div className="grid gap-5 lg:grid-cols-[1.15fr_0.85fr] lg:items-end">
-            <div>
-              <h1 className={`text-2xl font-semibold tracking-tight sm:text-4xl ${isDarkMode ? "text-white" : "text-slate-900"}`}>
-                Contact The <span className={isDarkMode ? "text-indigo-400 font-semibold" : "text-indigo-600 font-semibold"}>IIITians Network</span>
-              </h1>
-              <p className={`mt-3 max-w-2xl text-sm font-medium leading-6 ${isDarkMode ? "text-slate-400" : "text-slate-600 font-semibold"}`}>
-                Reach the network through verified public channels for updates,
-                collaboration, and community coordination across IIIT campuses.
-              </p>
-            </div>
-
-            <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-1">
-              <div className={`rounded-xl border px-4 py-3 shadow-sm backdrop-blur-md transition-all duration-300 ${
-                isDarkMode
-                  ? "border-slate-800 bg-slate-900/40 text-slate-100"
-                  : "border-slate-200 bg-white/70 text-slate-800"
-              }`}>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">
-                  Best For
-                </p>
-                <p className={`mt-2 text-sm font-semibold ${isDarkMode ? "text-slate-300" : "text-slate-800"}`}>
-                  Official outreach, student queries, and updates
-                </p>
-              </div>
-              <div className={`rounded-xl border px-4 py-3 shadow-sm backdrop-blur-md transition-all duration-300 ${
-                isDarkMode
-                  ? "border-slate-800 bg-slate-900/40 text-slate-100"
-                  : "border-slate-200 bg-white/70 text-slate-800"
-              }`}>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">
-                  Response Path
-                </p>
-                <p className={`mt-2 text-sm font-semibold ${isDarkMode ? "text-slate-300" : "text-slate-800"}`}>
-                  Email first, social platforms for visibility
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </motion.section>
-
       {/* Grid Content Sections */}
       <motion.section
         variants={container}
         initial="hidden"
         animate="show"
-        className="relative z-10 mx-auto mt-6 max-w-7xl px-4 sm:px-5 lg:px-6 space-y-10"
+        className="relative z-10 mx-auto mt-6 max-w-7xl space-y-8 px-4 sm:px-5 lg:px-6"
       >
         {/* Core Contact Cards */}
         <div className="grid gap-4 md:grid-cols-3">
@@ -426,10 +381,10 @@ export default function ContactPage() {
               <motion.div
                 key={card.title}
                 variants={item}
-                className={`rounded-2xl p-4 sm:p-5 transition-all duration-300 ${
+                className={`rounded-2xl border p-5 sm:p-6 transition-all duration-300 ${
                   isDarkMode
-                    ? "bg-emerald-900/20 text-emerald-100"
-                    : "bg-emerald-50 text-slate-900"
+                    ? "border-emerald-900/60 bg-emerald-950/30 text-emerald-100"
+                    : "border-emerald-200 bg-emerald-50/80 text-slate-900"
                 }`}
               >
                 {card.icon}
@@ -447,10 +402,10 @@ export default function ContactPage() {
                 href={card.href || "#"}
                 target={card.href?.startsWith("http") ? "_blank" : undefined}
                 rel={card.href?.startsWith("http") ? "noreferrer" : undefined}
-                className={`group rounded-2xl p-4 sm:p-5 transition ${
+                  className={`group rounded-2xl border p-5 sm:p-6 transition ${
                   isDarkMode
-                    ? "bg-slate-900/30 hover:bg-slate-900/50 text-slate-100"
-                    : "bg-slate-50 hover:bg-slate-100 text-slate-900"
+                    ? "border-slate-800 bg-slate-950/45 hover:border-indigo-800 hover:bg-slate-900/70 text-slate-100"
+                    : "border-slate-200 bg-white/80 hover:border-indigo-200 hover:bg-white text-slate-900"
                 }`}
               >
                 {card.icon}
@@ -473,7 +428,7 @@ export default function ContactPage() {
         </div>
 
         {/* Collaborate & Event Coverage Sections */}
-        <motion.div variants={item} className="grid gap-6 md:grid-cols-2">
+        <motion.div variants={item} className="grid gap-5 md:grid-cols-2">
           <CollaborateCard
             title="Want Your Event to Get Covered?"
             description="If you're organizing a hackathon, fest, workshop, webinar, conference, or community event across any IIIT, we'd love to feature it through the IIITians Network."
@@ -567,7 +522,7 @@ export default function ContactPage() {
               Found a bug, have a feature request, or want to contribute? Reach out to the team building IIITians Network.
             </p>
           </div>
-          <div className="grid gap-6 sm:grid-cols-3 max-w-4xl mx-auto mt-6">
+          <div className="mx-auto mt-6 grid max-w-6xl gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {developers.map((dev, idx) => (
               <ProfileCard
                 key={`${dev.name}-${idx}`}

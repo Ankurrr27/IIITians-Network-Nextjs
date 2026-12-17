@@ -83,7 +83,18 @@ function photoUrl(member: ITeamMember) {
 export default function SourceTeamGrid({ members = [] }: { members: ITeamMember[] }) {
   const execs = members
     .filter((member) => member.roleType === "EXEC")
-    .sort((a, b) => compareMembers(a, b, execPriority, { priorityFirst: true }));
+    .sort((a, b) => {
+      const roleA = a.role.toLowerCase().trim();
+      const roleB = b.role.toLowerCase().trim();
+      const isPresidentA = roleA === "president" || roleA.startsWith("president ");
+      const isPresidentB = roleB === "president" || roleB.startsWith("president ");
+      const isVicePresidentA = roleA.includes("vice president");
+      const isVicePresidentB = roleB.includes("vice president");
+
+      if (isPresidentA !== isPresidentB) return isPresidentA ? -1 : 1;
+      if (isVicePresidentA !== isVicePresidentB) return isVicePresidentA ? -1 : 1;
+      return compareMembers(a, b, execPriority, { priorityFirst: true });
+    });
 
   const leads = members
     .filter((member) => member.roleType === "LEAD")
@@ -158,10 +169,6 @@ function ExecCard({ member }: { member: SocialMember }) {
   const about =
     member.aboutText ||
     `${member.name} is serving as ${member.role?.toLowerCase() || "a core executive"} and helping guide IIITians Network with stronger continuity, coordination, and student-facing leadership.`;
-  const message =
-    member.messageText ||
-    `${member.name} is working with the team to keep the network more active, accessible, and useful across the IIIT community.`;
-
   if (isTopExecutive) {
     return (
       <motion.article
@@ -171,12 +178,11 @@ function ExecCard({ member }: { member: SocialMember }) {
         whileHover={{ y: -4 }}
         className="ui-card ui-card-hover overflow-hidden bg-gradient-to-br from-slate-50 via-white to-indigo-50 lg:col-span-2 mb-4 rounded-xl sm:rounded-[1.2rem]"
       >
-        <div className="flex flex-col sm:grid sm:grid-cols-[170px_1fr] lg:grid-cols-[280px_1fr]">
+        <div className="flex flex-col sm:grid sm:grid-cols-[190px_1fr] lg:grid-cols-[240px_1fr]">
           {/* Mobile: Row with small avatar. Desktop: Full column with large image */}
-          <div className="flex flex-row sm:flex-col items-center sm:items-stretch gap-4 sm:gap-0 p-4 sm:p-0 border-b border-slate-100 sm:border-none bg-white sm:bg-indigo-100">
-            <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-full sm:h-full sm:w-auto sm:rounded-none sm:bg-indigo-100 ring-2 ring-indigo-50 sm:ring-0">
+          <div className="flex flex-row items-center justify-center gap-4 border-b border-slate-100 bg-white p-0 sm:items-start sm:border-none sm:bg-indigo-50">
+            <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-full ring-2 ring-indigo-50 sm:h-[21rem] sm:w-full sm:rounded-none sm:ring-0">
               <img src={photoUrl(member)} alt={member.name} className="h-full w-full object-cover object-center" />
-              <div className="absolute inset-y-0 right-0 hidden w-8 bg-gradient-to-l from-white/18 to-transparent sm:block" />
             </div>
 
             <div className="sm:hidden flex-1 min-w-0">
@@ -195,15 +201,10 @@ function ExecCard({ member }: { member: SocialMember }) {
                 </p>
               </div>
 
-              <div className="grid gap-3 lg:grid-cols-[0.92fr_1.08fr]">
+              <div>
                 <div className="bg-transparent sm:bg-white p-0 sm:p-3 sm:rounded-xl sm:border sm:border-slate-200 sm:shadow-sm">
                   <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500 sm:text-xs">About</p>
                   <p className="mt-1.5 text-[12px] leading-5 text-slate-700 sm:mt-3 sm:text-sm sm:leading-6">{about}</p>
-                </div>
-
-                <div className="hidden sm:block rounded-xl border border-indigo-100 bg-indigo-50/60 p-3 shadow-sm">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-indigo-600 sm:text-xs">Message</p>
-                  <p className="mt-1.5 text-[12px] leading-5 text-slate-700 sm:mt-3 sm:text-sm sm:leading-6">"{message}"</p>
                 </div>
               </div>
 
@@ -217,7 +218,7 @@ function ExecCard({ member }: { member: SocialMember }) {
                     ) : null
                   )}
                 </div>
-                <Link href={`/legacy?search=${encodeURIComponent(member.name)}`} className="text-xs font-bold text-indigo-600 hover:text-indigo-700">
+                 <Link href={`/legacy/profile/${encodeURIComponent(member.email.split("@")[0])}`} className="text-xs font-bold text-indigo-600 hover:text-indigo-700">
                   See Profile &rarr;
                 </Link>
               </div>
@@ -265,7 +266,7 @@ function ExecCard({ member }: { member: SocialMember }) {
                 ) : null
               )}
             </div>
-            <Link href={`/legacy?search=${encodeURIComponent(member.name)}`} className="text-xs font-bold text-indigo-600 hover:text-indigo-700">
+             <Link href={`/legacy/profile/${encodeURIComponent(member.email.split("@")[0])}`} className="text-xs font-bold text-indigo-600 hover:text-indigo-700">
               See Profile &rarr;
             </Link>
           </div>
@@ -325,14 +326,14 @@ function LeadCard({ member }: { member: SocialMember }) {
 
         {/* Mobile Profile Link */}
         <div className="mt-2.5 border-t border-slate-100 pt-2.5 sm:hidden">
-          <Link href={`/legacy?search=${encodeURIComponent(member.name)}`} className="text-[10px] font-bold text-indigo-600 hover:text-indigo-700">
+           <Link href={`/legacy/profile/${encodeURIComponent(member.email.split("@")[0])}`} className="text-[10px] font-bold text-indigo-600 hover:text-indigo-700">
             See Profile &rarr;
           </Link>
         </div>
 
         {/* Desktop Profile Link */}
         <div className="hidden sm:block mt-3 border-t border-slate-100 pt-3 text-right">
-          <Link href={`/legacy?search=${encodeURIComponent(member.name)}`} className="text-xs font-bold text-indigo-600 hover:text-indigo-700">
+           <Link href={`/legacy/profile/${encodeURIComponent(member.email.split("@")[0])}`} className="text-xs font-bold text-indigo-600 hover:text-indigo-700">
             See Profile &rarr;
           </Link>
         </div>
@@ -400,7 +401,7 @@ function MemberCard({ member }: { member: SocialMember }) {
         </div>
 
         <div className="mt-2.5 border-t border-slate-100 pt-2.5">
-          <Link href={`/legacy?search=${encodeURIComponent(member.name)}`} className="text-[10px] font-bold text-indigo-600 hover:text-indigo-700">
+           <Link href={`/legacy/profile/${encodeURIComponent(member.email.split("@")[0])}`} className="text-[10px] font-bold text-indigo-600 hover:text-indigo-700">
             See Profile &rarr;
           </Link>
         </div>

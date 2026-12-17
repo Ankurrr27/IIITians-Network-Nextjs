@@ -22,7 +22,6 @@ const navItems = [
   { name: "Merch", href: "/merchandise" },
   { name: "Team", href: "/team" },
   { name: "Contact", href: "/contact" },
-  { name: "Docs", href: "/docs/" },
 ];
 
 const quickLinks: Record<string, QuickLink[]> = {
