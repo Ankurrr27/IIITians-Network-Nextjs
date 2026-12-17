@@ -979,7 +979,7 @@ function LegacyEntriesSection({
   }
 
   return (
-    <div className="grid gap-0 md:gap-4">
+    <div className="grid gap-4">
       {entries.map((entry) => (
         <LegacyEntryCard
           key={entry._id}
@@ -1076,7 +1076,7 @@ function LegacyEntryCard({
           <Link
             href={`/legacy/profile/${encodeURIComponent(entry.email.split("@")[0])}`}
             aria-label={`Open full profile of ${entry.name}`}
-            className="absolute bottom-4 right-4 z-30 inline-flex items-center gap-0 overflow-hidden rounded-full border border-white/25 bg-slate-950/75 text-white shadow-lg backdrop-blur transition-all duration-300 hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 sm:opacity-70 sm:group-hover:opacity-100"
+            className="absolute right-4 top-4 z-30 inline-flex items-center gap-0 overflow-hidden rounded-full border border-white/25 bg-slate-950/75 text-white shadow-lg backdrop-blur transition-all duration-300 hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 sm:opacity-70 sm:group-hover:opacity-100"
           >
             <span className="max-w-0 whitespace-nowrap text-[11px] font-bold opacity-0 transition-all duration-300 group-hover:max-w-20 group-hover:px-2 group-hover:opacity-100">Full profile</span>
             <span className="flex h-9 w-9 items-center justify-center">

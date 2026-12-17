@@ -517,18 +517,21 @@ export default function LegacyProfilePage() {
                 <div className="min-w-0">
                   <div className="mt-1 flex flex-wrap items-center gap-2">
                     <h1 className="whitespace-nowrap text-2xl font-black tracking-tight text-slate-950 sm:text-3xl">{profile.name}</h1>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-1 text-[10px] font-bold text-blue-700">
+                    <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-blue-50 text-blue-600" title="Email verified" aria-label="Email verified">
                       <BadgeCheck className="h-3.5 w-3.5 fill-blue-500 text-white" />
-                      Email verified
                     </span>
                   </div>
-                  <p className="mt-1 text-sm font-medium text-slate-600">
-                    {[profile.networkPost, profile.iiit].filter(Boolean).join(" · ")}
-                  </p>
-                  <p className="mt-2 inline-flex max-w-full items-center gap-1.5 break-all text-xs font-medium text-slate-500">
-                    <Mail className="h-3.5 w-3.5 shrink-0" />
-                    {profile.email}
-                  </p>
+                  <div className="mt-1 flex max-w-full flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium text-slate-600 sm:text-sm">
+                    {profile.networkPost && <span>{profile.networkPost}</span>}
+                    {profile.networkPost && profile.iiit && <span className="text-slate-300">·</span>}
+                    {profile.iiit && <span>{profile.iiit}</span>}
+                    {profile.email && <span className="text-slate-300">·</span>}
+                    {profile.email && (
+                      <span className="inline-flex min-w-0 whitespace-nowrap text-[11px] text-slate-500">
+                        {profile.email}
+                      </span>
+                    )}
+                  </div>
                 </div>
               </div>
               <div className="flex w-full flex-row gap-2 sm:w-auto">
