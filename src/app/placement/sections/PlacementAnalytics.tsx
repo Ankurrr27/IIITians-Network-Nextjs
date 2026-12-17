@@ -149,8 +149,8 @@ export default function PlacementAnalytics({
       {/* ─── METRICS STATS DASHBOARD ─── */}
 
       {/* Mobile: unified 2x2 panel with dividers */}
-      <div className="sm:hidden rounded-xl border border-slate-200 bg-white overflow-hidden shadow-[0_4px_16px_rgb(0,0,0,0.04)]">
-        <div className="grid grid-cols-2 divide-x divide-y divide-slate-100">
+      <div className="sm:hidden">
+        <div className="grid grid-cols-2 divide-x divide-y divide-slate-200 border-y border-slate-200 bg-white/70">
 
           {hasPlacementRate && (
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="p-4">
@@ -209,12 +209,11 @@ export default function PlacementAnalytics({
       </div>
 
       {/* Desktop: individual hover cards */}
-      <div className="hidden sm:grid sm:grid-cols-2 sm:gap-6 lg:grid-cols-4">
+      <div className="hidden sm:grid sm:grid-cols-2 sm:divide-x sm:divide-y sm:divide-slate-200 sm:border-y sm:border-slate-200 lg:grid-cols-4 lg:divide-y-0">
 
         {hasPlacementRate && (
           <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }}
-            className="group relative flex items-center justify-between overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-[0_8px_30px_rgb(0,0,0,0.02)] transition-all duration-300 hover:-translate-y-1 hover:border-indigo-200 hover:shadow-xl">
-            <div className="absolute right-0 top-0 h-24 w-24 -translate-y-6 translate-x-6 rounded-full bg-[radial-gradient(circle,_rgba(99,102,241,0.06),_transparent_70%)]" />
+            className="relative flex items-center justify-between px-4 py-5 sm:px-5">
             <div className="space-y-1.5 min-w-0 z-10">
               <span className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-slate-400"><Percent className="h-3.5 w-3.5 text-indigo-600" />Placement Rate</span>
               <p className="text-3xl font-black tracking-tight text-slate-900">{currentSummary.placementRate.toFixed(1)}%</p>
@@ -233,8 +232,7 @@ export default function PlacementAnalytics({
 
         {hasHighestPkg && (
           <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.04 }}
-            className="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-[0_8px_30px_rgb(0,0,0,0.02)] transition-all duration-300 hover:-translate-y-1 hover:border-rose-200 hover:shadow-xl">
-            <div className="absolute right-0 top-0 h-24 w-24 -translate-y-6 translate-x-6 rounded-full bg-[radial-gradient(circle,_rgba(244,63,94,0.06),_transparent_70%)]" />
+            className="relative px-4 py-5 sm:px-5">
             <div className="flex items-center justify-between gap-1 z-10 relative">
               <span className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-slate-400"><Award className="h-4 w-4 text-rose-500" />Highest Offer</span>
               <span className="rounded-full bg-rose-50 px-2.5 py-0.5 text-[10px] font-black text-rose-700 uppercase">Max</span>
@@ -248,8 +246,7 @@ export default function PlacementAnalytics({
 
         {hasAvgPkg && (
           <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.08 }}
-            className="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-[0_8px_30px_rgb(0,0,0,0.02)] transition-all duration-300 hover:-translate-y-1 hover:border-emerald-200 hover:shadow-xl">
-            <div className="absolute right-0 top-0 h-24 w-24 -translate-y-6 translate-x-6 rounded-full bg-[radial-gradient(circle,_rgba(16,185,129,0.06),_transparent_70%)]" />
+            className="relative px-4 py-5 sm:px-5">
             <div className="flex items-center justify-between gap-1 z-10 relative">
               <span className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-slate-400"><Briefcase className="h-4 w-4 text-emerald-500" />Avg Package</span>
               <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-black text-emerald-700 uppercase">Mean</span>
@@ -263,8 +260,7 @@ export default function PlacementAnalytics({
 
         {hasMedianPkg && (
           <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.12 }}
-            className="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-[0_8px_30px_rgb(0,0,0,0.02)] transition-all duration-300 hover:-translate-y-1 hover:border-amber-200 hover:shadow-xl">
-            <div className="absolute right-0 top-0 h-24 w-24 -translate-y-6 translate-x-6 rounded-full bg-[radial-gradient(circle,_rgba(245,158,11,0.06),_transparent_70%)]" />
+            className="relative px-4 py-5 sm:px-5">
             <div className="flex items-center justify-between gap-1 z-10 relative">
               <span className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-slate-400"><TrendingUp className="h-4 w-4 text-amber-500" />Median Pkg</span>
               <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-[10px] font-black text-amber-700 uppercase">Median</span>
@@ -283,9 +279,9 @@ export default function PlacementAnalytics({
         <motion.div 
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="sm:rounded-[1.6rem] sm:border sm:border-slate-200/80 sm:bg-white/70 sm:p-4 sm:shadow-[0_8px_30px_rgb(0,0,0,0.01)] sm:backdrop-blur-md"
+          className="border-y border-slate-200 py-4"
         >
-          <div className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-slate-400 mb-2">
+          <div className="mb-3 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">
             <TrendingUp className="h-3.5 w-3.5 text-indigo-600" />
             Year-by-Year
           </div>
@@ -293,17 +289,17 @@ export default function PlacementAnalytics({
             {summaries.map((s) => (
               <div 
                 key={s.year} 
-                className={`rounded-xl border p-2.5 shrink-0 w-[6.5rem] sm:w-auto transition-all duration-300 ${
+                className={`shrink-0 border-l px-3 py-1.5 sm:w-auto ${
                   s.year === year 
-                    ? "border-indigo-300 bg-indigo-50/50 shadow-md ring-2 ring-indigo-500/10" 
-                    : "border-slate-100 bg-white hover:bg-slate-50/50 hover:border-slate-200"
+                    ? "border-indigo-600"
+                    : "border-slate-200"
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-extrabold text-slate-900">{s.year}</span>
-                  <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[9px] font-bold text-slate-400">{s.branchCount}br</span>
+                  <span className={`text-sm font-semibold ${s.year === year ? "text-indigo-700" : "text-slate-900"}`}>{s.year}</span>
+                  <span className="text-[9px] font-medium text-slate-400">{s.branchCount} branches</span>
                 </div>
-                <div className="mt-2 space-y-1 text-xs font-bold">
+                <div className="mt-2 space-y-1 text-xs">
                   {s.averagePackage > 0 && (
                     <div className="flex justify-between gap-1">
                       <span className="font-medium text-slate-400">Avg:</span>
@@ -331,7 +327,7 @@ export default function PlacementAnalytics({
 
       {/* ─── CHARTS SECTION ─── */}
       {availableTabs.length > 0 && (
-        <div className="sm:rounded-[1.8rem] sm:border sm:border-slate-200 sm:bg-white sm:p-6 sm:shadow-[0_8px_30px_rgb(0,0,0,0.02)]">
+        <div className="border-y border-slate-200 bg-white/60 py-4 sm:py-5">
           <div className="flex items-center justify-between border-b border-slate-100 pb-3 sm:pb-4">
             <div>
               <h3 className="text-sm font-bold text-slate-900 sm:text-lg">Analytics</h3>
@@ -340,7 +336,7 @@ export default function PlacementAnalytics({
 
             {/* Mobile: native select dropdown */}
             <select
-              className="sm:hidden ui-control px-2.5 py-1.5 text-xs font-bold text-slate-700 bg-slate-50 border border-slate-200 rounded-lg"
+            className="sm:hidden rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700"
               value={activeTab}
               onChange={(e) => setActiveTab(e.target.value)}
             >
@@ -350,15 +346,15 @@ export default function PlacementAnalytics({
             </select>
 
             {/* Desktop: sliding pills */}
-            <div className="hidden sm:flex gap-1 rounded-xl bg-slate-100 p-1 self-start">
+            <div className="hidden self-start gap-1 border-b border-slate-200 sm:flex">
               {availableTabs.map((t) => (
                 <button
                   key={t.id}
                   onClick={() => setActiveTab(t.id)}
-                  className={`shrink-0 rounded-lg px-3.5 py-1.5 text-xs font-extrabold transition-all duration-300 ${
+                  className={`shrink-0 border-b-2 px-3 py-2 text-xs font-semibold transition-colors ${
                     activeTab === t.id
-                      ? "bg-slate-950 text-white shadow-md"
-                      : "text-slate-500 hover:text-slate-900"
+                      ? "border-indigo-600 text-indigo-700"
+                      : "border-transparent text-slate-500 hover:text-slate-900"
                   }`}
                 >
                   {t.label}
@@ -377,32 +373,34 @@ export default function PlacementAnalytics({
                   exit={{ opacity: 0, y: -10 }}
                   transition={{ duration: 0.2 }}
                 >
-                  <ResponsiveContainer width="100%" height={280}>
-                    <BarChart data={branchData} margin={{ top: 10, right: 10, left: -25, bottom: 5 }}>
-                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                      <XAxis dataKey="branch" stroke="#94a3b8" style={{ fontSize: "10px", fontWeight: 700 }} />
-                      <YAxis stroke="#94a3b8" style={{ fontSize: "10px" }} />
-                      <Tooltip
-                        content={<GlassTooltip />}
-                        formatter={(value: any, name: any) => {
-                          if (name === "highestPackage") return [`${value} LPA`, "Highest"];
-                          if (name === "avgPackage") return [`${value} LPA`, "Average"];
-                          if (name === "placementRate") return [`${value}%`, "Placement Rate"];
-                          return [value, name];
-                        }}
-                      />
-                      <Legend verticalAlign="top" height={36} wrapperStyle={{ fontSize: "11px", fontWeight: 700 }} />
-                      {branchData.some(b => b.placementRate !== null) && (
-                        <Bar dataKey="placementRate" name="Placement Rate (%)" fill="#4f46e5" radius={[4, 4, 0, 0]} maxBarSize={32} />
-                      )}
-                      {branchData.some(b => b.avgPackage !== null) && (
-                        <Bar dataKey="avgPackage" name="Average Package (LPA)" fill="#10b981" radius={[4, 4, 0, 0]} maxBarSize={32} />
-                      )}
-                      {branchData.some(b => b.highestPackage !== null) && (
-                        <Bar dataKey="highestPackage" name="Highest Package (LPA)" fill="#f43f5e" radius={[4, 4, 0, 0]} maxBarSize={32} />
-                      )}
-                    </BarChart>
-                  </ResponsiveContainer>
+                  <div className={`mx-auto w-full ${branchData.length <= 3 ? "max-w-3xl" : ""}`}>
+                    <ResponsiveContainer width="100%" height={280}>
+                      <BarChart data={branchData} margin={{ top: 10, right: 10, left: -25, bottom: 5 }}>
+                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                        <XAxis dataKey="branch" stroke="#94a3b8" style={{ fontSize: "10px", fontWeight: 700 }} />
+                        <YAxis stroke="#94a3b8" style={{ fontSize: "10px" }} />
+                        <Tooltip
+                          content={<GlassTooltip />}
+                          formatter={(value: any, name: any) => {
+                            if (name === "highestPackage") return [`${value} LPA`, "Highest"];
+                            if (name === "avgPackage") return [`${value} LPA`, "Average"];
+                            if (name === "placementRate") return [`${value}%`, "Placement Rate"];
+                            return [value, name];
+                          }}
+                        />
+                        <Legend verticalAlign="top" height={36} wrapperStyle={{ fontSize: "11px", fontWeight: 700 }} />
+                        {branchData.some(b => b.placementRate !== null) && (
+                          <Bar dataKey="placementRate" name="Placement Rate (%)" fill="#4f46e5" radius={[4, 4, 0, 0]} maxBarSize={32} />
+                        )}
+                        {branchData.some(b => b.avgPackage !== null) && (
+                          <Bar dataKey="avgPackage" name="Average Package (LPA)" fill="#10b981" radius={[4, 4, 0, 0]} maxBarSize={32} />
+                        )}
+                        {branchData.some(b => b.highestPackage !== null) && (
+                          <Bar dataKey="highestPackage" name="Highest Package (LPA)" fill="#f43f5e" radius={[4, 4, 0, 0]} maxBarSize={32} />
+                        )}
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
                 </motion.div>
               )}
 
@@ -485,7 +483,7 @@ export default function PlacementAnalytics({
                   <div className="space-y-3 min-w-[200px]">
                     <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-wider">Employment Ratio</h4>
                     {pieData.map((item, idx) => (
-                      <div key={item.name} className="flex items-center gap-3 bg-slate-50 px-4 py-2.5 rounded-2xl border border-slate-100 text-xs font-bold text-slate-700">
+                      <div key={item.name} className="flex items-center gap-3 border-b border-slate-100 py-2.5 text-sm text-slate-700">
                         <div className="h-3 w-3 rounded-full shrink-0" style={{ backgroundColor: COLORS[idx] }}></div>
                         <span>
                           {item.name}: <span className="font-black text-slate-900">{item.value}</span>

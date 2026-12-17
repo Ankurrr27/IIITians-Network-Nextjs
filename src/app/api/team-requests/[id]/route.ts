@@ -8,6 +8,7 @@ import Role from "@/models/Role";
 import TermTenure from "@/models/TermTenure";
 import { isNextResponse, requireAdmin } from "@/lib/requireAdmin";
 import { syncTeamMemberLegacyProfile } from "@/lib/teamLegacySync";
+import { createAdminLog } from "@/lib/adminLog";
 
 function inferRoleType(role: string): "EXEC" | "LEAD" | "MEMBER" {
   const normalized = role.toLowerCase();
@@ -32,6 +33,13 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
       request.status = "rejected";
       request.reviewedAt = new Date();
       await request.save();
+      await createAdminLog({
+        adminId: payload.id,
+        action: "TEAM_REQUEST_REJECTED",
+        targetResource: "Team Request",
+        targetId: id,
+        details: `Rejected team request from ${request.email}.`,
+      });
       return NextResponse.json({ ok: true, status: request.status });
     }
     if (action !== "accept") {
@@ -111,6 +119,13 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     request.status = "approved";
     request.reviewedAt = new Date();
     await request.save();
+    await createAdminLog({
+      adminId: payload.id,
+      action: "TEAM_REQUEST_APPROVED",
+      targetResource: "Team Request",
+      targetId: id,
+      details: `Approved team request for ${request.name} (${request.email}).`,
+    });
 
     return NextResponse.json({ ok: true, member, tenure, status: request.status });
   } catch (err: unknown) {

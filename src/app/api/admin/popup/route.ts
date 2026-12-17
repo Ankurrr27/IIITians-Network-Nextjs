@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import connectDB from "@/lib/mongoose";
 import PopupSettings from "@/models/PopupSettings";
 import { isNextResponse, requireAdmin } from "@/lib/requireAdmin";
+import { createAdminLog } from "@/lib/adminLog";
 
 const settingsKey = "tournament_popup";
 
@@ -57,6 +58,13 @@ export async function PATCH(req: NextRequest) {
       { $set: { enabled: body.enabled, startsAt, endsAt } },
       { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true }
     );
+    await createAdminLog({
+      adminId: payload.id,
+      action: "POPUP_SETTINGS_UPDATED",
+      targetResource: "Popup",
+      targetId: settingsKey,
+      details: `Popup ${settings.enabled ? "enabled" : "disabled"}; schedule updated.`,
+    });
     return NextResponse.json(settings);
   } catch (err: unknown) {
     return NextResponse.json(

@@ -22,11 +22,12 @@ import {
   LogOut,
   Mail,
   MapPin,
-  Megaphone,
+  MoreHorizontal,
   MessageCircle,
   Phone,
   Pin,
   Plus,
+  Search,
   Send,
   ShieldCheck,
   Sparkles,
@@ -38,7 +39,6 @@ import {
 import ImageCropModal from "@/components/ImageCropModal";
 import api from "@/lib/apiClient";
 import type { IDiscussAccount, IDiscussPost } from "@/types";
-import PageHeader from "@/components/PageHeader";
 
 const POST_TYPES = ["announcement", "event", "campaign", "collaboration", "opportunity"] as const;
 const TOPIC_FILTERS = ["For You", "Career", "Contest", "Club Help", "Collaboration", "Events"] as const;
@@ -84,6 +84,23 @@ function Message({ tone, children }: { tone: "error" | "success"; children: Reac
     <p className={`rounded-xl border px-4 py-3 text-sm ${tone === "error" ? "border-rose-200 bg-rose-50 text-rose-700" : "border-emerald-200 bg-emerald-50 text-emerald-700"}`}>
       {children}
     </p>
+  );
+}
+
+function GoogleAuthButton({ children }: { children: string }) {
+  return (
+    <button
+      type="button"
+      disabled
+      title="Google sign-in is being configured"
+      className="flex w-full cursor-not-allowed items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 opacity-75"
+    >
+      <span className="flex min-w-0 items-center gap-3">
+        <span aria-hidden="true" className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-slate-200 text-base font-bold text-[#4285F4]">G</span>
+        <span className="truncate">{children}</span>
+      </span>
+      <span className="shrink-0 rounded-full bg-slate-100 px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-slate-500">Soon</span>
+    </button>
   );
 }
 
@@ -337,23 +354,30 @@ function QueryRow({
 
 function DiscussSkeleton() {
   return (
-    <section className="min-h-screen bg-[#f5f7fb] pt-[4.5rem] pb-12">
-      <div className="mx-auto max-w-7xl px-4 pt-8 sm:px-5 lg:px-6">
-        {/* Header skeleton */}
-        <div className="mb-5 space-y-3">
-          <div className="h-8 w-2/3 rounded-xl bg-slate-100 animate-pulse" />
-          <div className="h-4 w-1/2 rounded-lg bg-slate-100 animate-pulse" />
-          <div className="mt-2 h-10 w-full rounded-xl bg-slate-100 animate-pulse" />
+    <section className="ui-page-bg min-h-screen pb-10 pt-24 sm:pb-12 sm:pt-28">
+      <div className="ui-page-shell space-y-5 sm:space-y-6">
+        <div className="flex snap-x snap-mandatory gap-3 overflow-hidden pb-3 sm:pb-4">
+          {[...Array(3)].map((_, index) => (
+            <div key={index} className="h-36 w-[75vw] max-w-[28rem] shrink-0 snap-start rounded-2xl bg-slate-100 animate-pulse sm:h-44 sm:w-[48%] sm:max-w-none lg:h-48 lg:w-[31%]" />
+          ))}
+        </div>
+        <div className="grid gap-3 lg:grid-cols-[minmax(0,1.1fr)_minmax(20rem,0.9fr)]">
+          <div className="flex items-center gap-3">
+            <div className="h-11 w-full rounded-xl bg-slate-100 animate-pulse" />
+            <div className="h-11 w-11 shrink-0 rounded-xl bg-slate-100 animate-pulse" />
+          </div>
+          <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+            <div className="h-10 w-10 shrink-0 animate-pulse rounded-xl bg-slate-100" />
+            <div className="flex-1 space-y-2">
+              <div className="h-3.5 w-40 animate-pulse rounded bg-slate-100" />
+              <div className="h-3 w-full max-w-xl animate-pulse rounded bg-slate-100" />
+            </div>
+            <div className="hidden h-10 w-28 animate-pulse rounded-xl bg-slate-100 sm:block" />
+          </div>
         </div>
       </div>
       <div className="mx-auto grid max-w-7xl gap-6 px-0 pb-6 pt-1 sm:px-5 lg:grid-cols-[minmax(0,1fr)_21rem] lg:px-6">
         <main className="min-w-0 space-y-4">
-          {/* Featured cards skeleton */}
-          <div className="flex overflow-x-auto gap-3 pb-3 px-4 sm:px-0 sm:grid sm:grid-cols-3 sm:gap-4 sm:pb-0 scrollbar-none">
-            {[...Array(3)].map((_, i) => (
-              <div key={i} className="w-[75vw] shrink-0 sm:w-auto h-36 sm:h-44 lg:h-48 rounded-2xl bg-slate-100 animate-pulse" />
-            ))}
-          </div>
           {/* Feed rows skeleton */}
           <div className="rounded-none sm:rounded-xl border-x-0 sm:border border-slate-200 bg-white px-4 sm:px-6 shadow-none sm:shadow-sm">
             {[...Array(4)].map((_, i) => (
@@ -379,18 +403,6 @@ function DiscussSkeleton() {
           </div>
         </main>
         <aside className="space-y-5 px-4 sm:px-0">
-          {/* Sidebar account skeleton */}
-          <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-            <div className="flex items-center gap-3">
-              <div className="h-11 w-11 rounded-xl bg-slate-100 animate-pulse" />
-              <div className="flex-1 space-y-2">
-                <div className="h-3.5 w-3/4 rounded bg-slate-100 animate-pulse" />
-                <div className="h-3 w-1/2 rounded bg-slate-100 animate-pulse" />
-              </div>
-            </div>
-            <div className="mt-3 h-8 w-24 rounded-full bg-slate-100 animate-pulse" />
-            <div className="mt-3 h-10 w-full rounded-xl bg-slate-100 animate-pulse" />
-          </div>
           {/* Sidebar explore skeleton */}
           <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm space-y-3">
             <div className="h-5 w-24 rounded bg-slate-100 animate-pulse" />
@@ -434,6 +446,7 @@ function DiscussPageClient() {
   const [queries, setQueries] = useState<QueryPost[]>([]);
   const [querySort, setQuerySort] = useState<"votes" | "newest">("newest");
   const [activeTopic, setActiveTopic] = useState<(typeof TOPIC_FILTERS)[number]>("For You");
+  const [showTopicFilters, setShowTopicFilters] = useState(false);
   const [search, setSearch] = useState("");
   const [postState, setPostState] = useState({ loading: false, error: "", success: "" });
   const [authState, setAuthState] = useState({ loading: false, error: "", success: "" });
@@ -460,7 +473,10 @@ function DiscussPageClient() {
   }, []);
 
   const approvedPosts = useMemo(() => posts.filter((p) => p.status === "approved"), [posts]);
-  const featuredPosts = useMemo(() => approvedPosts.filter((p) => p.isFeatured), [approvedPosts]);
+  const featuredPosts = useMemo(
+    () => approvedPosts.filter((post) => post.isFeatured && !post.isPinned),
+    [approvedPosts],
+  );
 
   const filteredOfficialPosts = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -841,89 +857,164 @@ function DiscussPageClient() {
 
   const input = "w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-100";
 
+  const renderDiscussionSearch = () => (
+    <div className="mb-4 flex min-w-0 items-start gap-3">
+      <label className="ui-control flex h-11 min-w-0 flex-1 items-center gap-3 px-3.5 py-0">
+        <Search className="h-4 w-4 shrink-0 text-slate-400" />
+        <input
+          type="search"
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+          placeholder="Search discussions..."
+          className="h-full w-full bg-transparent py-0 text-sm font-medium text-slate-700 outline-none placeholder:text-slate-400"
+        />
+      </label>
+      <div className="relative shrink-0">
+        <button
+          type="button"
+          aria-label="Open discussion topics"
+          aria-expanded={showTopicFilters}
+          aria-controls="discussion-topic-menu"
+          onClick={() => setShowTopicFilters((open) => !open)}
+          className={`ui-control relative flex h-11 w-11 items-center justify-center p-0 ${
+            showTopicFilters ? "border-indigo-300 bg-indigo-50 text-indigo-600" : "text-slate-500"
+          }`}
+        >
+          <MoreHorizontal className="h-5 w-5" />
+          {activeTopic !== "For You" && (
+            <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-indigo-600" />
+          )}
+        </button>
+        {showTopicFilters && (
+          <div
+            id="discussion-topic-menu"
+            className="absolute right-0 z-30 mt-2 w-64 rounded-xl border border-slate-200 bg-white p-3 shadow-xl shadow-slate-900/10"
+          >
+            <p className="mb-2 px-1 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">
+              Filter by topic
+            </p>
+            <div className="no-scrollbar flex gap-1.5 overflow-x-auto">
+              {TOPIC_FILTERS.map((topic) => {
+                const isActive = activeTopic === topic;
+                return (
+                  <button
+                    key={topic}
+                    type="button"
+                    onClick={() => {
+                      setActiveTopic(topic);
+                      setShowTopicFilters(false);
+                    }}
+                    className={`shrink-0 whitespace-nowrap rounded-lg px-2.5 py-2 text-left text-xs font-semibold transition ${
+                      isActive
+                        ? "bg-indigo-600 text-white"
+                        : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                    }`}
+                  >
+                    {topic}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+
+  const renderClubAccountCard = () => (
+    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+      {accountLoading ? (
+        <div className="flex items-center gap-3">
+          <div className="h-10 w-10 shrink-0 animate-pulse rounded-xl bg-slate-100" />
+          <div className="flex-1 space-y-2">
+            <div className="h-3.5 w-40 animate-pulse rounded bg-slate-100" />
+            <div className="h-3 w-full max-w-xl animate-pulse rounded bg-slate-100" />
+          </div>
+          <div className="hidden h-10 w-28 animate-pulse rounded-xl bg-slate-100 sm:block" />
+        </div>
+      ) : account ? (
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 items-center gap-3">
+            {account.logo?.url ? (
+              <img src={account.logo.url} alt="Club Logo" className="h-10 w-10 shrink-0 rounded-xl object-cover" />
+            ) : (
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-lg font-bold text-indigo-700">{account.clubName[0]}</div>
+            )}
+            <div className="min-w-0">
+              <p className="truncate font-bold text-slate-950">{account.clubName}</p>
+              <p className="truncate text-xs text-slate-500">{account.collegeName}</p>
+              <span className={`mt-1 inline-flex rounded-full px-2 py-0.5 text-[10px] font-bold ${account.isAuthorized ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"}`}>
+                {account.isAuthorized ? account.badgeLabel || "Verified" : "Pending verification"}
+              </span>
+            </div>
+          </div>
+          <div className="flex gap-2 sm:shrink-0">
+            <button onClick={openComposer} className="flex-1 rounded-xl bg-indigo-600 px-3 py-2 text-xs font-bold text-white transition hover:bg-indigo-700 sm:flex-none">Post update</button>
+            <button onClick={openClubAccountPanel} className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-slate-700 transition hover:bg-slate-50">Account</button>
+          </div>
+        </div>
+      ) : (
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0">
+            <p className="font-bold text-slate-950">Official club posts</p>
+            <p className="mt-1 text-xs leading-5 text-slate-600">Club teams can publish announcements and appear as verified sources.</p>
+          </div>
+          <button onClick={openClubAccountPanel} className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-slate-950 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-slate-800">
+            <ShieldCheck className="h-4 w-4" />
+            Club account
+          </button>
+        </div>
+      )}
+    </div>
+  );
+
   return (
     <section className="ui-page-bg relative min-h-screen pb-10 pt-24 sm:pb-12 sm:pt-28 text-slate-950">
       <div className="ui-page-shell relative z-10 space-y-6 sm:space-y-8">
-        <PageHeader
-          title={
-            <span className="ui-heading-row">
-              <span>Discussions Across The</span>
-              <span className="ui-title-accent">IIITians Network</span>
-            </span>
-          }
-          description="Join conversations, ask queries, and share announcements with the entire IIIT community."
-          searchValue={search}
-          onSearchChange={setSearch}
-          searchPlaceholder="Search discussions..."
-          className="mb-2 sm:mb-5"
-          filters={
-            <div className="w-full">
-              {/* Dropdown for mobile */}
-              <div className="block sm:hidden w-full relative">
-                <select
-                  value={activeTopic}
-                  onChange={(e) => setActiveTopic(e.target.value as typeof activeTopic)}
-                  className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-bold text-slate-800 outline-none transition focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 cursor-pointer"
-                >
-                  {TOPIC_FILTERS.map((topic) => (
-                    <option key={topic} value={topic}>
-                      Category: {topic}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {/* Chips for desktop */}
-              <div className="hidden sm:flex flex-wrap gap-2">
-                {TOPIC_FILTERS.map((topic) => {
-                  const isActive = activeTopic === topic;
-                  return (
-                    <button
-                      key={topic}
-                      type="button"
-                      onClick={() => setActiveTopic(topic)}
-                      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition duration-200 cursor-pointer ${
-                        isActive
-                          ? "bg-indigo-600 text-white shadow-sm shadow-indigo-600/15"
-                          : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 hover:text-slate-900"
-                      }`}
-                    >
-                      {topic}
-                    </button>
-                  );
-                })}
-              </div>
+        {filteredPinnedPosts.length > 0 && (
+          <section className="overflow-hidden rounded-xl border border-amber-200/80 bg-white px-4 shadow-sm sm:px-6">
+            <div className="flex items-center gap-2 pt-4 pb-1">
+              <Pin className="h-3.5 w-3.5 fill-amber-500 text-amber-500" />
+              <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-amber-600">Pinned by admin</span>
             </div>
-          }
-        />
+            {filteredPinnedPosts.map((post) => (
+              <OfficialPostRow
+                key={post._id}
+                post={post}
+                isVoted={votedPostIds.has(post._id)}
+                onVote={handleVote}
+              />
+            ))}
+          </section>
+        )}
+
+        {featuredPosts.length > 0 ? (
+          <div>
+            <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3 scrollbar-none sm:pb-4">
+              {featuredPosts.map((post, index) => (
+                <div key={post._id} className="w-[75vw] max-w-[28rem] shrink-0 snap-start sm:w-[48%] sm:max-w-none lg:w-[31%]">
+                  <FeaturedClubCard post={post} index={index} />
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : loading ? (
+          <div>
+            <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3 scrollbar-none sm:pb-4">
+              {[...Array(3)].map((_, index) => (
+                <div key={index} className="h-36 w-[75vw] max-w-[28rem] shrink-0 snap-start rounded-2xl bg-slate-100 animate-pulse sm:h-44 sm:w-[48%] sm:max-w-none lg:h-48 lg:w-[31%]" />
+              ))}
+            </div>
+          </div>
+        ) : null}
+
       </div>
 
-      <div className="mx-auto grid max-w-7xl gap-6 px-0 pb-6 pt-1 sm:px-5 lg:grid-cols-[minmax(0,1fr)_21rem] lg:px-6">
+      <div className="mx-auto mt-6 grid max-w-7xl gap-6 px-0 pb-6 pt-1 sm:mt-8 sm:px-5 lg:grid-cols-[minmax(0,1fr)_21rem] lg:px-6">
         <main className="min-w-0">
-          {featuredPosts.length > 0 ? (
-            <div className="mb-6">
-              <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 px-4 sm:px-0">Featured Updates</h2>
-              <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-3 scrollbar-none sm:px-0 sm:pb-4">
-                {featuredPosts.map((post, index) => (
-                  <div key={post._id} className="w-[75vw] max-w-[28rem] shrink-0 snap-start sm:w-[48%] sm:max-w-none lg:w-[31%]">
-                    <FeaturedClubCard post={post} index={index} />
-                  </div>
-                ))}
-              </div>
-            </div>
-          ) : loading ? (
-            <div className="mb-6">
-              <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 px-4 sm:px-0">Featured Updates</h2>
-              <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-3 scrollbar-none sm:px-0 sm:pb-4">
-                {[...Array(3)].map((_, i) => (
-                  <div key={i} className="h-36 w-[75vw] max-w-[28rem] shrink-0 snap-start rounded-2xl bg-slate-100 animate-pulse sm:h-44 sm:w-[48%] sm:max-w-none lg:h-48 lg:w-[31%]" />
-                ))}
-              </div>
-            </div>
-          ) : null}
-
-
-          <div className="mt-6">
+          {renderDiscussionSearch()}
+          <div className="mb-4 lg:hidden">{renderClubAccountCard()}</div>
+          <div>
             <div className="flex items-center gap-5 text-sm font-medium text-slate-500">
               <span className="inline-flex items-center gap-1.5"><ArrowUp className="h-4 w-4" /> Most Votes</span>
               <span className="inline-flex items-center gap-1.5"><Clock className="h-4 w-4" /> Newest</span>
@@ -954,36 +1045,15 @@ function DiscussPageClient() {
                   </div>
                 ))}
               </div>
-            ) : filteredPinnedPosts.length === 0 && filteredRegularPosts.length === 0 && filteredQueries.length === 0 ? (
+            ) : filteredRegularPosts.length === 0 && filteredQueries.length === 0 ? (
               <div className="py-14 text-center">
-                <p className="font-bold text-slate-900">No discussions matched this view.</p>
+                <p className="font-bold text-slate-900">
+                  {filteredPinnedPosts.length > 0 ? "No other discussions matched this view." : "No discussions matched this view."}
+                </p>
                 <p className="mt-2 text-sm text-slate-500">Try another topic or post a fresh query above.</p>
               </div>
             ) : (
               <>
-                {/* Pinned posts section */}
-                {filteredPinnedPosts.length > 0 && (
-                  <>
-                    <div className="flex items-center gap-2 pt-4 pb-1">
-                      <Pin className="h-3.5 w-3.5 fill-amber-500 text-amber-500" />
-                      <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-amber-600">Pinned by admin</span>
-                    </div>
-                    {filteredPinnedPosts.map((post) => (
-                      <OfficialPostRow
-                        key={post._id}
-                        post={post}
-                        isVoted={votedPostIds.has(post._id)}
-                        onVote={handleVote}
-                      />
-                    ))}
-                    {(filteredRegularPosts.length > 0 || filteredQueries.length > 0) && (
-                      <div className="flex items-center gap-2 pt-4 pb-1">
-                        <Megaphone className="h-3.5 w-3.5 text-slate-400" />
-                        <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-slate-400">All posts</span>
-                      </div>
-                    )}
-                  </>
-                )}
                 {/* Regular posts */}
                 {filteredRegularPosts.map((post) => (
                   <OfficialPostRow
@@ -1005,54 +1075,8 @@ function DiscussPageClient() {
             )}
           </section>
         </main>
-
         <aside className="space-y-5 lg:sticky lg:top-24 lg:self-start px-4 sm:px-0">
-          <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-            {accountLoading ? (
-              <div className="space-y-3">
-                <div className="flex items-center gap-3">
-                  <div className="h-11 w-11 rounded-xl bg-slate-100 animate-pulse" />
-                  <div className="flex-1 space-y-2">
-                    <div className="h-3.5 w-3/4 rounded bg-slate-100 animate-pulse" />
-                    <div className="h-3 w-1/2 rounded bg-slate-100 animate-pulse" />
-                  </div>
-                </div>
-                <div className="h-7 w-20 rounded-full bg-slate-100 animate-pulse" />
-                <div className="h-10 w-full rounded-xl bg-slate-100 animate-pulse" />
-              </div>
-            ) : account ? (
-              <div className="space-y-3">
-                <div className="flex items-center gap-3">
-                  {account.logo?.url ? (
-                    <img src={account.logo.url} alt="Club Logo" className="h-11 w-11 rounded-xl object-cover" />
-                  ) : (
-                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-50 text-lg font-bold text-indigo-700">{account.clubName[0]}</div>
-                  )}
-                  <div className="min-w-0">
-                    <p className="truncate font-bold text-slate-950">{account.clubName}</p>
-                    <p className="truncate text-xs text-slate-500">{account.collegeName}</p>
-                  </div>
-                </div>
-                <span className={`inline-flex rounded-full px-3 py-1 text-[11px] font-bold ${account.isAuthorized ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"}`}>
-                  {account.isAuthorized ? account.badgeLabel || "Verified" : "Pending verification"}
-                </span>
-                <div className="flex gap-2">
-                  <button onClick={openComposer} className="flex-1 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-indigo-700">Post update</button>
-                  <button onClick={openClubAccountPanel} className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-50">Account</button>
-                </div>
-              </div>
-            ) : (
-              <div className="space-y-3">
-                <p className="font-bold text-slate-950">Official club posts</p>
-                <p className="text-sm leading-6 text-slate-600">Club teams can log in, publish announcements, and appear as verified information cards.</p>
-                <button onClick={openClubAccountPanel} className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-slate-950 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-slate-800">
-                  <ShieldCheck className="h-4 w-4" />
-                  Club account
-                </button>
-              </div>
-            )}
-          </div>
-
+          <div className="hidden lg:block">{renderClubAccountCard()}</div>
           <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
             <h2 className="flex items-center gap-2 text-lg font-bold text-slate-950"><BookOpen className="h-5 w-5" /> Explore</h2>
             <div className="mt-4 space-y-4">
@@ -1080,9 +1104,17 @@ function DiscussPageClient() {
       {panelMode && (
         <div className="fixed inset-0 z-50 flex justify-end bg-slate-950/30" onClick={closePanel}>
           <div className="h-full w-full max-w-md overflow-y-auto bg-white shadow-2xl" onClick={(e) => e.stopPropagation()}>
-            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-100 bg-white px-6 py-4">
-              <h2 className="font-bold text-slate-900">{panelMode === "composer" ? (editingId ? "Edit post" : "Post update") : "Club account"}</h2>
-              <button onClick={closePanel} className="rounded-full p-2 text-slate-400 hover:bg-slate-50" aria-label="Close panel"><X className="h-5 w-5" /></button>
+            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-100 bg-white/95 px-5 py-4 backdrop-blur sm:px-6">
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+                  {panelMode === "composer" ? <Send className="h-5 w-5" /> : <ShieldCheck className="h-5 w-5" />}
+                </div>
+                <div>
+                  <h2 className="font-bold text-slate-900">{panelMode === "composer" ? (editingId ? "Edit post" : "Post update") : "Club account"}</h2>
+                  <p className="mt-0.5 text-xs text-slate-500">{panelMode === "composer" ? "Share an update with the network" : "Manage your club presence and posts"}</p>
+                </div>
+              </div>
+              <button onClick={closePanel} className="rounded-full p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700" aria-label="Close panel"><X className="h-5 w-5" /></button>
             </div>
             <div className="space-y-4 p-6">
               {panelMode === "composer" ? (
@@ -1192,7 +1224,18 @@ function DiscussPageClient() {
                     ))}
                   </div>
                   {authMode === "login" ? (
-                    <form onSubmit={handleLogin} className="mt-2 space-y-4">
+                    <>
+                    <div className="space-y-1">
+                      <h3 className="text-xl font-bold tracking-tight text-slate-950">Welcome back</h3>
+                      <p className="text-sm leading-5 text-slate-500">Sign in to manage your club&apos;s official updates.</p>
+                    </div>
+                    <GoogleAuthButton>Login with Google</GoogleAuthButton>
+                    <div className="flex items-center gap-3 py-1">
+                      <span className="h-px flex-1 bg-slate-200" />
+                      <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">or use your password</span>
+                      <span className="h-px flex-1 bg-slate-200" />
+                    </div>
+                    <form onSubmit={handleLogin} className="space-y-4">
                       <div className="relative">
                         <ShieldCheck className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                         <input required placeholder="Club Name (e.g. E-Cell)" list="club-name-list" value={loginForm.clubName} onChange={(e) => setLoginForm({ ...loginForm, clubName: e.target.value })} className={`${input} pl-10`} />
@@ -1212,8 +1255,20 @@ function DiscussPageClient() {
                         {authState.loading ? <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" /> : <LogIn className="h-4 w-4" />} Login
                       </button>
                     </form>
+                    </>
                   ) : (
-                    <form onSubmit={handleRegister} className="mt-2 space-y-4">
+                    <>
+                    <div className="space-y-1">
+                      <h3 className="text-xl font-bold tracking-tight text-slate-950">Create your club account</h3>
+                      <p className="text-sm leading-5 text-slate-500">Register your club for verification and official posting access.</p>
+                    </div>
+                    <GoogleAuthButton>Create club account with Google</GoogleAuthButton>
+                    <div className="flex items-center gap-3 py-1">
+                      <span className="h-px flex-1 bg-slate-200" />
+                      <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">or enter club details</span>
+                      <span className="h-px flex-1 bg-slate-200" />
+                    </div>
+                    <form onSubmit={handleRegister} className="space-y-4">
                       <div className="relative">
                         <MapPin className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                         <input required placeholder="College / IIIT" list="college-list" value={regForm.collegeName} onChange={(e) => setRegForm({ ...regForm, collegeName: e.target.value })} className={`${input} pl-10`} />
@@ -1249,6 +1304,7 @@ function DiscussPageClient() {
                         {authState.loading ? <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" /> : <UserPlus className="h-4 w-4" />} Create club account
                       </button>
                     </form>
+                    </>
                   )}
                 </>
               )}

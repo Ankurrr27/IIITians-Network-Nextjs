@@ -3,6 +3,7 @@ import connectDB from "@/lib/mongoose";
 import Event from "@/models/Event";
 import { requireAdmin, isNextResponse } from "@/lib/requireAdmin";
 import { deleteFromCloudinary, uploadToCloudinary } from "@/lib/cloudinary";
+import { createAdminLog } from "@/lib/adminLog";
 
 export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -33,6 +34,13 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     }
 
     const event = await Event.findByIdAndUpdate(id, { ...fields, banner: bannerData }, { new: true, runValidators: true });
+    await createAdminLog({
+      adminId: payload.id,
+      action: "EVENT_UPDATED",
+      targetResource: "Event",
+      targetId: id,
+      details: "Updated an event.",
+    });
     return NextResponse.json(event);
   } catch (err: unknown) {
     return NextResponse.json({ message: err instanceof Error ? err.message : "Server error" }, { status: 400 });
@@ -51,6 +59,13 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
       await deleteFromCloudinary(event.banner.public_id);
     }
     await event.deleteOne();
+    await createAdminLog({
+      adminId: payload.id,
+      action: "EVENT_DELETED",
+      targetResource: "Event",
+      targetId: id,
+      details: "Deleted an event.",
+    });
     return NextResponse.json({ message: "Event deleted successfully" });
   } catch (err: unknown) {
     return NextResponse.json({ message: err instanceof Error ? err.message : "Server error" }, { status: 400 });

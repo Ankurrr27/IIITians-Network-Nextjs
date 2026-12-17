@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import connectDB from "@/lib/mongoose";
 import SiteStats from "@/models/SiteStats";
 import { isNextResponse, requireAdmin } from "@/lib/requireAdmin";
+import { createAdminLog } from "@/lib/adminLog";
 
 const editableStatKeys = [
   "instagramFollowers",
@@ -95,6 +96,13 @@ export async function PUT(req: NextRequest) {
       { $set: statsInput },
       { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true }
     );
+    await createAdminLog({
+      adminId: payload.id,
+      action: "SITE_STATS_UPDATED",
+      targetResource: "Site Stats",
+      targetId: stats ? String(stats._id) : undefined,
+      details: `Updated site statistics: ${editableStatKeys.map((key) => `${key}=${statsInput[key]}`).join(", ")}.`,
+    });
     return NextResponse.json(stats);
   } catch (err: unknown) {
     return NextResponse.json(

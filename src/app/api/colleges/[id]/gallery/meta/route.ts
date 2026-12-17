@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import connectDB from "@/lib/mongoose";
 import College from "@/models/College";
 import { requireAdmin, isNextResponse } from "@/lib/requireAdmin";
+import { createAdminLog } from "@/lib/adminLog";
 
 const GALLERY_CATEGORIES = ["infrastructure", "clubs", "events", "others"];
 function normalizeCategory(cat: unknown) {
@@ -30,6 +31,13 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     if (category !== undefined) target.category = normalizeCategory(category) as typeof target.category;
 
     await college.save();
+    await createAdminLog({
+      adminId: payload.id,
+      action: "COLLEGE_GALLERY_METADATA_UPDATED",
+      targetResource: "College",
+      targetId: id,
+      details: `Updated gallery image metadata for ${college.name}.`,
+    });
     return NextResponse.json(college);
   } catch (err: unknown) {
     return NextResponse.json({ message: err instanceof Error ? err.message : "Server error" }, { status: 500 });

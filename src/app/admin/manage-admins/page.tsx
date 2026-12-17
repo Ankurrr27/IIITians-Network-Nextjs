@@ -13,6 +13,7 @@ import api from "@/lib/apiClient";
 
 type AdminAccount = {
   id: string;
+  name?: string;
   email: string;
   role: "super_admin" | "admin";
   lastLogin?: string;
@@ -36,11 +37,12 @@ function formatDate(value?: string) {
 async function fetchAdminAccounts() {
   const [adminsResponse, currentAdminResponse] = await Promise.all([
     api.get<AdminAccount[]>("/admin"),
-    api.get<{ id: string }>("/admin/me"),
+    api.get<AdminAccount>("/admin/me"),
   ]);
-  return adminsResponse.data.filter(
-    (admin) => admin.id !== currentAdminResponse.data.id
-  );
+  return {
+    admins: adminsResponse.data.filter((admin) => admin.id !== currentAdminResponse.data.id),
+    currentAdmin: currentAdminResponse.data,
+  };
 }
 
 export default function ManageAdminsPage() {
@@ -48,13 +50,18 @@ export default function ManageAdminsPage() {
   const [loading, setLoading] = useState(true);
   const [editingId, setEditingId] = useState("");
   const [email, setEmail] = useState("");
+  const [name, setName] = useState("");
   const [password, setPassword] = useState("");
   const [savingId, setSavingId] = useState("");
   const [deletingId, setDeletingId] = useState("");
   const [creating, setCreating] = useState(false);
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [newEmail, setNewEmail] = useState("");
+  const [newName, setNewName] = useState("");
   const [newPassword, setNewPassword] = useState("");
+  const [currentAdmin, setCurrentAdmin] = useState<AdminAccount | null>(null);
+  const [myName, setMyName] = useState("");
+  const [savingMyName, setSavingMyName] = useState(false);
   const [newRole, setNewRole] = useState<"admin" | "super_admin">("admin");
   const [currentPassword, setCurrentPassword] = useState("");
   const [myNewPassword, setMyNewPassword] = useState("");
@@ -72,7 +79,10 @@ export default function ManageAdminsPage() {
 
   const loadAdmins = useCallback(async () => {
     try {
-      setAdmins(await fetchAdminAccounts());
+      const accounts = await fetchAdminAccounts();
+      setAdmins(accounts.admins);
+      setCurrentAdmin(accounts.currentAdmin);
+      setMyName(accounts.currentAdmin.name || "");
       setAccessDenied(false);
       setError("");
     } catch (requestError: unknown) {
@@ -92,9 +102,11 @@ export default function ManageAdminsPage() {
   useEffect(() => {
     let active = true;
     void fetchAdminAccounts()
-      .then((loadedAdmins) => {
+      .then((accounts) => {
         if (!active) return;
-        setAdmins(loadedAdmins);
+        setAdmins(accounts.admins);
+        setCurrentAdmin(accounts.currentAdmin);
+        setMyName(accounts.currentAdmin.name || "");
         setAccessDenied(false);
         setError("");
       })
@@ -121,12 +133,14 @@ export default function ManageAdminsPage() {
   const cancelEdit = () => {
     setEditingId("");
     setEmail("");
+    setName("");
     setPassword("");
   };
 
   const startEdit = (admin: AdminAccount) => {
     setEditingId(admin.id);
     setEmail(admin.email);
+    setName(admin.name || "");
     setPassword("");
     setError("");
     setSuccess("");
@@ -139,7 +153,10 @@ export default function ManageAdminsPage() {
     setSavingId(editingId);
     setError("");
     setSuccess("");
-    const update: { email: string; password?: string } = { email: email.trim() };
+    const update: { email: string; name: string; password?: string } = {
+      email: email.trim(),
+      name: name.trim(),
+    };
     if (password.trim()) update.password = password.trim();
 
     try {
@@ -168,12 +185,14 @@ export default function ManageAdminsPage() {
     try {
       const response = await api.post<{ admin: AdminAccount; message: string }>("/admin", {
         email: newEmail.trim(),
+        name: newName.trim(),
         password: newPassword,
         role: newRole,
       });
       setAdmins((current) => [response.data.admin, ...current]);
       setSuccess(response.data.message || "Admin account created.");
       setNewEmail("");
+      setNewName("");
       setNewPassword("");
       setNewRole("admin");
       setIsAddOpen(false);
@@ -181,6 +200,23 @@ export default function ManageAdminsPage() {
       setError(getErrorMessage(requestError, "Could not create this admin account."));
     } finally {
       setCreating(false);
+    }
+  };
+
+  const handleSaveMyName = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setSavingMyName(true);
+    setError("");
+    setSuccess("");
+    try {
+      const response = await api.patch<AdminAccount>("/admin/me", { name: myName.trim() });
+      setCurrentAdmin(response.data);
+      setMyName(response.data.name || "");
+      setSuccess("Your display name was updated.");
+    } catch (requestError: unknown) {
+      setError(getErrorMessage(requestError, "Could not update your display name."));
+    } finally {
+      setSavingMyName(false);
     }
   };
 
@@ -339,6 +375,30 @@ export default function ManageAdminsPage() {
       {!loading && !accessDenied && (
         <AdminCard className="mb-4">
           <div className="mb-4">
+            <h2 className="text-base font-bold text-slate-900">Your admin identity</h2>
+            <p className="mt-1 text-xs text-slate-500">
+              This name appears beside your email in the activity logs.
+            </p>
+          </div>
+          <form onSubmit={handleSaveMyName} className="flex flex-col gap-3 sm:flex-row sm:items-end">
+            <AdminInput
+              label="Display name"
+              maxLength={80}
+              required
+              value={myName}
+              onChange={(event) => setMyName(event.target.value)}
+              placeholder={currentAdmin?.email}
+            />
+            <AdminButton type="submit" icon={Save} isLoading={savingMyName}>
+              Save name
+            </AdminButton>
+          </form>
+        </AdminCard>
+      )}
+
+      {!loading && !accessDenied && (
+        <AdminCard className="mb-4">
+          <div className="mb-4">
             <h2 className="text-base font-bold text-slate-900">Your account password</h2>
             <p className="mt-1 text-xs text-slate-500">
               Confirm your current password before setting a new one.
@@ -460,7 +520,13 @@ export default function ManageAdminsPage() {
             </p>
           </div>
           <form onSubmit={handleCreate} className="space-y-4">
-            <div className="grid gap-4 md:grid-cols-3">
+            <div className="grid gap-4 md:grid-cols-4">
+              <AdminInput
+                label="Display name"
+                maxLength={80}
+                value={newName}
+                onChange={(event) => setNewName(event.target.value)}
+              />
               <AdminInput
                 label="Email"
                 type="email"
@@ -537,12 +603,13 @@ export default function ManageAdminsPage() {
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <h2 className="break-all text-sm font-bold text-slate-900">
-                      {admin.email}
+                      {admin.name || admin.email}
                     </h2>
                     <AdminBadge color={admin.role === "super_admin" ? "indigo" : "slate"}>
                       {admin.role === "super_admin" ? "Super admin" : "Admin"}
                     </AdminBadge>
                   </div>
+                  {admin.name && <p className="mt-1 break-all text-xs text-slate-500">{admin.email}</p>}
                   <p className="mt-1 text-xs text-slate-500">
                     Last login: {formatDate(admin.lastLogin)}
                     {admin.createdAt && ` · Created: ${formatDate(admin.createdAt)}`}
@@ -580,7 +647,13 @@ export default function ManageAdminsPage() {
                   onSubmit={handleSave}
                   className="space-y-4 border-t border-slate-100 pt-4"
                 >
-                  <div className="grid gap-4 md:grid-cols-2">
+                  <div className="grid gap-4 md:grid-cols-3">
+                    <AdminInput
+                      label="Display name"
+                      maxLength={80}
+                      value={name}
+                      onChange={(event) => setName(event.target.value)}
+                    />
                     <AdminInput
                       label="Admin email"
                       type="email"

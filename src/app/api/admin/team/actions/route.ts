@@ -8,6 +8,7 @@ import Role from "@/models/Role";
 import PromotionLog from "@/models/PromotionLog";
 import { requireAdmin, isNextResponse } from "@/lib/requireAdmin";
 import { syncTeamMemberLegacyProfile } from "@/lib/teamLegacySync";
+import { createAdminLog } from "@/lib/adminLog";
 
 // Minimal admin actions: promote, endTenure, copy, remove
 export async function POST(req: NextRequest) {
@@ -58,6 +59,13 @@ export async function POST(req: NextRequest) {
           },
         }, { new: true });
         if (updatedMember) await syncTeamMemberLegacyProfile(updatedMember);
+        await createAdminLog({
+          adminId: payload.id,
+          action: "TEAM_MEMBER_PROMOTED",
+          targetResource: "Team Member",
+          targetId: memberId,
+          details: "Activated archived team member with a new role assignment.",
+        });
         return NextResponse.json({ ok: true, action: "promote", updatedCount: 0, newTenure }, { status: 201 });
       }
 
@@ -102,6 +110,13 @@ export async function POST(req: NextRequest) {
         reason: reason || "",
       });
 
+      await createAdminLog({
+        adminId: payload.id,
+        action: "TEAM_MEMBER_PROMOTED",
+        targetResource: "Team Member",
+        targetId: memberId,
+        details: "Promoted team member and created a new active role assignment.",
+      });
       return NextResponse.json({ ok: true, action: "promote", updatedCount: updated.modifiedCount, newTenure }, { status: 200 });
     }
 
@@ -111,6 +126,13 @@ export async function POST(req: NextRequest) {
         { memberId: new mongoose.Types.ObjectId(memberId), status: "ACTIVE" },
         { $set: { status: "ARCHIVED" } }
       );
+      await createAdminLog({
+        adminId: payload.id,
+        action: "TEAM_TENURE_ENDED",
+        targetResource: "Team Member",
+        targetId: memberId,
+        details: `Archived ${res.modifiedCount} active team assignment(s).`,
+      });
       return NextResponse.json({ ok: true, action: "endTenure", modified: res.modifiedCount }, { status: 200 });
     }
 
@@ -125,6 +147,13 @@ export async function POST(req: NextRequest) {
         if (!removedTenure) return NextResponse.json({ message: "Active term assignment not found" }, { status: 404 });
         const hasActiveTenure = await TermTenure.exists({ memberId: objectId, status: "ACTIVE" });
         await TeamMember.updateOne({ _id: objectId }, { $set: { isActive: Boolean(hasActiveTenure) } });
+        await createAdminLog({
+          adminId: payload.id,
+          action: "TEAM_ASSIGNMENT_REMOVED",
+          targetResource: "Team Member",
+          targetId: memberId,
+          details: `Removed active team assignment ${tenureId}.`,
+        });
         return NextResponse.json({ ok: true, action: "remove", tenureId, isActive: Boolean(hasActiveTenure) });
       }
       const res = await TermTenure.updateMany(
@@ -133,6 +162,13 @@ export async function POST(req: NextRequest) {
       );
       // Optionally mark TeamMember as inactive
       await TeamMember.updateOne({ _id: objectId }, { $set: { isActive: false } });
+      await createAdminLog({
+        adminId: payload.id,
+        action: "TEAM_ASSIGNMENTS_REMOVED",
+        targetResource: "Team Member",
+        targetId: memberId,
+        details: `Removed ${res.modifiedCount} team assignment(s).`,
+      });
       return NextResponse.json({ ok: true, action: "remove", modified: res.modifiedCount }, { status: 200 });
     }
 
@@ -163,6 +199,13 @@ export async function POST(req: NextRequest) {
         },
       }, { new: true });
       if (updatedMember) await syncTeamMemberLegacyProfile(updatedMember);
+      await createAdminLog({
+        adminId: payload.id,
+        action: "TEAM_ASSIGNMENT_COPIED",
+        targetResource: "Team Member",
+        targetId: memberId,
+        details: "Copied team member into another term and role assignment.",
+      });
       return NextResponse.json({ ok: true, action: "copy", newTenure }, { status: 201 });
     }
 

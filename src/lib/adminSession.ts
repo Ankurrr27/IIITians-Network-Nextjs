@@ -1,5 +1,6 @@
 import Admin from "@/models/Admin";
 import { signToken } from "@/lib/auth";
+import { createAdminLog } from "@/lib/adminLog";
 
 export async function createAdminSession(admin: InstanceType<typeof Admin>) {
   const allAdmins = await Admin.find()
@@ -22,11 +23,21 @@ export async function createAdminSession(admin: InstanceType<typeof Admin>) {
   const token = signToken({ id: String(admin._id), role: admin.role });
   admin.lastLogin = new Date();
   await admin.save();
+  await createAdminLog({
+    adminId: String(admin._id),
+    adminName: admin.name,
+    adminEmail: admin.email,
+    action: "LOGIN",
+    targetResource: "Admin",
+    targetId: String(admin._id),
+    details: "Admin signed in successfully.",
+  });
 
   return {
     token,
     admin: {
       id: admin._id,
+      name: admin.name,
       email: admin.email,
       role: admin.role,
       lastLogin: admin.lastLogin,

@@ -14,43 +14,46 @@ export default function YearSelector({ years = [], value, onChange }: YearSelect
   const latest = sorted[0];
 
   return (
-    <div className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm">
-      <div className="flex items-center gap-1 px-3 text-slate-400">
-        <Calendar size={16} />
-        <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">Year:</span>
+    <div role="group" aria-label="Filter placement data by year" className="flex min-w-0 items-center gap-1 overflow-x-auto border-b border-slate-200 no-scrollbar">
+      <div className="flex shrink-0 items-center gap-1.5 pr-2 text-slate-500">
+        <Calendar size={14} />
+        <span className="text-[10px] font-semibold uppercase tracking-wider">Year</span>
       </div>
       <button
+        type="button"
         onClick={() => onChange(latest)}
-        className={`rounded-xl px-4 py-2.5 text-xs font-black transition-all ${
+        className={`shrink-0 border-b-2 px-3 py-3 text-xs font-semibold transition-colors ${
           value === latest
-            ? "bg-slate-950 text-white"
-            : "text-slate-600 hover:bg-slate-50"
+            ? "border-indigo-600 text-indigo-700"
+            : "border-transparent text-slate-500 hover:text-slate-900"
         }`}
       >
-        {latest} (Latest)
+        {latest} <span className="ml-1 text-[10px] font-medium opacity-70">Latest</span>
       </button>
       {sorted.filter((y) => y !== latest).map((y) => (
         <button
+          type="button"
           key={y}
           onClick={() => onChange(y)}
-          className={`rounded-xl px-4 py-2.5 text-xs font-black transition-all ${
+          className={`shrink-0 border-b-2 px-3 py-3 text-xs font-semibold transition-colors ${
             value === y
-              ? "bg-slate-950 text-white"
-              : "text-slate-600 hover:bg-slate-50"
+              ? "border-indigo-600 text-indigo-700"
+              : "border-transparent text-slate-500 hover:text-slate-900"
           }`}
         >
           {y}
         </button>
       ))}
       <button
+        type="button"
         onClick={() => onChange(null)}
-        className={`rounded-xl px-4 py-2.5 text-xs font-black transition-all ${
+        className={`shrink-0 border-b-2 px-3 py-3 text-xs font-semibold transition-colors ${
           value === null
-            ? "bg-slate-950 text-white"
-            : "text-slate-600 hover:bg-slate-50"
+            ? "border-indigo-600 text-indigo-700"
+            : "border-transparent text-slate-500 hover:text-slate-900"
         }`}
       >
-        All Years
+        All years
       </button>
     </div>
   );

@@ -29,6 +29,7 @@ import { notifyPromise } from "@/utils/appNotifications";
 import PageHeader, { pageHeaderButtonClass, pageHeaderControlClass } from "@/components/PageHeader";
 import LegacyPosterModal from "./LegacyPosterModal";
 import { CANONICAL_COLLEGES, STANDARD_BRANCHES } from "@/lib/dataNormalization";
+import { sortLegacyEntries, type LegacySortOrder } from "@/lib/legacySort";
 
 interface Props {
   initialAlumni: IAlumni[];
@@ -94,7 +95,7 @@ const cardShell = {
   dark: "border-slate-800 bg-slate-900 shadow-[0_18px_50px_rgba(15,23,42,0.26)]",
 };
 
-const itemsPerPage = 12;
+const itemsPerPage = 17;
 
 const normalizeText = (value = "") => value.trim().toLowerCase();
 
@@ -173,36 +174,6 @@ function deriveStats(entries: IAlumni[]): LegacyStatsData {
   };
 }
 
-function getEarliestYear(alumni: any) {
-  let earliest = Infinity;
-
-  if (Array.isArray(alumni.roleHistory)) {
-    for (const role of alumni.roleHistory) {
-      if (role.year) {
-        const match = role.year.match(/\d{4}/);
-        if (match) {
-          const y = parseInt(match[0], 10);
-          if (y < earliest) earliest = y;
-        }
-      }
-    }
-  }
-
-  if (alumni.generation) {
-    const match = alumni.generation.match(/\d{4}/);
-    if (match) {
-      const y = parseInt(match[0], 10);
-      if (y < earliest) earliest = y;
-    }
-  }
-
-  if (earliest === Infinity && alumni.graduationYear) {
-    earliest = alumni.graduationYear - 4;
-  }
-
-  return earliest === Infinity ? 9999 : earliest;
-}
-
 export default function LegacyClient({ initialAlumni }: Props) {
   const { isDarkMode } = useThemeMode();
   const searchParams = useSearchParams();
@@ -214,6 +185,7 @@ export default function LegacyClient({ initialAlumni }: Props) {
   const [search, setSearch] = useState(searchParams.get("search") || "");
   const [iiitFilter, setIiitFilter] = useState(searchParams.get("iiit") || "");
   const [networkPostFilter, setNetworkPostFilter] = useState(searchParams.get("networkPost") || "");
+  const [sortOrder, setSortOrder] = useState<LegacySortOrder>("oldest");
   const [areFiltersOpen, setAreFiltersOpen] = useState(false);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [submitState, setSubmitState] = useState({ loading: false, error: "", success: "" });
@@ -234,6 +206,7 @@ export default function LegacyClient({ initialAlumni }: Props) {
         search,
         iiit: iiitFilter,
         networkPost: networkPostFilter,
+        sortOrder,
         page,
         limit: itemsPerPage,
         ...filters,
@@ -244,20 +217,7 @@ export default function LegacyClient({ initialAlumni }: Props) {
       const response = await promise;
       const data = response.data;
       const nextEntries = data?.alumni ?? data ?? [];
-      const sortedNextEntries = [...nextEntries].sort((a: any, b: any) => {
-        const yearA = getEarliestYear(a);
-        const yearB = getEarliestYear(b);
-        if (yearA !== yearB) return yearA - yearB;
-
-        const gradA = a.graduationYear || 9999;
-        const gradB = b.graduationYear || 9999;
-        if (gradA !== gradB) return gradA - gradB;
-
-        const dateA = a.createdAt ? new Date(a.createdAt).getTime() : 9999999999999;
-        const dateB = b.createdAt ? new Date(b.createdAt).getTime() : 9999999999999;
-        return dateA - dateB;
-      });
-      setEntries(sortedNextEntries);
+      setEntries(sortLegacyEntries(nextEntries, sortOrder));
       if (data?.pagination) setPagination(data.pagination);
       if (data?.stats) setStatsData(data.stats);
       setApiUnavailable(false);
@@ -310,7 +270,7 @@ export default function LegacyClient({ initialAlumni }: Props) {
     }
     const newUrl = `${window.location.pathname}?${params.toString()}`;
     window.history.replaceState(null, "", newUrl);
-  }, [search, iiitFilter, networkPostFilter]);
+  }, [search, iiitFilter, networkPostFilter, sortOrder]);
 
   useEffect(() => {
     const timeout = setTimeout(() => {
@@ -350,6 +310,7 @@ export default function LegacyClient({ initialAlumni }: Props) {
   }, [entries]);
 
   const stats = useMemo(() => getLegacyStats(statsData), [statsData]);
+  const sortedEntries = useMemo(() => sortLegacyEntries(entries, sortOrder), [entries, sortOrder]);
   const totalPages = pagination.totalPages ?? 1;
 
   const filterSelectClass = `w-full appearance-none rounded-2xl border px-4 py-3 pr-12 text-sm outline-none transition duration-300 truncate sm:text-base ${
@@ -431,8 +392,8 @@ export default function LegacyClient({ initialAlumni }: Props) {
           searchValue={search}
           onSearchChange={setSearch}
           searchPlaceholder="Search by name, role, company, or institute..."
-          controlsClassName="xl:grid xl:grid-cols-[minmax(36rem,1fr)_minmax(0,1fr)] xl:items-center xl:gap-3"
-          filtersClassName="flex-row flex-nowrap items-center xl:contents"
+          controlsClassName="xl:grid xl:grid-cols-[minmax(20rem,0.9fr)_minmax(0,1.35fr)] xl:items-center xl:gap-3"
+          filtersClassName="flex-row flex-wrap items-center xl:contents"
           filters={
             <>
               <select
@@ -454,6 +415,15 @@ export default function LegacyClient({ initialAlumni }: Props) {
                 {networkPostOptions.map((option) => (
                   <option key={option} value={option}>{option}</option>
                 ))}
+              </select>
+              <select
+                aria-label="Sort legacy profiles"
+                value={sortOrder}
+                onChange={(event) => setSortOrder(event.target.value as LegacySortOrder)}
+                className={`${pageHeaderControlClass} w-full shrink-0 text-xs sm:w-36 sm:text-sm`}
+              >
+                <option value="oldest">Oldest first</option>
+                <option value="newest">Newest first</option>
               </select>
               <button
                 type="button"
@@ -519,7 +489,7 @@ export default function LegacyClient({ initialAlumni }: Props) {
           <LegacyEntriesSection
             isDarkMode={isDarkMode}
             loading={loading}
-            entries={entries}
+            entries={sortedEntries}
             onSharePoster={setSelectedPosterEntry}
           />
 

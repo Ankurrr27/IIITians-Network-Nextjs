@@ -5,6 +5,7 @@ import TermTenure from "@/models/TermTenure";
 import Alumni from "@/models/Alumni";
 import { isNextResponse, requireAdmin } from "@/lib/requireAdmin";
 import { syncTeamMemberLegacyProfile } from "@/lib/teamLegacySync";
+import { createAdminLog } from "@/lib/adminLog";
 
 export async function POST(req: NextRequest) {
   const payload = requireAdmin(req);
@@ -21,6 +22,12 @@ export async function POST(req: NextRequest) {
     );
     const missingLinks = members.filter((member) => !linkedIds.has(String(member._id)));
     await Promise.all(missingLinks.map((member) => syncTeamMemberLegacyProfile(member)));
+    await createAdminLog({
+      adminId: payload.id,
+      action: "LEGACY_PROFILES_SYNCED",
+      targetResource: "Alumni",
+      details: `Synchronized ${missingLinks.length} team profile(s) to Legacy out of ${members.length}.`,
+    });
 
     return NextResponse.json({ synced: missingLinks.length, total: members.length });
   } catch (err: unknown) {

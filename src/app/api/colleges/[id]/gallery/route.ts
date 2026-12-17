@@ -3,6 +3,7 @@ import connectDB from "@/lib/mongoose";
 import College from "@/models/College";
 import { uploadToCloudinary, deleteFromCloudinary } from "@/lib/cloudinary";
 import { requireAdmin, isNextResponse } from "@/lib/requireAdmin";
+import { createAdminLog } from "@/lib/adminLog";
 
 const GALLERY_CATEGORIES = ["infrastructure", "clubs", "events", "others"];
 function normalizeCategory(cat: unknown) {
@@ -41,6 +42,13 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
 
     const college = await College.findByIdAndUpdate(id, { $push: { gallery: { $each: images } } }, { new: true });
     if (!college) return NextResponse.json({ message: "College not found" }, { status: 404 });
+    await createAdminLog({
+      adminId: payload.id,
+      action: "COLLEGE_GALLERY_IMAGES_ADDED",
+      targetResource: "College",
+      targetId: id,
+      details: `Added ${images.length} gallery image(s) to ${college.name}.`,
+    });
     return NextResponse.json(college);
   } catch (err: unknown) {
     return NextResponse.json({ message: err instanceof Error ? err.message : "Server error" }, { status: 500 });
@@ -65,6 +73,13 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
 
     college.gallery = (college.gallery ?? []).filter((img) => img.url !== imageUrl);
     await college.save();
+    await createAdminLog({
+      adminId: payload.id,
+      action: "COLLEGE_GALLERY_IMAGE_DELETED",
+      targetResource: "College",
+      targetId: id,
+      details: `Removed a gallery image from ${college.name}.`,
+    });
     return NextResponse.json(college);
   } catch (err: unknown) {
     return NextResponse.json({ message: err instanceof Error ? err.message : "Server error" }, { status: 500 });

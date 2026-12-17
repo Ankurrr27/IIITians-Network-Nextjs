@@ -13,15 +13,19 @@ export async function GET(req: NextRequest) {
     const page = Math.max(1, Number(req.nextUrl.searchParams.get("page") || "1") || 1);
     const limit = Math.min(50, Math.max(1, Number(req.nextUrl.searchParams.get("limit") || "15") || 15));
 
-    const query: any = {};
-    if (search) {
-      query.$or = [
-        { adminEmail: { $regex: search, $options: "i" } },
-        { action: { $regex: search, $options: "i" } },
-        { targetResource: { $regex: search, $options: "i" } },
-        { details: { $regex: search, $options: "i" } },
-      ];
-    }
+    const searchRegex = new RegExp(search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
+    const query = search
+      ? {
+          $or: [
+            { adminName: searchRegex },
+            { adminEmail: searchRegex },
+            { action: searchRegex },
+            { targetResource: searchRegex },
+            { targetId: searchRegex },
+            { details: searchRegex },
+          ],
+        }
+      : {};
 
     const totalCount = await AdminLog.countDocuments(query);
     const logs = await AdminLog.find(query)
@@ -32,9 +36,11 @@ export async function GET(req: NextRequest) {
     const data = logs.map((log) => ({
       _id: log._id,
       createdAt: log.createdAt,
+      adminName: log.adminName,
       adminEmail: log.adminEmail,
       action: log.action,
       targetResource: log.targetResource,
+      targetId: log.targetId,
       details: log.details || "",
     }));
 

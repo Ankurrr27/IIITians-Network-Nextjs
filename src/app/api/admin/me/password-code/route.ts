@@ -5,6 +5,7 @@ import connectDB from "@/lib/mongoose";
 import { isNextResponse, requireAdmin } from "@/lib/requireAdmin";
 import Admin from "@/models/Admin";
 import AdminLoginCode from "@/models/AdminLoginCode";
+import { createAdminLog } from "@/lib/adminLog";
 
 export async function POST(req: NextRequest) {
   const payload = requireAdmin(req);
@@ -86,6 +87,13 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    await createAdminLog({
+      adminId: payload.id,
+      action: "ADMIN_PASSWORD_CODE_REQUESTED",
+      targetResource: "Admin",
+      targetId: payload.id,
+      details: "Requested an email verification code to change own password.",
+    });
     return NextResponse.json({ message: "A verification code was sent to your admin email." });
   } catch (error: unknown) {
     console.error("Failed to request an admin password verification code:", error);

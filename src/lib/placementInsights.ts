@@ -108,6 +108,7 @@ export function summarizePlacementCollection(placements: any[]): any[] {
       return {
         id: placement._id,
         collegeName: placement.college.name,
+        logoUrl: placement.college.logo?.url || "",
         year: summary.year,
         highestPackage: summary.highestPackage,
         averagePackage: summary.averagePackage,
@@ -123,44 +124,4 @@ export function summarizePlacementCollection(placements: any[]): any[] {
         ? b.highestPackage - a.highestPackage
         : b.placementRate - a.placementRate
     );
-}
-
-export function buildPlacementFaqs({
-  data, yearData, summaries = [],
-}: { data: any; yearData: any; summaries?: YearSummary[] }) {
-  if (!data || !yearData) {
-    return [
-      { question: "How should I read placement data on this page?", answer: "Start with the latest-year snapshot, then compare branch-wise packages and placement rates." },
-      { question: "Why can one branch have a higher package but lower placement rate?", answer: "Higher packages often come from a smaller set of roles or companies, while placement rate reflects how broadly students across a branch were placed." },
-      { question: "Should I compare colleges only by highest package?", answer: "No. Look at highest package, average package, branch-wise placement rate, and how consistently the college has performed across years." },
-    ];
-  }
-
-  const selectedSummary = summarizePlacementYear(yearData);
-  if (!selectedSummary) return [];
-  const previousSummary = summaries.find((s) => s.year < selectedSummary.year) || null;
-  const delta = previousSummary ? selectedSummary.placementRate - previousSummary.placementRate : 0;
-
-  return [
-    {
-      question: `What does ${data.college?.name || "this college"} placement look like in ${yearData.year}?`,
-      answer: `${selectedSummary.studentsPlaced} out of ${selectedSummary.totalStudents} students were placed across ${selectedSummary.branchCount} branches, giving an overall placement rate of ${selectedSummary.placementRate.toFixed(1)}%.`,
-    },
-    {
-      question: `Which branch is leading in ${yearData.year}?`,
-      answer: selectedSummary.topBranch
-        ? `${selectedSummary.topBranch.branch} currently leads with a placement rate of ${selectedSummary.topBranch.placementPercentage.toFixed(1)}%.`
-        : "No branch-level leader could be determined from the available data.",
-    },
-    {
-      question: "How strong are the packages this year?",
-      answer: `The highest package reported is ${formatLpa(selectedSummary.highestPackage)}, while the weighted average package across recorded branches is ${formatLpa(selectedSummary.averagePackage)}.`,
-    },
-    {
-      question: "Is the trend improving compared with previous years?",
-      answer: previousSummary
-        ? `Compared with ${previousSummary.year}, the placement rate has ${delta >= 0 ? "improved" : "shifted down"} by ${Math.abs(delta).toFixed(1)} percentage points.`
-        : "There is not enough older data on this page yet to compare the current year against a previous year.",
-    },
-  ];
 }

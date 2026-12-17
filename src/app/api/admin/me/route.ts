@@ -3,10 +3,12 @@ import connectDB from "@/lib/mongoose";
 import Admin from "@/models/Admin";
 import bcrypt from "bcryptjs";
 import { requireAdmin, isNextResponse } from "@/lib/requireAdmin";
+import { createAdminLog } from "@/lib/adminLog";
 
 function sanitizeAdmin(admin: InstanceType<typeof Admin>) {
   return {
     id: admin._id,
+    name: admin.name || "",
     email: admin.email,
     role: admin.role,
     lastLogin: admin.lastLogin,
@@ -44,6 +46,36 @@ export async function GET(req: NextRequest) {
 
     const resolved = await ensureAdminRole(admin);
     return NextResponse.json(sanitizeAdmin(resolved));
+  } catch (err: unknown) {
+    return NextResponse.json({ message: err instanceof Error ? err.message : "Server error" }, { status: 500 });
+  }
+}
+
+export async function PATCH(req: NextRequest) {
+  try {
+    await connectDB();
+    const payload = requireAdmin(req);
+    if (isNextResponse(payload)) return payload;
+    const body = await req.json();
+    const name = typeof body?.name === "string" ? body.name.trim() : null;
+    if (name === null || name.length > 80) {
+      return NextResponse.json({ message: "Enter a display name of 80 characters or fewer." }, { status: 400 });
+    }
+
+    const admin = await Admin.findByIdAndUpdate(
+      payload.id,
+      { $set: { name: name || undefined } },
+      { new: true, runValidators: true }
+    );
+    if (!admin) return NextResponse.json({ message: "Admin not found" }, { status: 404 });
+    await createAdminLog({
+      adminId: payload.id,
+      action: "ADMIN_DISPLAY_NAME_UPDATED",
+      targetResource: "Admin",
+      targetId: payload.id,
+      details: `Updated own display name to ${admin.name || admin.email}.`,
+    });
+    return NextResponse.json(sanitizeAdmin(admin));
   } catch (err: unknown) {
     return NextResponse.json({ message: err instanceof Error ? err.message : "Server error" }, { status: 500 });
   }
