@@ -1,6 +1,7 @@
 # IIITians Network
 
 A premium portal connecting students, recruiters, and alumni across the Indian Institutes of Information Technology (IIIT) network.
+> Owned and maintained by the IIITians Network team.
 
 ## Core Features
 
