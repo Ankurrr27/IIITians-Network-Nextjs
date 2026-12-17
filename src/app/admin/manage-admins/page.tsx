@@ -322,6 +322,7 @@ export default function ManageAdminsPage() {
           <div className="flex flex-wrap gap-2">
             <AdminButton
               type="button"
+              size="sm"
               variant="outline"
               icon={RefreshCw}
               isLoading={loading}
@@ -335,6 +336,7 @@ export default function ManageAdminsPage() {
             </AdminButton>
             <AdminButton
               type="button"
+              size="sm"
               icon={Plus}
               disabled={loading || accessDenied}
               onClick={() => {
@@ -372,8 +374,8 @@ export default function ManageAdminsPage() {
         </p>
       )}
 
-      {!loading && !accessDenied && (
-        <AdminCard className="mb-4">
+      {!loading && !accessDenied && !editingId && (
+        <AdminCard className="mb-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
           <div className="mb-4">
             <h2 className="text-base font-bold text-slate-900">Your admin identity</h2>
             <p className="mt-1 text-xs text-slate-500">
@@ -389,15 +391,15 @@ export default function ManageAdminsPage() {
               onChange={(event) => setMyName(event.target.value)}
               placeholder={currentAdmin?.email}
             />
-            <AdminButton type="submit" icon={Save} isLoading={savingMyName}>
+              <AdminButton type="submit" size="sm" icon={Save} isLoading={savingMyName}>
               Save name
             </AdminButton>
           </form>
         </AdminCard>
       )}
 
-      {!loading && !accessDenied && (
-        <AdminCard className="mb-4">
+      {!loading && !accessDenied && !editingId && (
+        <AdminCard className="mb-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
           <div className="mb-4">
             <h2 className="text-base font-bold text-slate-900">Your account password</h2>
             <p className="mt-1 text-xs text-slate-500">
@@ -439,7 +441,7 @@ export default function ManageAdminsPage() {
               <p className="text-[11px] text-slate-500">
                 Use at least 12 characters; passwords are limited to 72 UTF-8 bytes.
               </p>
-              <AdminButton type="submit" icon={KeyRound} isLoading={changingOwnPassword}>
+              <AdminButton type="submit" size="sm" icon={KeyRound} isLoading={changingOwnPassword}>
                 Change my password
               </AdminButton>
             </div>
@@ -454,6 +456,7 @@ export default function ManageAdminsPage() {
               </div>
               <AdminButton
                 type="button"
+                size="sm"
                 variant="outline"
                 icon={Mail}
                 isLoading={requestingPasswordCode}
@@ -512,7 +515,7 @@ export default function ManageAdminsPage() {
       )}
 
       {isAddOpen && !loading && !accessDenied && (
-        <AdminCard className="mb-4">
+        <AdminCard className="mb-4 rounded-xl border border-indigo-200 bg-indigo-50/40 p-4 shadow-sm sm:p-5">
           <div className="mb-4">
             <h2 className="text-base font-bold text-slate-900">Create an admin account</h2>
             <p className="mt-1 text-xs text-slate-500">
@@ -596,9 +599,17 @@ export default function ManageAdminsPage() {
           </p>
         </AdminCard>
       ) : (
-        <div className="space-y-4">
+        <div>
+          <div className="mb-3 flex items-end justify-between gap-3">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-indigo-600">Access directory</p>
+              <h2 className="mt-1 text-lg font-black tracking-tight text-slate-950">Other administrators</h2>
+            </div>
+            <p className="text-xs text-slate-500">Manage roles and access</p>
+          </div>
+          <div className="space-y-3">
           {admins.map((admin) => (
-            <AdminCard key={admin.id} className="space-y-4">
+            <AdminCard key={admin.id} className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-indigo-200 hover:shadow-md sm:p-5">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
@@ -703,6 +714,7 @@ export default function ManageAdminsPage() {
               )}
             </AdminCard>
           ))}
+          </div>
         </div>
       )}
     </AdminLayout>

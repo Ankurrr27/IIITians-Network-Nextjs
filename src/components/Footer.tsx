@@ -287,7 +287,7 @@ export default function Footer({
             title="Resources"
             links={[
               ["Gallery", "/gallery"],
-              ["Documentation", "/docs/"],
+              ["Docs", "/docs/"],
               ["Branding Kit", "/guide"],
               ["Sitemap", "/sitemap"],
             ]}
