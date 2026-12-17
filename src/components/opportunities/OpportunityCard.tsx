@@ -76,15 +76,15 @@ export default function OpportunityCard({ opportunity: opp, isDarkMode, onApply 
       <div className={`mt-4 grid grid-cols-2 gap-x-4 gap-y-3 border-y py-3 text-xs sm:grid-cols-3 ${
         isDarkMode ? "border-slate-800 text-slate-300" : "border-slate-100 text-slate-600"
       }`}>
-        <span className="inline-flex items-start gap-1.5">
+        <span className="inline-flex min-w-0 items-start gap-1.5 break-words">
           <MapPin size={14} className="mt-0.5 shrink-0 text-slate-400" />
           {opp.location}
         </span>
-        <span className="inline-flex items-start gap-1.5">
+        <span className="inline-flex min-w-0 items-start gap-1.5 break-words">
           <IndianRupee size={14} className="mt-0.5 shrink-0 text-slate-400" />
           {opp.compensation}
         </span>
-        <span className="inline-flex items-start gap-1.5">
+        <span className="inline-flex min-w-0 items-start gap-1.5 break-words">
           <CalendarDays size={14} className="mt-0.5 shrink-0 text-slate-400" />
           {opp.deadline}
         </span>

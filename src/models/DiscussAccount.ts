@@ -7,7 +7,9 @@ export interface IDiscussAccountDocument extends Document {
   contactPhone?: string;
   website?: string;
   email: string;
-  password: string;
+  password?: string;
+  instagramHandle?: string;
+  googleId?: string;
   role: "club_member" | "club_manager" | "publisher";
   isAuthorized: boolean;
   badgeLabel?: string;
@@ -21,14 +23,16 @@ const discussAccountSchema = new Schema<IDiscussAccountDocument>(
   {
     collegeName: { type: String, required: true, trim: true },
     clubName: { type: String, required: true, trim: true },
-    contactName: { type: String, required: true, trim: true },
+    contactName: { type: String, trim: true, default: "" },
     contactPhone: { type: String, trim: true },
     website: { type: String, trim: true, default: "" },
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
-    password: { type: String, required: true },
+    password: { type: String },
+    instagramHandle: { type: String, trim: true, default: "" },
+    googleId: { type: String, unique: true, sparse: true },
     role: { type: String, enum: ["club_member", "club_manager", "publisher"], default: "club_member" },
     isAuthorized: { type: Boolean, default: false },
-    badgeLabel: { type: String, trim: true, default: "Pending verification" },
+    badgeLabel: { type: String, trim: true, default: "" },
     lastLogin: { type: Date },
     logo: { public_id: String, url: String },
   },

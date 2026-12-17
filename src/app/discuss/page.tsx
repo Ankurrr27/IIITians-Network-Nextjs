@@ -1,8 +1,9 @@
 "use client";
 /* eslint-disable react-hooks/set-state-in-effect */
 
-import { Suspense, useEffect, useMemo, useState, useRef } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useState, useRef, type MutableRefObject } from "react";
 import Link from "next/link";
+import Script from "next/script";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   ArrowUp,
@@ -13,7 +14,6 @@ import {
   Edit3,
   ExternalLink,
   Eye,
-  Globe,
   HelpCircle,
   Image as ImageIcon,
   Link as LinkIcon,
@@ -50,13 +50,11 @@ const INIT_POST = {
   actionLink: "",
   eventDate: "",
 };
-const INIT_LOGIN = { clubName: "", contactName: "", password: "" };
+const INIT_LOGIN = { email: "", password: "" };
 const INIT_REG = {
-  collegeName: "",
   clubName: "",
-  contactName: "",
-  contactPhone: "",
-  website: "",
+  collegeName: "",
+  email: "",
   handle: "",
   password: "",
 };
@@ -79,6 +77,35 @@ type QueryPost = {
   votes: number;
 };
 
+type GoogleCredentialResponse = { credential?: string };
+
+declare global {
+  interface Window {
+    google?: {
+      accounts: {
+        id: {
+          initialize: (options: {
+            client_id: string;
+            callback: (response: GoogleCredentialResponse) => void;
+            context: "signin" | "signup";
+          }) => void;
+          renderButton: (
+            target: HTMLElement,
+            options: {
+              theme: "outline";
+              size: "large";
+              text: "signin_with" | "signup_with";
+              shape: "rectangular";
+              logo_alignment: "left";
+              width: number;
+            }
+          ) => void;
+        };
+      };
+    };
+  }
+}
+
 function Message({ tone, children }: { tone: "error" | "success"; children: React.ReactNode }) {
   return (
     <p className={`rounded-xl border px-4 py-3 text-sm ${tone === "error" ? "border-rose-200 bg-rose-50 text-rose-700" : "border-emerald-200 bg-emerald-50 text-emerald-700"}`}>
@@ -87,20 +114,74 @@ function Message({ tone, children }: { tone: "error" | "success"; children: Reac
   );
 }
 
-function GoogleAuthButton({ children }: { children: string }) {
+function GoogleAuthButton({
+  clientId,
+  scriptReady,
+  configError,
+  mode,
+  loading,
+  initializedRef,
+  activeModeRef,
+  credentialHandlerRef,
+}: {
+  clientId: string;
+  scriptReady: boolean;
+  configError: string;
+  mode: "login" | "register";
+  loading: boolean;
+  initializedRef: MutableRefObject<boolean>;
+  activeModeRef: MutableRefObject<"login" | "register">;
+  credentialHandlerRef: MutableRefObject<(mode: "login" | "register", credential: string) => void>;
+}) {
+  const buttonContainer = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const container = buttonContainer.current;
+    if (!clientId || !scriptReady || !window.google || !container) return;
+
+    activeModeRef.current = mode;
+    container.replaceChildren();
+    if (!initializedRef.current) {
+      window.google.accounts.id.initialize({
+        client_id: clientId,
+        callback: (response) => {
+          if (response.credential) {
+            credentialHandlerRef.current(activeModeRef.current, response.credential);
+          }
+        },
+        context: "signin",
+      });
+      initializedRef.current = true;
+    }
+    window.google.accounts.id.renderButton(container, {
+      theme: "outline",
+      size: "large",
+      text: mode === "login" ? "signin_with" : "signup_with",
+      shape: "rectangular",
+      logo_alignment: "left",
+      width: Math.min(400, Math.max(200, container.clientWidth)),
+    });
+  }, [clientId, scriptReady, mode, initializedRef, activeModeRef, credentialHandlerRef]);
+
   return (
-    <button
-      type="button"
-      disabled
-      title="Google sign-in is being configured"
-      className="flex w-full cursor-not-allowed items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 opacity-75"
-    >
-      <span className="flex min-w-0 items-center gap-3">
-        <span aria-hidden="true" className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-slate-200 text-base font-bold text-[#4285F4]">G</span>
-        <span className="truncate">{children}</span>
-      </span>
-      <span className="shrink-0 rounded-full bg-slate-100 px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-slate-500">Soon</span>
-    </button>
+    <div className={`w-full ${loading ? "pointer-events-none opacity-60" : ""}`} aria-busy={loading}>
+      {clientId && scriptReady ? (
+        <div ref={buttonContainer} className="flex min-h-10 w-full justify-center" />
+      ) : (
+        <button
+          type="button"
+          disabled
+          className="flex min-h-10 w-full items-center justify-center rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-500"
+        >
+          {configError || "Loading Google sign-in..."}
+        </button>
+      )}
+      {configError && (
+        <p role="alert" className="mt-2 text-xs font-medium text-rose-700">
+          {configError}
+        </p>
+      )}
+    </div>
   );
 }
 
@@ -114,7 +195,7 @@ function FeaturedClubCard({ post, index }: { post: IDiscussPost; index: number }
   const fallbackPattern = fallbackTones[index % fallbackTones.length];
 
   return (
-    <article className="group relative h-36 sm:h-44 lg:h-48 overflow-hidden rounded-2xl shadow-sm hover:shadow-md transition-shadow duration-300 cursor-default w-full">
+    <article className="group relative h-32 overflow-hidden rounded-2xl shadow-sm transition-shadow duration-300 hover:shadow-md sm:h-40 lg:h-44">
       {/* Background: real image or gradient fallback */}
       {imageUrl ? (
         <>
@@ -227,7 +308,7 @@ function OfficialPostRow({
   const date = post.createdAt ? new Date(post.createdAt).toLocaleDateString("en-IN", { month: "short", day: "numeric" }) : "Recent";
 
   return (
-    <article ref={elementRef} className={`border-b py-4 sm:py-5 ${post.isPinned ? "border-amber-100 bg-amber-50/40 -mx-4 px-4 sm:-mx-6 sm:px-6" : "border-slate-200"}`}>
+    <article ref={elementRef} className={`border-b py-3 sm:py-4 ${post.isPinned ? "border-amber-100 bg-amber-50/40 -mx-4 px-4 sm:-mx-6 sm:px-6" : "border-slate-200"}`}>
       <div className="flex gap-3 sm:gap-4 items-start">
         <div className="hidden pt-1 sm:block">
           {post.isPinned ? (
@@ -315,7 +396,7 @@ function QueryRow({
   onVote: (queryId: string) => void;
 }) {
   return (
-    <article className="border-b border-slate-200 py-4 sm:py-5">
+    <article className="border-b border-slate-200 py-3 sm:py-4">
       <div className="flex gap-3 sm:gap-4 items-start">
         <div className="hidden pt-1 sm:block">
           <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-indigo-600 ring-1 ring-slate-200">
@@ -355,31 +436,25 @@ function QueryRow({
 function DiscussSkeleton() {
   return (
     <section className="ui-page-bg min-h-screen pb-10 pt-24 sm:pb-12 sm:pt-28">
-      <div className="ui-page-shell space-y-5 sm:space-y-6">
-        <div className="flex snap-x snap-mandatory gap-3 overflow-hidden pb-3 sm:pb-4">
+      <div className="ui-page-shell space-y-4 sm:space-y-5">
+        <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 sm:pb-3">
           {[...Array(3)].map((_, index) => (
-            <div key={index} className="h-36 w-[75vw] max-w-[28rem] shrink-0 snap-start rounded-2xl bg-slate-100 animate-pulse sm:h-44 sm:w-[48%] sm:max-w-none lg:h-48 lg:w-[31%]" />
+            <div key={index} className="h-32 w-[75vw] max-w-[28rem] shrink-0 snap-start rounded-2xl bg-slate-100 animate-pulse sm:h-40 sm:w-[48%] sm:max-w-none lg:h-44 lg:w-[31%]" />
           ))}
         </div>
-        <div className="grid gap-3 lg:grid-cols-[minmax(0,1.1fr)_minmax(20rem,0.9fr)]">
-          <div className="flex items-center gap-3">
-            <div className="h-11 w-full rounded-xl bg-slate-100 animate-pulse" />
-            <div className="h-11 w-11 shrink-0 rounded-xl bg-slate-100 animate-pulse" />
-          </div>
-          <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-            <div className="h-10 w-10 shrink-0 animate-pulse rounded-xl bg-slate-100" />
-            <div className="flex-1 space-y-2">
-              <div className="h-3.5 w-40 animate-pulse rounded bg-slate-100" />
-              <div className="h-3 w-full max-w-xl animate-pulse rounded bg-slate-100" />
-            </div>
-            <div className="hidden h-10 w-28 animate-pulse rounded-xl bg-slate-100 sm:block" />
-          </div>
-        </div>
       </div>
-      <div className="mx-auto grid max-w-7xl gap-6 px-0 pb-6 pt-1 sm:px-5 lg:grid-cols-[minmax(0,1fr)_21rem] lg:px-6">
+      <div className="mx-auto mt-4 grid w-full min-w-0 max-w-7xl gap-4 px-0 pb-6 pt-1 sm:mt-6 sm:gap-6 sm:px-5 lg:grid-cols-[minmax(0,1fr)_21rem] lg:px-6">
         <main className="min-w-0 space-y-4">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="h-11 min-w-0 flex-1 rounded-xl border border-slate-300 bg-white shadow-sm animate-pulse" />
+            <div className="h-11 w-11 shrink-0 rounded-xl border border-slate-200 bg-white animate-pulse" />
+          </div>
+          <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm lg:hidden">
+            <div className="h-4 w-36 animate-pulse rounded bg-slate-100" />
+            <div className="mt-2 h-3 w-4/5 animate-pulse rounded bg-slate-100" />
+          </div>
           {/* Feed rows skeleton */}
-          <div className="rounded-none sm:rounded-xl border-x-0 sm:border border-slate-200 bg-white px-4 sm:px-6 shadow-none sm:shadow-sm">
+          <div className="rounded-none border-x-0 border-slate-200 bg-white px-4 shadow-none sm:rounded-xl sm:border sm:px-6 sm:shadow-sm">
             {[...Array(4)].map((_, i) => (
               <div key={i} className="border-b border-slate-100 py-4 sm:py-5 last:border-0">
                 <div className="flex gap-3 sm:gap-4">
@@ -402,7 +477,11 @@ function DiscussSkeleton() {
             ))}
           </div>
         </main>
-        <aside className="space-y-5 px-4 sm:px-0">
+        <aside className="min-w-0 space-y-3 px-4 sm:px-0">
+          <div className="hidden rounded-xl border border-slate-200 bg-white p-4 shadow-sm lg:block">
+            <div className="h-4 w-36 animate-pulse rounded bg-slate-100" />
+            <div className="mt-2 h-3 w-4/5 animate-pulse rounded bg-slate-100" />
+          </div>
           {/* Sidebar explore skeleton */}
           <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm space-y-3">
             <div className="h-5 w-24 rounded bg-slate-100 animate-pulse" />
@@ -450,14 +529,42 @@ function DiscussPageClient() {
   const [search, setSearch] = useState("");
   const [postState, setPostState] = useState({ loading: false, error: "", success: "" });
   const [authState, setAuthState] = useState({ loading: false, error: "", success: "" });
+  const [googleClientId, setGoogleClientId] = useState("");
+  const [googleScriptReady, setGoogleScriptReady] = useState(false);
+  const [googleConfigError, setGoogleConfigError] = useState("");
+  const googleInitializedRef = useRef(false);
+  const googleActiveModeRef = useRef<"login" | "register">("login");
+  const googleCredentialHandlerRef = useRef<
+    (mode: "login" | "register", credential: string) => void
+  >(() => undefined);
   const [queryState, setQueryState] = useState("");
   const [colleges, setColleges] = useState<string[]>([]);
   const [postPhotos, setPostPhotos] = useState<File[]>([]);
   const [rawCropFile, setRawCropFile] = useState<File | null>(null);
-  const [clubNames, setClubNames] = useState<string[]>([]);
   const [showQueryForm, setShowQueryForm] = useState(false);
   const [votedPostIds, setVotedPostIds] = useState<Set<string>>(new Set());
   const [logoUploading, setLogoUploading] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+
+    fetch("/api/discuss-accounts/google")
+      .then(async (response) => {
+        const result = await response.json();
+        if (!response.ok || typeof result.clientId !== "string") {
+          throw new Error(result.message || "Google sign-in is not configured");
+        }
+        if (active) setGoogleClientId(result.clientId);
+      })
+      .catch((error: unknown) => {
+        console.error("Failed to load Google sign-in configuration:", error);
+        if (active) setGoogleConfigError("Google sign-in is unavailable. Use email and password.");
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -555,7 +662,7 @@ function DiscussPageClient() {
     setPanelMode("composer");
   };
 
-  const loadAccount = async () => {
+  const loadAccount = useCallback(async () => {
     const token = localStorage.getItem("discussToken");
     if (!token) {
       setAccount(null);
@@ -581,7 +688,7 @@ function DiscussPageClient() {
     } finally {
       setAccountLoading(false);
     }
-  };
+  }, []);
 
   const loadQueries = async () => {
     try {
@@ -613,7 +720,6 @@ function DiscussPageClient() {
     loadQueries();
     loadAccount();
     api.get("/colleges").then((r) => setColleges((r.data || []).map((c: { name: string }) => c.name)));
-    api.get("/discuss-accounts/handles").then((r) => setClubNames(r.data || [])).catch(() => {});
 
     const refreshPosts = () => {
       if (document.visibilityState !== "visible") return;
@@ -627,7 +733,7 @@ function DiscussPageClient() {
       window.removeEventListener("focus", refreshPosts);
       document.removeEventListener("visibilitychange", refreshPosts);
     };
-  }, []);
+  }, [loadAccount]);
 
   useEffect(() => {
     if (searchParams.get("clubAccount") === "true") setPanelMode("auth");
@@ -764,9 +870,34 @@ function DiscussPageClient() {
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
+    const email = regForm.email.trim().toLowerCase();
+    const instagramHandle = regForm.handle.trim().replace(/^@/, "");
+    if (
+      !regForm.clubName.trim() ||
+      !regForm.collegeName.trim() ||
+      !email ||
+      !instagramHandle ||
+      !regForm.password
+    ) {
+      setAuthState({
+        loading: false,
+        success: "",
+        error: "Complete all five club details to create your account.",
+      });
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setAuthState({ loading: false, success: "", error: "Enter a valid club email address." });
+      return;
+    }
+    if (!/^[a-zA-Z0-9._]{1,30}$/.test(instagramHandle)) {
+      setAuthState({ loading: false, success: "", error: "Enter a valid Instagram handle." });
+      return;
+    }
+
     setAuthState({ loading: true, error: "", success: "" });
     try {
-      await api.post("/discuss-accounts/register", regForm);
+      await api.post("/discuss-accounts/register", { ...regForm, email, handle: instagramHandle });
       setRegForm(INIT_REG);
       setAuthMode("login");
       setAuthState({ loading: false, error: "", success: "Request created! Await admin approval before logging in." });
@@ -774,6 +905,61 @@ function DiscussPageClient() {
       setAuthState({ loading: false, success: "", error: (err as { response?: { data?: { message?: string } } }).response?.data?.message || "Registration failed." });
     }
   };
+
+  const handleGoogleCredential = useCallback(async (mode: "login" | "register", credential: string) => {
+    if (
+      mode === "register" &&
+      (!regForm.clubName.trim() ||
+        !regForm.collegeName.trim() ||
+        !regForm.email.trim() ||
+        !regForm.handle.trim() ||
+        !regForm.password)
+    ) {
+      setAuthState({
+        loading: false,
+        success: "",
+        error: "Complete all five club details before creating your account with Google.",
+      });
+      return;
+    }
+
+    setAuthState({ loading: true, error: "", success: "" });
+    try {
+      const response = await api.post("/discuss-accounts/google", {
+        credential,
+        mode,
+        ...(mode === "register" ? regForm : {}),
+      });
+
+      if (mode === "register") {
+        setRegForm(INIT_REG);
+        setAuthMode("login");
+        setAuthState({
+          loading: false,
+          error: "",
+          success: "Request created! Await admin approval before logging in.",
+        });
+        return;
+      }
+
+      localStorage.setItem("discussToken", response.data.token);
+      await loadAccount();
+      setAuthState({ loading: false, error: "", success: "Logged in with Google!" });
+      setPanelMode("");
+    } catch (error: unknown) {
+      setAuthState({
+        loading: false,
+        success: "",
+        error:
+          (error as { response?: { data?: { message?: string } } }).response?.data?.message ||
+          "Google sign-in failed.",
+      });
+    }
+  }, [loadAccount, regForm]);
+
+  useEffect(() => {
+    googleCredentialHandlerRef.current = handleGoogleCredential;
+  }, [handleGoogleCredential]);
 
   const handleLogout = () => {
     localStorage.removeItem("discussToken");
@@ -855,18 +1041,18 @@ function DiscussPageClient() {
     await Promise.all([loadPosts(), loadAccount()]);
   };
 
-  const input = "w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-100";
+  const input = "w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-500 focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-100";
 
   const renderDiscussionSearch = () => (
-    <div className="mb-4 flex min-w-0 items-start gap-3">
-      <label className="ui-control flex h-11 min-w-0 flex-1 items-center gap-3 px-3.5 py-0">
-        <Search className="h-4 w-4 shrink-0 text-slate-400" />
+    <div className="mb-3 flex min-w-0 items-start gap-3">
+      <label className="ui-control flex h-11 min-w-0 flex-1 items-center gap-3 border border-slate-300 bg-white px-3.5 py-0 shadow-sm transition hover:border-slate-400 focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-100">
+        <Search className="h-4 w-4 shrink-0 text-slate-500" />
         <input
           type="search"
           value={search}
           onChange={(event) => setSearch(event.target.value)}
           placeholder="Search discussions..."
-          className="h-full w-full bg-transparent py-0 text-sm font-medium text-slate-700 outline-none placeholder:text-slate-400"
+          className="h-full w-full bg-transparent py-0 text-sm font-medium text-slate-800 outline-none placeholder:text-slate-500"
         />
       </label>
       <div className="relative shrink-0">
@@ -933,24 +1119,27 @@ function DiscussPageClient() {
           <div className="hidden h-10 w-28 animate-pulse rounded-xl bg-slate-100 sm:block" />
         </div>
       ) : account ? (
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex min-w-0 flex-col gap-3 md:flex-row md:items-center md:justify-between lg:flex-col lg:items-stretch">
           <div className="flex min-w-0 items-center gap-3">
             {account.logo?.url ? (
-              <img src={account.logo.url} alt="Club Logo" className="h-10 w-10 shrink-0 rounded-xl object-cover" />
+              <img src={account.logo.url} alt="Club logo" className="h-11 w-11 shrink-0 rounded-xl object-cover ring-1 ring-slate-200" />
             ) : (
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-lg font-bold text-indigo-700">{account.clubName[0]}</div>
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-lg font-bold text-indigo-700">{account.clubName[0]}</div>
             )}
-            <div className="min-w-0">
-              <p className="truncate font-bold text-slate-950">{account.clubName}</p>
-              <p className="truncate text-xs text-slate-500">{account.collegeName}</p>
-              <span className={`mt-1 inline-flex rounded-full px-2 py-0.5 text-[10px] font-bold ${account.isAuthorized ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"}`}>
-                {account.isAuthorized ? account.badgeLabel || "Verified" : "Pending verification"}
-              </span>
+            <div className="min-w-0 flex-1">
+              <p className="line-clamp-2 break-words text-sm font-bold leading-snug text-slate-950">{account.clubName}</p>
+              <p className="mt-0.5 break-words text-xs leading-4 text-slate-600">{account.collegeName}</p>
+              {account.isAuthorized && (
+                <span title="Verified club" className="mt-1 inline-flex items-center gap-1 rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-blue-700">
+                  <BadgeCheck className="h-3.5 w-3.5 fill-blue-500 text-white" />
+                  Verified
+                </span>
+              )}
             </div>
           </div>
-          <div className="flex gap-2 sm:shrink-0">
-            <button onClick={openComposer} className="flex-1 rounded-xl bg-indigo-600 px-3 py-2 text-xs font-bold text-white transition hover:bg-indigo-700 sm:flex-none">Post update</button>
-            <button onClick={openClubAccountPanel} className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-slate-700 transition hover:bg-slate-50">Account</button>
+          <div className="grid w-full grid-cols-2 gap-2 md:w-auto md:shrink-0 lg:w-full">
+            <button onClick={openComposer} className="inline-flex min-h-10 items-center justify-center whitespace-nowrap rounded-xl bg-indigo-600 px-3 py-2 text-xs font-bold text-white transition hover:bg-indigo-700">Post update</button>
+            <button onClick={openClubAccountPanel} className="inline-flex min-h-10 items-center justify-center whitespace-nowrap rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-slate-700 transition hover:bg-slate-50">Account</button>
           </div>
         </div>
       ) : (
@@ -970,7 +1159,15 @@ function DiscussPageClient() {
 
   return (
     <section className="ui-page-bg relative min-h-screen pb-10 pt-24 sm:pb-12 sm:pt-28 text-slate-950">
-      <div className="ui-page-shell relative z-10 space-y-6 sm:space-y-8">
+      {panelMode === "auth" && !account && (
+        <Script
+          src="https://accounts.google.com/gsi/client"
+          strategy="afterInteractive"
+          onReady={() => setGoogleScriptReady(true)}
+          onError={() => setGoogleConfigError("Google sign-in couldn't load. Check your connection.")}
+        />
+      )}
+      <div className="ui-page-shell relative z-10 space-y-4 sm:space-y-6">
         {filteredPinnedPosts.length > 0 && (
           <section className="overflow-hidden rounded-xl border border-amber-200/80 bg-white px-4 shadow-sm sm:px-6">
             <div className="flex items-center gap-2 pt-4 pb-1">
@@ -990,7 +1187,7 @@ function DiscussPageClient() {
 
         {featuredPosts.length > 0 ? (
           <div>
-            <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3 scrollbar-none sm:pb-4">
+            <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 scrollbar-none sm:pb-3">
               {featuredPosts.map((post, index) => (
                 <div key={post._id} className="w-[75vw] max-w-[28rem] shrink-0 snap-start sm:w-[48%] sm:max-w-none lg:w-[31%]">
                   <FeaturedClubCard post={post} index={index} />
@@ -1002,7 +1199,7 @@ function DiscussPageClient() {
           <div>
             <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3 scrollbar-none sm:pb-4">
               {[...Array(3)].map((_, index) => (
-                <div key={index} className="h-36 w-[75vw] max-w-[28rem] shrink-0 snap-start rounded-2xl bg-slate-100 animate-pulse sm:h-44 sm:w-[48%] sm:max-w-none lg:h-48 lg:w-[31%]" />
+                <div key={index} className="h-32 w-[75vw] max-w-[28rem] shrink-0 snap-start rounded-2xl bg-slate-100 animate-pulse sm:h-40 sm:w-[48%] sm:max-w-none lg:h-44 lg:w-[31%]" />
               ))}
             </div>
           </div>
@@ -1010,7 +1207,7 @@ function DiscussPageClient() {
 
       </div>
 
-      <div className="mx-auto mt-6 grid max-w-7xl gap-6 px-0 pb-6 pt-1 sm:mt-8 sm:px-5 lg:grid-cols-[minmax(0,1fr)_21rem] lg:px-6">
+      <div className="mx-auto mt-4 grid w-full min-w-0 max-w-7xl gap-4 px-0 pb-6 pt-1 sm:mt-6 sm:gap-6 sm:px-5 lg:grid-cols-[minmax(0,1fr)_21rem] lg:px-6">
         <main className="min-w-0">
           {renderDiscussionSearch()}
           <div className="mb-4 lg:hidden">{renderClubAccountCard()}</div>
@@ -1021,7 +1218,7 @@ function DiscussPageClient() {
             </div>
           </div>
 
-          <section className="mt-3 rounded-none sm:rounded-xl border-x-0 sm:border border-slate-200 bg-white px-4 sm:px-6 shadow-none sm:shadow-sm">
+          <section className="mt-2 rounded-none border-x-0 border-slate-200 bg-white px-4 shadow-none sm:rounded-xl sm:border sm:px-6 sm:shadow-sm">
             {loading ? (
               <div>
                 {[...Array(5)].map((_, i) => (
@@ -1075,7 +1272,7 @@ function DiscussPageClient() {
             )}
           </section>
         </main>
-        <aside className="space-y-5 lg:sticky lg:top-24 lg:self-start px-4 sm:px-0">
+        <aside className="min-w-0 space-y-3 px-4 sm:px-0 lg:sticky lg:top-24 lg:self-start">
           <div className="hidden lg:block">{renderClubAccountCard()}</div>
           <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
             <h2 className="flex items-center gap-2 text-lg font-bold text-slate-950"><BookOpen className="h-5 w-5" /> Explore</h2>
@@ -1103,20 +1300,20 @@ function DiscussPageClient() {
 
       {panelMode && (
         <div className="fixed inset-0 z-50 flex justify-end bg-slate-950/30" onClick={closePanel}>
-          <div className="h-full w-full max-w-md overflow-y-auto bg-white shadow-2xl" onClick={(e) => e.stopPropagation()}>
-            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-100 bg-white/95 px-5 py-4 backdrop-blur sm:px-6">
-              <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+          <div className="h-[100dvh] w-full max-w-md overflow-y-auto overscroll-contain bg-white shadow-2xl sm:max-w-lg lg:max-w-xl" onClick={(e) => e.stopPropagation()}>
+            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-100 bg-white/95 px-4 py-3.5 shadow-sm backdrop-blur sm:px-6 sm:py-4">
+              <div className="flex min-w-0 items-center gap-3">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
                   {panelMode === "composer" ? <Send className="h-5 w-5" /> : <ShieldCheck className="h-5 w-5" />}
                 </div>
-                <div>
-                  <h2 className="font-bold text-slate-900">{panelMode === "composer" ? (editingId ? "Edit post" : "Post update") : "Club account"}</h2>
+                <div className="min-w-0">
+                  <h2 className="truncate font-bold text-slate-900">{panelMode === "composer" ? (editingId ? "Edit post" : "Post update") : "Club account"}</h2>
                   <p className="mt-0.5 text-xs text-slate-500">{panelMode === "composer" ? "Share an update with the network" : "Manage your club presence and posts"}</p>
                 </div>
               </div>
-              <button onClick={closePanel} className="rounded-full p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700" aria-label="Close panel"><X className="h-5 w-5" /></button>
+              <button onClick={closePanel} className="ml-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-slate-500 transition hover:bg-slate-100 hover:text-slate-900" aria-label="Close panel"><X className="h-5 w-5" /></button>
             </div>
-            <div className="space-y-4 p-6">
+            <div className="space-y-4 p-4 sm:p-6">
               {panelMode === "composer" ? (
                 <>
                   {postState.error && <Message tone="error">{postState.error}</Message>}
@@ -1162,47 +1359,71 @@ function DiscussPageClient() {
                 </>
               ) : account ? (
                 <div className="space-y-5">
-                  <div className="space-y-3 rounded-xl border border-slate-100 bg-slate-50 p-5">
-                    <div className="flex items-center gap-3">
+                  <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50/80 via-white to-white p-4 shadow-sm sm:p-5">
+                    <div className="flex min-w-0 items-center gap-3">
                       <div className="relative group">
                         {account.logo?.url ? (
-                          <img src={account.logo.url} alt="Club Logo" className="h-14 w-14 rounded-xl object-cover" />
+                          <img src={account.logo.url} alt="Club logo" className="h-14 w-14 rounded-2xl border border-white object-cover shadow-sm" />
                         ) : (
-                          <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-indigo-50 text-xl font-bold text-indigo-600">{account.clubName[0]}</div>
+                          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-100 text-xl font-bold text-indigo-700">{account.clubName[0]}</div>
                         )}
-                        <label className="absolute inset-0 flex items-center justify-center rounded-xl bg-black/40 opacity-0 transition group-hover:opacity-100 cursor-pointer">
+                        <label title="Upload club logo" className="absolute inset-0 flex cursor-pointer items-center justify-center rounded-2xl bg-black/45 opacity-0 transition group-hover:opacity-100 group-focus-within:opacity-100">
                           {logoUploading ? <div className="h-5 w-5 animate-spin rounded-full border-2 border-white border-t-transparent" /> : <ImageIcon className="h-5 w-5 text-white" />}
                           <input type="file" accept="image/*" className="hidden" onChange={handleLogoUpload} disabled={logoUploading} />
                         </label>
                       </div>
-                      <div>
-                        <p className="font-bold text-slate-900">{account.clubName}</p>
-                        <p className="flex items-center gap-1 text-xs text-slate-500"><MapPin className="h-3 w-3" /> {account.collegeName}</p>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <p className="min-w-0 break-words font-bold text-slate-950">{account.clubName}</p>
+                          {account.isAuthorized && (
+                            <BadgeCheck className="h-4 w-4 shrink-0 fill-blue-500 text-white" aria-label="Verified club" />
+                          )}
+                        </div>
+                        <p className="mt-1 flex items-start gap-1.5 text-xs text-slate-600">
+                          <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                          <span className="break-words">{account.collegeName}</span>
+                        </p>
                       </div>
                     </div>
-                    <div className="space-y-1 text-xs text-slate-500">
-                      <p className="flex items-center gap-1"><User className="h-3 w-3" /> {account.contactName}</p>
-                      <p className="flex items-center gap-1"><Mail className="h-3 w-3" /> {account.email}</p>
-                      {account.contactPhone && <p className="flex items-center gap-1"><Phone className="h-3 w-3" /> {account.contactPhone}</p>}
+                    <div className="mt-4 space-y-2 border-t border-indigo-100 pt-3">
+                      <p className="flex min-w-0 items-center gap-2 rounded-xl bg-white/80 px-3 py-2 text-xs font-medium text-slate-700">
+                        <Mail className="h-4 w-4 shrink-0 text-indigo-600" />
+                        <span className="break-all">{account.email}</span>
+                      </p>
+                      {account.instagramHandle && (
+                        <p className="flex min-w-0 items-center gap-2 rounded-xl bg-white/80 px-3 py-2 text-xs font-medium text-slate-700">
+                          <AtSign className="h-4 w-4 shrink-0 text-indigo-600" />
+                          <span className="break-all">@{account.instagramHandle.replace(/^@/, "")}</span>
+                        </p>
+                      )}
                     </div>
                   </div>
 
                   {myPosts.length > 0 && (
                     <div>
-                      <p className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-500">My Posts ({myPosts.length})</p>
-                      <div className="custom-scrollbar max-h-48 space-y-2 overflow-y-auto">
+                      <div className="mb-2 flex items-center justify-between">
+                        <p className="text-xs font-bold uppercase tracking-wider text-slate-600">My posts</p>
+                        <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600">{myPosts.length}</span>
+                      </div>
+                      <div className="custom-scrollbar max-h-60 space-y-2 overflow-y-auto">
                         {myPosts.map((p) => (
-                          <div key={p._id} className="flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2.5">
-                            <div className="min-w-0">
-                              <p className="max-w-[200px] truncate text-xs font-semibold text-slate-800">{p.title}</p>
-                              <div className="flex items-center gap-2">
-                                <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${p.status === "approved" ? "bg-emerald-50 text-emerald-600" : p.status === "rejected" ? "bg-rose-50 text-rose-600" : "bg-amber-50 text-amber-600"}`}>{p.status}</span>
-                                {p.createdAt && <span className="text-[10px] text-slate-400">{new Date(p.createdAt).toLocaleDateString()}</span>}
+                          <div key={p._id} className="flex min-w-0 items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-3 py-3 shadow-sm">
+                            <div className="min-w-0 flex-1">
+                              <p className="line-clamp-2 text-sm font-semibold leading-5 text-slate-900">{p.title}</p>
+                              <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                                <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
+                                  p.status === "approved"
+                                    ? "bg-emerald-100 text-emerald-800"
+                                    : p.status === "rejected"
+                                      ? "bg-rose-100 text-rose-800"
+                                      : "bg-amber-100 text-amber-800"
+                                }`}>{p.status}</span>
+                                {p.createdAt && <span className="text-[10px] font-medium text-slate-500">{new Date(p.createdAt).toLocaleDateString()}</span>}
                               </div>
                             </div>
-                            <div className="flex gap-1">
-                              <button onClick={() => { setEditingId(p._id); setPostForm({ title: p.title, description: p.description, type: p.type, actionLink: p.actionLink || "", eventDate: p.eventDate ? String(p.eventDate).slice(0, 10) : "" }); setPanelMode("composer"); }} className="rounded-lg px-2 py-1 text-xs font-semibold text-slate-500 hover:bg-white">Edit</button>
-                              <button onClick={() => handleDeletePost(p._id)} className="rounded-lg p-1 text-rose-400 hover:bg-rose-50" aria-label="Delete post"><Trash2 className="h-3.5 w-3.5" /></button>
+                            <div className="flex shrink-0 items-center gap-1">
+                              <button onClick={() => { setEditingId(p._id); setPostForm({ title: p.title, description: p.description, type: p.type, actionLink: p.actionLink || "", eventDate: p.eventDate ? String(p.eventDate).slice(0, 10) : "" }); setPanelMode("composer"); }} className="rounded-lg px-2.5 py-2 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-50">Edit</button>
+                              <button onClick={() => handleDeletePost(p._id)} className="rounded-lg p-2 text-rose-500 transition hover:bg-rose-50" aria-label={`Delete ${p.title}`}><Trash2 className="h-4 w-4" /></button>
                             </div>
                           </div>
                         ))}
@@ -1229,7 +1450,16 @@ function DiscussPageClient() {
                       <h3 className="text-xl font-bold tracking-tight text-slate-950">Welcome back</h3>
                       <p className="text-sm leading-5 text-slate-500">Sign in to manage your club&apos;s official updates.</p>
                     </div>
-                    <GoogleAuthButton>Login with Google</GoogleAuthButton>
+                    <GoogleAuthButton
+                      clientId={googleClientId}
+                      scriptReady={googleScriptReady}
+                      configError={googleConfigError}
+                      mode="login"
+                      loading={authState.loading}
+                      initializedRef={googleInitializedRef}
+                      activeModeRef={googleActiveModeRef}
+                      credentialHandlerRef={googleCredentialHandlerRef}
+                    />
                     <div className="flex items-center gap-3 py-1">
                       <span className="h-px flex-1 bg-slate-200" />
                       <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">or use your password</span>
@@ -1237,14 +1467,8 @@ function DiscussPageClient() {
                     </div>
                     <form onSubmit={handleLogin} className="space-y-4">
                       <div className="relative">
-                        <ShieldCheck className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                        <input required placeholder="Club Name (e.g. E-Cell)" list="club-name-list" value={loginForm.clubName} onChange={(e) => setLoginForm({ ...loginForm, clubName: e.target.value })} className={`${input} pl-10`} />
-                      </div>
-                      <datalist id="club-name-list">{clubNames.map((n) => <option key={n} value={n} />)}</datalist>
-                      
-                      <div className="relative">
-                        <User className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                        <input required placeholder="Point of contact name" value={loginForm.contactName} onChange={(e) => setLoginForm({ ...loginForm, contactName: e.target.value })} className={`${input} pl-10`} />
+                        <Mail className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                        <input required type="email" autoComplete="email" placeholder="Email address" value={loginForm.email} onChange={(e) => setLoginForm({ ...loginForm, email: e.target.value })} className={`${input} pl-10`} />
                       </div>
 
                       <div className="relative">
@@ -1262,39 +1486,23 @@ function DiscussPageClient() {
                       <h3 className="text-xl font-bold tracking-tight text-slate-950">Create your club account</h3>
                       <p className="text-sm leading-5 text-slate-500">Register your club for verification and official posting access.</p>
                     </div>
-                    <GoogleAuthButton>Create club account with Google</GoogleAuthButton>
-                    <div className="flex items-center gap-3 py-1">
-                      <span className="h-px flex-1 bg-slate-200" />
-                      <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">or enter club details</span>
-                      <span className="h-px flex-1 bg-slate-200" />
-                    </div>
-                    <form onSubmit={handleRegister} className="space-y-4">
+                    <form noValidate onSubmit={handleRegister} className="space-y-4">
+                      <div className="relative">
+                        <ShieldCheck className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                        <input required placeholder="Club / Society name" value={regForm.clubName} onChange={(e) => setRegForm({ ...regForm, clubName: e.target.value })} className={`${input} pl-10`} />
+                      </div>
                       <div className="relative">
                         <MapPin className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                         <input required placeholder="College / IIIT" list="college-list" value={regForm.collegeName} onChange={(e) => setRegForm({ ...regForm, collegeName: e.target.value })} className={`${input} pl-10`} />
                       </div>
                       <datalist id="college-list">{colleges.map((c) => <option key={c} value={c} />)}</datalist>
                       <div className="relative">
-                        <ShieldCheck className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                        <input required placeholder="Club / Society name" value={regForm.clubName} onChange={(e) => setRegForm({ ...regForm, clubName: e.target.value })} className={`${input} pl-10`} />
-                      </div>
-                      <div className="grid grid-cols-2 gap-3">
-                        <div className="relative">
-                          <User className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                          <input required placeholder="Contact name" value={regForm.contactName} onChange={(e) => setRegForm({ ...regForm, contactName: e.target.value })} className={`${input} pl-10`} />
-                        </div>
-                        <div className="relative">
-                          <Phone className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                          <input placeholder="Phone" value={regForm.contactPhone} onChange={(e) => setRegForm({ ...regForm, contactPhone: e.target.value })} className={`${input} pl-10`} />
-                        </div>
-                      </div>
-                      <div className="relative">
-                        <Globe className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                        <input placeholder="Club website / Linktree" value={regForm.website} onChange={(e) => setRegForm({ ...regForm, website: e.target.value })} className={`${input} pl-10`} />
+                        <Mail className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                        <input required type="email" autoComplete="email" placeholder="Email address" value={regForm.email} onChange={(e) => setRegForm({ ...regForm, email: e.target.value })} className={`${input} pl-10`} />
                       </div>
                       <div className="relative">
                         <AtSign className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                        <input required placeholder="Club handle (e.g. ecellkota)" value={regForm.handle} onChange={(e) => setRegForm({ ...regForm, handle: e.target.value })} className={`${input} pl-10`} />
+                        <input required placeholder="Instagram handle (e.g. @ecelliiitd)" value={regForm.handle} onChange={(e) => setRegForm({ ...regForm, handle: e.target.value })} className={`${input} pl-10`} />
                       </div>
                       <div className="relative">
                         <Lock className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -1304,6 +1512,21 @@ function DiscussPageClient() {
                         {authState.loading ? <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" /> : <UserPlus className="h-4 w-4" />} Create club account
                       </button>
                     </form>
+                    <div className="flex items-center gap-3 py-1">
+                      <span className="h-px flex-1 bg-slate-200" />
+                      <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">or create with Google</span>
+                      <span className="h-px flex-1 bg-slate-200" />
+                    </div>
+                    <GoogleAuthButton
+                      clientId={googleClientId}
+                      scriptReady={googleScriptReady}
+                      configError={googleConfigError}
+                      mode="register"
+                      loading={authState.loading}
+                      initializedRef={googleInitializedRef}
+                      activeModeRef={googleActiveModeRef}
+                      credentialHandlerRef={googleCredentialHandlerRef}
+                    />
                     </>
                   )}
                 </>

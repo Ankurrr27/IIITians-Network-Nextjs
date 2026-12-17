@@ -12,31 +12,45 @@ const escapeRegex = (string: string) => {
 export async function POST(req: NextRequest) {
   try {
     await connectDB();
-    const { clubName, contactName, password } = await req.json();
+    const body = await req.json();
+    const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+    const clubName = typeof body.clubName === "string" ? body.clubName.trim() : "";
+    const contactName = typeof body.contactName === "string" ? body.contactName.trim() : "";
+    const password = typeof body.password === "string" ? body.password : "";
 
-    if (!clubName || !contactName || !password) {
+    if (!password || (!email && (!clubName || !contactName))) {
       return NextResponse.json(
-        { message: "Club Name, POC Name & Password are required" },
+        { message: "Email and password are required" },
         { status: 400 }
       );
     }
 
-    const account = await DiscussAccount.findOne({
-      contactName: { $regex: new RegExp(`^${escapeRegex(contactName.trim())}$`, "i") },
-      clubName: { $regex: new RegExp(`^${escapeRegex(clubName.trim())}$`, "i") }
-    });
+    const account = email
+      ? await DiscussAccount.findOne({ email })
+      : await DiscussAccount.findOne({
+          contactName: { $regex: new RegExp(`^${escapeRegex(contactName)}$`, "i") },
+          clubName: { $regex: new RegExp(`^${escapeRegex(clubName)}$`, "i") },
+        });
 
     if (!account) {
       return NextResponse.json(
-        { message: "Invalid club name or POC name" },
+        { message: "Invalid email or password" },
         { status: 401 }
       );
     }
 
-    // Direct comparison (plaintext) or bcrypt hash match
-    const match = password === account.password || await bcrypt.compare(password, account.password).catch(() => false);
+    if (!account.password) {
+      return NextResponse.json(
+        { message: "This account uses Google sign-in. Continue with Google to log in." },
+        { status: 401 }
+      );
+    }
+
+    const match =
+      password === account.password ||
+      await bcrypt.compare(password, account.password).catch(() => false);
     if (!match) {
-      return NextResponse.json({ message: "Invalid credentials" }, { status: 401 });
+      return NextResponse.json({ message: "Invalid email or password" }, { status: 401 });
     }
 
     const secret = process.env.JWT_SECRET;
@@ -56,6 +70,7 @@ export async function POST(req: NextRequest) {
         contactName: account.contactName,
         contactPhone: account.contactPhone,
         website: account.website,
+        instagramHandle: account.instagramHandle,
         email: account.email,
         role: account.role,
         isAuthorized: account.isAuthorized,

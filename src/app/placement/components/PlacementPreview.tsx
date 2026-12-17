@@ -46,7 +46,9 @@ export default function PlacementPreview({ onSelectCollege }: PlacementPreviewPr
             Choose a campus to explore its branch-level outcomes and yearly trends.
           </p>
         </div>
-        <span className="pb-0.5 text-xs text-slate-400">Latest available report</span>
+        <span className="inline-flex w-fit items-center rounded-full border border-indigo-100 bg-indigo-50 px-2.5 py-1 text-[11px] font-semibold text-indigo-800 sm:mb-1">
+          Latest available report
+        </span>
       </div>
 
       {loading ? (
@@ -75,7 +77,7 @@ export default function PlacementPreview({ onSelectCollege }: PlacementPreviewPr
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: index * 0.035 }}
                 aria-label={`View placement dashboard for ${campus.collegeName}`}
-                className={`group flex w-full flex-col rounded-2xl border border-slate-200/80 p-4 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
+                className={`group flex min-w-0 w-full flex-col rounded-2xl border border-slate-200/80 p-3.5 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 sm:p-4 ${
                   index % 2 === 0 ? "bg-white" : "bg-slate-50"
                 }`}
               >
@@ -96,7 +98,7 @@ export default function PlacementPreview({ onSelectCollege }: PlacementPreviewPr
                       )}
                     </div>
                     <div className="min-w-0">
-                      <p className="font-semibold leading-snug text-slate-800 transition-colors group-hover:text-indigo-700">
+                      <p className="break-words font-semibold leading-snug text-slate-900 transition-colors group-hover:text-indigo-700">
                         {campus.collegeName}
                       </p>
                       <span className="mt-1 block text-[11px] text-slate-500">
@@ -139,8 +141,8 @@ export default function PlacementPreview({ onSelectCollege }: PlacementPreviewPr
 function PreviewStat({ label, value, accent }: { label: string; value: string; accent?: boolean }) {
   return (
     <div>
-      <p className="text-[9px] font-medium uppercase tracking-[0.12em] text-slate-400">{label}</p>
-      <p className={`mt-0.5 text-sm font-semibold tabular-nums ${accent ? "text-indigo-700" : "text-slate-800"}`}>
+      <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-600">{label}</p>
+      <p className={`mt-0.5 text-sm font-bold tabular-nums ${accent ? "text-indigo-800" : "text-slate-950"}`}>
         {value}
       </p>
     </div>
