@@ -7,21 +7,27 @@ import Image from "next/image";
 import RequireAdmin from "@/components/RequireAdmin";
 
 const adminLinks = [
-  { label: "Network Legacy", href: "/legacy/admin" },
-  { label: "Colleges", href: "/colleges/admin" },
-  { label: "Events", href: "/events/admin" },
-  { label: "Discuss", href: "/discuss/admin" },
-  { label: "Team", href: "/team/admin" },
-  { label: "Placements", href: "/placement/admin" },
-  { label: "Opportunities", href: "/admin/opportunities" },
-  { label: "Notifications", href: "/admin/notifications" },
-  { label: "Popup Schedule", href: "/admin/popup" },
-  { label: "Gallery", href: "/admin/gallery" },
-  { label: "Guide", href: "/admin/guide" },
-  { label: "Network Stats", href: "/admin/stats" },
-  { label: "Sitemap", href: "/admin/sitemap" },
-  { label: "Audit Logs", href: "/admin/logs" },
+  { label: "Network Legacy", href: "/legacy/admin", group: "Community" },
+  { label: "Colleges", href: "/colleges/admin", group: "Community" },
+  { label: "Events", href: "/events/admin", group: "Community" },
+  { label: "Discuss", href: "/discuss/admin", group: "Community" },
+  { label: "Team", href: "/team/admin", group: "Community" },
+  { label: "Placements", href: "/placement/admin", group: "Operations" },
+  { label: "Opportunities", href: "/admin/opportunities", group: "Operations" },
+  { label: "Notifications", href: "/admin/notifications", group: "Operations" },
+  { label: "Popup Schedule", href: "/admin/popup", group: "Operations" },
+  { label: "Gallery", href: "/admin/gallery", group: "Operations" },
+  { label: "Guide", href: "/admin/guide", group: "System" },
+  { label: "Network Stats", href: "/admin/stats", group: "System" },
+  { label: "Sitemap", href: "/admin/sitemap", group: "System" },
+  { label: "Audit Logs", href: "/admin/logs", group: "System" },
+  { label: "Manage Admins", href: "/admin/manage-admins", group: "System" },
 ];
+
+const adminFooterGroups = ["Community", "Operations", "System"].map((title) => ({
+  title,
+  links: adminLinks.filter((link) => link.group === title),
+}));
 
 function AdminNav({ isMenuOpen, setIsMenuOpen }: { isMenuOpen: boolean; setIsMenuOpen: (v: boolean) => void }) {
   const pathname = usePathname();
@@ -127,53 +133,47 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <div className="relative z-10 flex min-h-screen flex-col">
           <AdminNav key={pathname} isMenuOpen={isMenuOpen} setIsMenuOpen={setIsMenuOpen} />
           <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-5 sm:px-5 sm:py-7">{children}</main>
-          <footer className="mt-auto border-t border-slate-800 bg-slate-950 py-5">
-            <div className="mx-auto max-w-7xl px-4 sm:px-6">
-              <div className="hidden grid-cols-3 gap-6 lg:grid">
-                <div className="max-w-xs">
+          <footer className="mt-auto border-t border-slate-800 bg-[#0b1329] py-8 text-slate-400">
+            <div className="mx-auto w-full max-w-[80rem] px-4 sm:px-6">
+              <div className="grid grid-cols-2 gap-x-6 gap-y-8 border-b border-slate-800 pb-7 sm:gap-x-8 lg:grid-cols-4">
+                <div className="col-span-2 sm:col-span-2 lg:col-span-1">
                   <div className="flex items-center gap-2 text-white">
                     <ShieldCheck className="h-5 w-5 text-emerald-500" />
-                    <span className="font-semibold">Security & Session</span>
+                    <span className="font-semibold">IIITians Network Admin</span>
                   </div>
-                  <p className="mt-2 text-[12px] leading-5 text-slate-400">
-                    Protected session active. Ensure verification before approving network members. Internal data is encrypted.
+                  <p className="mt-3 max-w-xs text-[12px] leading-5 text-slate-400">
+                    Secure tools for reviewing submissions, maintaining network data, and managing administrator access.
+                  </p>
+                  <p className="mt-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-emerald-500/80">
+                    Authorized personnel only
                   </p>
                 </div>
 
-                <div>
-                  <h3 className="text-sm font-semibold uppercase tracking-wider text-slate-500">Quick Tools</h3>
-                  <ul className="mt-3 flex flex-col gap-2 text-sm text-slate-300">
-                    <li>
-                      <Link href="/admin/guide" className="transition hover:text-emerald-400">
-                        Admin Guide
-                      </Link>
-                    </li>
-                    <li>
-                      <Link href="/legacy" className="transition hover:text-emerald-400">
-                        Public Legacy Directory
-                      </Link>
-                    </li>
-                  </ul>
-                </div>
-
-                <div className="text-right">
-                  <h3 className="text-sm font-semibold uppercase tracking-wider text-slate-500">Support</h3>
-                  <p className="mt-3 text-[12px] text-slate-400">
-                    Internal Portal &bull; &copy; {new Date().getFullYear()}
-                  </p>
-                  <div className="mt-4 flex justify-end gap-4">
-                    <Link href="/" className="text-xs font-medium text-slate-500 hover:text-white">
-                      Main Site
-                    </Link>
-                    <Link href="/contact" className="text-xs font-medium text-slate-500 hover:text-white">
-                      Helpdesk
-                    </Link>
+                {adminFooterGroups.map((group) => (
+                  <div key={group.title}>
+                    <h3 className="mb-3 text-[11px] font-bold uppercase tracking-[0.16em] text-white">
+                      {group.title}
+                    </h3>
+                    <ul className="flex flex-col gap-2">
+                      {group.links.map((link) => (
+                        <li key={link.href}>
+                          <Link
+                            href={link.href}
+                            className="text-[13px] font-medium text-slate-400 transition-colors hover:text-white"
+                          >
+                            {link.label}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
-                </div>
+                ))}
               </div>
 
-              <div className="mt-5 flex flex-col items-center justify-between gap-3 border-t border-slate-800 pt-5 sm:flex-row lg:mt-6">
-                <p className="text-[12px] font-medium text-slate-500">&copy; {new Date().getFullYear()} IIITians Network. Secure Internal Portal.</p>
+              <div className="mt-5 flex flex-col items-center justify-between gap-3 sm:flex-row">
+                <p className="text-[11px] font-medium text-slate-500">
+                  © {new Date().getFullYear()} IIITians Network · Secure Admin Portal
+                </p>
                 <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-emerald-500/80">Authenticated Session</span>
               </div>
             </div>

@@ -1,0 +1,45 @@
+---
+id: operations
+title: Running and maintaining the app
+---
+
+# Running and maintaining the app
+
+## Local development
+
+Requirements: use a Node.js release allowed by the root `package.json` (`>=20.9.0`), npm, and the application's configured services.
+
+```bash
+npm install
+npm run dev
+```
+
+The `predev` lifecycle builds the Docusaurus site before starting Next.js. The application and docs are available on the same local origin; browse `/docs/` and a nested docs page to verify both the entry page and direct navigation.
+
+## Production build
+
+```bash
+npm run build
+npm run start
+```
+
+The `prebuild` lifecycle generates `docs-site-build` before `next build`. Next's output tracing includes that directory for the docs route, so the generated files must be present at build time and must be retained with the deployment artifact.
+
+## Updating documentation
+
+1. Edit or add an MDX file in `docs-site/docs`.
+2. Add its document id to `sidebars.ts` if it should appear in navigation.
+3. Use relative Markdown links between docs and keep external app links pointed at the public site.
+4. Run `npm run docs:build` to validate MDX, links, and sidebar references.
+5. Run `npm run lint` and `npm run build` when changing app integration code.
+
+The existing root `docs/` folder contains project audit and design documents; it is intentionally separate from the user-facing Docusaurus content.
+
+## Configuration and troubleshooting
+
+- Docusaurus is mounted at the `/docs/` base URL. Keep `baseUrl` in `docusaurus.config.ts` aligned with the Next.js route.
+- If `/docs` returns “Documentation has not been built,” run `npm run docs:build`; in deployment, ensure the prebuild lifecycle ran.
+- If a nested page is missing, verify it is in `docs-site/docs`, its sidebar id is correct, and the URL follows the generated route.
+- Database-backed features require the application's normal MongoDB environment. Uploaded media requires its configured Cloudinary credentials. Do not add credentials to docs, source control, or support requests.
+- Email-code admin sign-in also requires `ADMIN_LOGIN_EMAIL`, `RESEND_API_KEY`, and `RESEND_FROM_EMAIL`. Set `ADMIN_LOGIN_EMAIL` to the authorized admin account and use a sender address verified by Resend. The API key belongs in the hosting provider's secret environment configuration, not in source files or chat.
+- Use the app's health endpoint and deployment logs when diagnosing server/database availability. Do not mistake a docs build error for a database issue.

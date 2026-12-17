@@ -1,8 +1,11 @@
 @import "tailwindcss";
 @import "leaflet/dist/leaflet.css";
 
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 /* ─── CSS Variables ─────────────────────────────────────────────────────── */
 :root {
+  color-scheme: light;
   --background: #ffffff;
   --foreground: #0f172a;
   --ui-page-bg: linear-gradient(180deg, #f6f8fc 0%, #ffffff 42%, #f8fafc 100%);

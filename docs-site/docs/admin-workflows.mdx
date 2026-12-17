@@ -1,0 +1,44 @@
+---
+id: admin-workflows
+title: Moderation and administration workflows
+---
+
+# Moderation and administration workflows
+
+Administrators use the protected admin portal to review records and manage public content. Open the private admin access URL shared with authorized administrators; the login screen is intentionally protected by a secure gate. After login, use the Admin navigation to move between queues and tools.
+
+## Review before publication
+
+The public API returns approved opportunities and approved Discuss posts by default. Club account registration also creates a pending authorization request. Therefore, a submitted record and a published record are distinct states: receiving a submission does not mean the public page should already show it.
+
+Use the relevant admin page to inspect the submitted details, verify the source, then approve, reject, or update the record using the available controls. Review status names and available actions in the admin UI; do not infer them from another feature's workflow.
+
+## Feature administration
+
+The admin navigation currently includes:
+
+- **Network Legacy** and **Colleges:** review and manage network profiles and institute records.
+- **Events** and **Discuss:** moderate event records, club accounts, and community posts.
+- **Team:** maintain team terms and member history.
+- **Placements** and **Opportunities:** maintain placement data and review recruiter submissions.
+- **Gallery:** manage college gallery records.
+- **Notifications** and **Popup Schedule:** manage in-app messages and scheduled site announcements.
+- **Guide**, **Network Stats**, and **Sitemap:** manage their corresponding site content or operational displays.
+- **Audit Logs:** inspect recorded administrative activity.
+
+The precise buttons and fields can change as the app evolves. Use each admin page's form labels and validation messages as the source of truth for the current operation.
+
+## Team-to-Legacy relationship
+
+Team records represent current network roles; Legacy preserves prior participation and member history. When a member changes roles, administrators should keep the active team record and the historical role information consistent. This allows public Team and Legacy views to describe one continuous network journey.
+
+## Safe review checklist
+
+1. Confirm the request belongs to the correct person, club, institute, or recruiter.
+2. Check links, dates, contact information, media, and duplicate records.
+3. Verify that the content is appropriate for the public audience.
+4. Apply the action in the correct feature queue.
+5. Confirm the record's resulting public status or preview.
+6. Use the audit log when investigating an administrative change.
+
+Never share admin credentials or copy bearer tokens into a support message.

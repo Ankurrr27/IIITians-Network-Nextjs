@@ -1,0 +1,23 @@
+---
+id: index
+title: Documentation overview
+slug: /
+---
+
+# Documentation overview
+
+This documentation explains how to use the public IIITians Network app, how submissions move through review, and how the main features share information. The docs are served from the same domain at `/docs`.
+
+## Find your way around
+
+- **Students and visitors:** start with [Using the app](./user-guide) and the [feature directory](./public-features).
+- **Club representatives:** read the Discuss, event, and club account flows in [Using the app](./user-guide).
+- **Recruiters:** see the opportunities submission and review lifecycle in [Feature directory](./public-features#opportunities).
+- **Administrators:** use [Moderation workflows](./admin-workflows) and [Roles and access](./roles-and-access).
+- **Operators and maintainers:** see [How the platform works](./how-the-platform-works) and [Operations](./operations).
+
+## The short version
+
+The public app is the discovery layer: it reads approved or published records and lets people explore institutes, placement data, events, opportunities, clubs, and network members. Some features accept submissions. Those submissions are stored and, where the workflow requires it, remain pending until an administrator reviews them. Once published, related pages can display the same record—for example, a club event post can also appear in Events.
+
+The app is not one single form or database table. Its Next.js pages, API routes, MongoDB models, authentication tokens, and media storage work together. Use the guides above to follow a user action from the page where it starts to where the result becomes visible.

@@ -16,6 +16,9 @@ const nextConfig: NextConfig = {
   },
   serverExternalPackages: ["mongoose"],
   outputFileTracingRoot: path.join(__dirname),
+  outputFileTracingIncludes: {
+    "/docs/[[...slug]]": ["./docs-site-build/**/*"],
+  },
   experimental: {
     workerThreads: false,
     cpus: 1,

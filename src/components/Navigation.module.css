@@ -1,0 +1,567 @@
+:global(.navbar).navbarRoot {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 50;
+  display: block;
+  width: 100%;
+  height: var(--ifm-navbar-height, 73px);
+  min-height: var(--ifm-navbar-height, 73px);
+  box-sizing: border-box;
+  padding: 0.75rem 0;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.navbarRoot.navbarAtTop {
+  border-bottom: 1px solid transparent;
+  background: #4f46e5;
+}
+
+.navbarRoot.navbarLight {
+  border-bottom: 1px solid #e2e8f0;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 10px 40px rgba(15, 23, 42, 0.08);
+  backdrop-filter: blur(16px);
+}
+
+.navbarRoot.navbarDark {
+  border-bottom: 1px solid #1e293b;
+  background: rgba(2, 6, 23, 0.92);
+  box-shadow: 0 10px 40px rgba(15, 23, 42, 0.3);
+  backdrop-filter: blur(16px);
+}
+
+.shell {
+  display: flex;
+  width: 100%;
+  max-width: 80rem;
+  min-height: 3rem;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 2vw, 1.5rem);
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.brandGroup,
+.brand,
+.esports,
+.desktopLinks {
+  display: flex;
+  align-items: center;
+}
+
+.brandGroup {
+  min-width: 0;
+  gap: 0.875rem;
+}
+
+.brand,
+.esports {
+  flex-shrink: 0;
+  text-decoration: none;
+}
+
+.brand {
+  gap: 0.75rem;
+  color: #4f46e5;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.brand img {
+  display: block;
+  width: 3rem;
+  height: auto;
+  object-fit: contain;
+}
+
+.brandTextTop {
+  color: #ffffff;
+}
+
+.brandTextSolid {
+  color: #4f46e5;
+}
+
+.esports {
+  flex-shrink: 0;
+  gap: 0.25rem;
+  padding-left: 0.75rem;
+  border-left: 1px solid rgba(255, 255, 255, 0.3);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.esportsSolid {
+  border-left-color: #cbd5e1;
+}
+
+.esportsLogo {
+  width: 3.5rem;
+  height: 3rem;
+  flex-shrink: 0;
+  background: #ffffff;
+}
+
+.esportsLogoSolid {
+  background: #4f46e5;
+}
+
+.desktopLinks {
+  gap: 0.625rem;
+}
+
+.navItem {
+  position: relative;
+  padding-block: 0.5rem;
+}
+
+.navLink {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding-block: 0.25rem;
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 180ms ease;
+}
+
+.navLink:hover,
+.navLink:focus-visible {
+  text-decoration: none;
+}
+
+.navLink::after {
+  position: absolute;
+  right: 0;
+  bottom: -0.25rem;
+  left: 0;
+  height: 2px;
+  content: "";
+  transform: scaleX(0);
+  transition: transform 180ms ease;
+}
+
+.navLinkTop {
+  color: #f1f5f9;
+}
+
+.navLinkTop::after {
+  background: #ffffff;
+}
+
+.navLinkSolid {
+  color: #334155;
+}
+
+.navLinkSolid::after {
+  background: #4f46e5;
+}
+
+.navLinkActive::after,
+.navLink:hover::after {
+  transform: scaleX(1);
+}
+
+.navLinkTop:hover,
+.navLinkTop.navLinkActive {
+  color: #ffffff;
+}
+
+.navLinkSolid:hover,
+.navLinkSolid.navLinkActive {
+  color: #4f46e5;
+}
+
+.navbarDark .brandTextSolid,
+.navbarDark .esports {
+  color: #f1f5f9;
+}
+
+.navbarDark .esports {
+  border-left-color: rgba(255, 255, 255, 0.3);
+}
+
+.navbarDark .esportsLogoSolid {
+  background: #ffffff;
+}
+
+.navbarDark .navLinkSolid {
+  color: #e2e8f0;
+}
+
+.navbarDark .navLinkSolid::after {
+  background: #818cf8;
+}
+
+.navbarDark .navLinkSolid:hover,
+.navbarDark .navLinkSolid.navLinkActive {
+  color: #ffffff;
+}
+
+.dropdown {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  z-index: 55;
+  display: grid;
+  width: 18rem;
+  gap: 0.125rem;
+  padding: 0.375rem;
+  border: 1px solid #f1f5f9;
+  border-radius: 0.75rem;
+  background: #ffffff;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 0.5rem);
+  transition:
+    opacity 180ms ease,
+    transform 180ms ease;
+}
+
+.navItem:hover .dropdown,
+.navItem:focus-within .dropdown {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(-50%, 0);
+}
+
+.dropdownLink {
+  display: block;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  color: #0f172a;
+  text-decoration: none;
+}
+
+.dropdownLink:hover {
+  background: #f8fafc;
+}
+
+.dropdownLink span {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.dropdownLink small {
+  display: block;
+  margin-top: 0.125rem;
+  color: #64748b;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.navbarDark .dropdown {
+  border-color: #1e293b;
+  background: #0f172a;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+.navbarDark .dropdownLink {
+  color: #f1f5f9;
+}
+
+.navbarDark .dropdownLink:hover {
+  background: #1e293b;
+}
+
+.navbarDark .dropdownLink small {
+  color: #94a3b8;
+}
+
+.menuToggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  cursor: pointer;
+  transition:
+    color 180ms ease,
+    background-color 180ms ease;
+}
+
+.menuButtons {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.docsSidebarToggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  cursor: pointer;
+  transition:
+    color 180ms ease,
+    background-color 180ms ease;
+}
+
+.menuToggleSolid:hover {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+.menuToggle {
+  display: none;
+  padding: 0.5rem;
+}
+
+.menuToggleTop {
+  color: #ffffff;
+}
+
+.menuToggleTop:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.menuToggleSolid {
+  color: #64748b;
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  border: 0;
+  background: rgba(2, 6, 23, 0.4);
+  backdrop-filter: blur(4px);
+}
+
+.drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  z-index: 70;
+  display: flex;
+  width: min(16rem, calc(100vw - 0.5rem));
+  flex-direction: column;
+  background: #ffffff;
+  color: #0f172a;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+}
+
+.drawerDark {
+  background: #020617;
+  color: #f1f5f9;
+}
+
+.drawerHeader {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid #e2e8f0;
+  color: #4f46e5;
+  font-weight: 600;
+}
+
+.drawerHeader button {
+  display: inline-flex;
+  padding: 0.5rem;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  color: inherit;
+}
+
+.drawerHeaderDark {
+  border-bottom-color: #1e293b;
+  color: #f1f5f9;
+}
+
+.drawerLinks {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.25rem;
+  overflow-y: auto;
+  padding: 0.625rem;
+}
+
+.mobileRow {
+  display: flex;
+  align-items: center;
+  border-radius: 0.75rem;
+  color: #4f46e5;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.mobileRow > a {
+  flex: 1;
+  padding: 0.625rem 1rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.mobileRow > button {
+  display: inline-flex;
+  padding: 0.75rem;
+  border: 0;
+  border-radius: 0.75rem;
+  background: transparent;
+  color: inherit;
+}
+
+.mobileRow:hover,
+.mobileRowActive {
+  background: #eef2ff;
+}
+
+.mobileRowDark {
+  color: #e2e8f0;
+}
+
+.mobileRowDark:hover,
+.mobileRowDark.mobileRowActive {
+  background: #0f172a;
+  color: #ffffff;
+}
+
+.mobileSubmenu {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  margin: 0.125rem 0 0.25rem 1rem;
+  padding-left: 0.5rem;
+  border-left: 1px solid #e0e7ff;
+}
+
+.mobileSubmenu a {
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  color: #475569;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.mobileSubmenu a:hover {
+  color: #4f46e5;
+}
+
+.mobileSubmenuDark {
+  border-left-color: #1e293b;
+}
+
+.mobileSubmenuDark a {
+  color: #94a3b8;
+}
+
+.mobileSubmenuDark a:hover {
+  color: #ffffff;
+}
+
+.chevronOpen {
+  transform: rotate(180deg);
+}
+
+.esportsBanner {
+  position: relative;
+  display: block;
+  height: 7rem;
+  margin: 0.75rem 0.25rem 0.25rem;
+  overflow: hidden;
+  border-radius: 0.25rem;
+  box-shadow: 0 4px 8px rgba(15, 23, 42, 0.2);
+}
+
+.esportsBanner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 500ms ease;
+}
+
+.esportsBanner:hover img {
+  transform: scale(1.1);
+}
+
+.esportsBanner > span {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 0.75rem;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.4) 50%, transparent);
+  color: #ffffff;
+}
+
+.esportsBanner strong {
+  font-size: 12px;
+}
+
+.esportsBanner small {
+  color: #c7d2fe;
+  font-size: 9px;
+  font-weight: 500;
+}
+
+@media (max-width: 1100px) {
+  .brand > span,
+  .esports > span:last-child {
+    display: none;
+  }
+
+  .brandGroup {
+    gap: 0.5rem;
+  }
+}
+
+@media (max-width: 900px) {
+  .desktopLinks {
+    gap: 0.4rem;
+  }
+
+  .navLink {
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 767px) {
+  .desktopLinks {
+    display: none;
+  }
+
+  .menuToggle {
+    display: inline-flex;
+  }
+}
+
+@media (max-width: 996px) {
+  .docsSidebarToggle {
+    display: inline-flex;
+  }
+}
+
+@media (max-width: 639px) {
+  .brand > span,
+  .esports > span:last-child {
+    display: none;
+  }
+
+  .esports {
+    padding-left: 0.75rem;
+  }
+
+  .esportsLogo {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+}

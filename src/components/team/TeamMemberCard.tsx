@@ -60,6 +60,7 @@ export default function TeamMemberCard({
             className="object-cover transition-transform duration-500 group-hover:scale-110"
             sizes="80px"
             loading="lazy"
+            unoptimized
           />
         ) : (
           <div className="flex h-full items-center justify-center bg-gradient-to-br from-indigo-500 to-violet-600 text-2xl font-black text-white uppercase tracking-wider">
