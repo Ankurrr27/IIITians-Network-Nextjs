@@ -5,6 +5,7 @@ import { matchesAdminOtp } from "@/lib/adminOtp";
 import { isNextResponse, requireAdmin } from "@/lib/requireAdmin";
 import Admin from "@/models/Admin";
 import AdminLoginCode from "@/models/AdminLoginCode";
+import { createAdminLog } from "@/lib/adminLog";
 
 const INVALID_CODE_MESSAGE = "The code is invalid or expired. Request a new code and try again.";
 
@@ -93,6 +94,13 @@ export async function PATCH(req: NextRequest) {
       );
     }
 
+    await createAdminLog({
+      adminId: payload.id,
+      action: "ADMIN_PASSWORD_CHANGED",
+      targetResource: "Admin",
+      targetId: payload.id,
+      details: "Changed own password after email-code verification.",
+    });
     return NextResponse.json({ message: "Your password was changed successfully." });
   } catch (error: unknown) {
     console.error("Failed to change super admin password with email verification:", error);

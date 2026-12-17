@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import connectDB from "@/lib/mongoose";
 import College from "@/models/College";
 import { requireAdmin, isNextResponse } from "@/lib/requireAdmin";
+import { createAdminLog } from "@/lib/adminLog";
 
 function normalizeClubLinks(input: unknown) {
   let arr = input;
@@ -37,6 +38,13 @@ export async function POST(req: NextRequest) {
       clubLink: body.clubLink,
       clubLinks: normalizeClubLinks(body.clubLinks),
       description: body.description,
+    });
+    await createAdminLog({
+      adminId: payload.id,
+      action: "COLLEGE_CREATED",
+      targetResource: "College",
+      targetId: String(college._id),
+      details: `Created college ${college.name}.`,
     });
     return NextResponse.json(college, { status: 201 });
   } catch (err: unknown) {

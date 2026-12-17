@@ -11,6 +11,7 @@ import PromotionLog from "@/models/PromotionLog";
 import { uploadToCloudinary, deleteFromCloudinary } from "@/lib/cloudinary";
 import { requireAdmin, isNextResponse } from "@/lib/requireAdmin";
 import { syncTeamMemberLegacyProfile } from "@/lib/teamLegacySync";
+import { createAdminLog } from "@/lib/adminLog";
 
 export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -78,6 +79,13 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
       }
     }
     await syncTeamMemberLegacyProfile(member);
+    await createAdminLog({
+      adminId: payload.id,
+      action: "TEAM_MEMBER_UPDATED",
+      targetResource: "Team Member",
+      targetId: id,
+      details: `Updated team member ${member.name}.`,
+    });
     return NextResponse.json(member);
   } catch (err: unknown) {
     return NextResponse.json({ message: err instanceof Error ? err.message : "Server error" }, { status: 400 });
@@ -113,6 +121,13 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
       ),
     ]);
     await member.deleteOne();
+    await createAdminLog({
+      adminId: payload.id,
+      action: "TEAM_MEMBER_DELETED",
+      targetResource: "Team Member",
+      targetId: id,
+      details: `Deleted team member ${member.name} and linked records.`,
+    });
     return NextResponse.json({ message: "Team member and linked team records permanently deleted" });
   } catch (err: unknown) {
     return NextResponse.json({ message: err instanceof Error ? err.message : "Server error" }, { status: 400 });

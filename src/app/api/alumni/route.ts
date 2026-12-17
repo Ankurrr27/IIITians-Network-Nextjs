@@ -5,6 +5,7 @@ import TeamMember from "@/models/TeamMember";
 import { uploadToCloudinary, deleteFromCloudinary } from "@/lib/cloudinary";
 import { handleServerError, handleClientError } from "@/lib/errorHelper";
 import { normalizeProfileFields, normalizeCollegeName, normalizeGeneration } from "@/lib/dataNormalization";
+import { sortLegacyEntries, type LegacySortOrder } from "@/lib/legacySort";
 
 const escapeRegex = (v = "") => v.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -26,36 +27,6 @@ function normalizePayload(body: Record<string, unknown>) {
     graduationYear: Number(body.graduationYear),
   };
   return normalizeProfileFields(base);
-}
-
-function getEarliestYear(alumni: any) {
-  let earliest = Infinity;
-
-  if (Array.isArray(alumni.roleHistory)) {
-    for (const role of alumni.roleHistory) {
-      if (role.year) {
-        const match = role.year.match(/\d{4}/);
-        if (match) {
-          const year = parseInt(match[0], 10);
-          if (year < earliest) earliest = year;
-        }
-      }
-    }
-  }
-
-  if (alumni.generation) {
-    const match = alumni.generation.match(/\d{4}/);
-    if (match) {
-      const year = parseInt(match[0], 10);
-      if (year < earliest) earliest = year;
-    }
-  }
-
-  if (earliest === Infinity && alumni.graduationYear) {
-    earliest = alumni.graduationYear - 4;
-  }
-
-  return earliest === Infinity ? 9999 : earliest;
 }
 
 async function resolvePhoto(
@@ -94,6 +65,8 @@ export async function GET(req: NextRequest) {
     const networkPost = url.searchParams.get("networkPost") || "";
     const page = Math.max(1, Number(url.searchParams.get("page") || 1));
     const limit = Math.min(100, Math.max(1, Number(url.searchParams.get("limit") || 0)));
+    const sortOrder: LegacySortOrder =
+      url.searchParams.get("sortOrder") === "newest" ? "newest" : "oldest";
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -151,19 +124,7 @@ export async function GET(req: NextRequest) {
         statsPromise,
       ]);
 
-      const sortedAlumni = [...alumniRaw].sort((a, b) => {
-        const yearA = getEarliestYear(a);
-        const yearB = getEarliestYear(b);
-        if (yearA !== yearB) return yearA - yearB;
-
-        const gradA = a.graduationYear || 9999;
-        const gradB = b.graduationYear || 9999;
-        if (gradA !== gradB) return gradA - gradB;
-
-        const dateA = a.createdAt ? new Date(a.createdAt).getTime() : 9999999999999;
-        const dateB = b.createdAt ? new Date(b.createdAt).getTime() : 9999999999999;
-        return dateA - dateB;
-      });
+      const sortedAlumni = sortLegacyEntries(alumniRaw, sortOrder);
 
       const total = sortedAlumni.length;
       const alumni = sortedAlumni.slice((page - 1) * limit, page * limit);
@@ -186,19 +147,7 @@ export async function GET(req: NextRequest) {
     }
 
     const alumniRaw = await Alumni.find(query).lean();
-    const alumni = [...alumniRaw].sort((a, b) => {
-      const yearA = getEarliestYear(a);
-      const yearB = getEarliestYear(b);
-      if (yearA !== yearB) return yearA - yearB;
-
-      const gradA = a.graduationYear || 9999;
-      const gradB = b.graduationYear || 9999;
-      if (gradA !== gradB) return gradA - gradB;
-
-      const dateA = a.createdAt ? new Date(a.createdAt).getTime() : 9999999999999;
-      const dateB = b.createdAt ? new Date(b.createdAt).getTime() : 9999999999999;
-      return dateA - dateB;
-    });
+    const alumni = sortLegacyEntries(alumniRaw, sortOrder);
     return NextResponse.json(alumni);
   } catch (err) {
     return handleServerError(err);

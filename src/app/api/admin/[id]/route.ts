@@ -4,9 +4,10 @@ import Admin from "@/models/Admin";
 import bcrypt from "bcryptjs";
 import mongoose from "mongoose";
 import { requireAdmin, isNextResponse } from "@/lib/requireAdmin";
+import { createAdminLog } from "@/lib/adminLog";
 
 function sanitizeAdmin(admin: InstanceType<typeof Admin>) {
-  return { id: admin._id, email: admin.email, role: admin.role, lastLogin: admin.lastLogin, createdAt: admin.createdAt };
+  return { id: admin._id, name: admin.name || "", email: admin.email, role: admin.role, lastLogin: admin.lastLogin, createdAt: admin.createdAt };
 }
 
 async function ensureAdminRole(admin: InstanceType<typeof Admin>) {
@@ -56,6 +57,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     }
 
     const normalized = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+    const name = typeof body.name === "string" ? body.name.trim() : undefined;
     const nextPassword = typeof body.password === "string" ? body.password.trim() : "";
 
     if (
@@ -67,6 +69,9 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     }
     if (body.password !== undefined && typeof body.password !== "string") {
       return NextResponse.json({ message: "Password must be text" }, { status: 400 });
+    }
+    if (body.name !== undefined && (typeof body.name !== "string" || (name?.length ?? 0) > 80)) {
+      return NextResponse.json({ message: "Admin name must be text and 80 characters or fewer" }, { status: 400 });
     }
     if (
       nextPassword &&
@@ -88,10 +93,18 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     if (duplicate) return NextResponse.json({ message: "Admin email already exists" }, { status: 409 });
 
     target.email = normalized;
+    if (name !== undefined) target.name = name || undefined;
     if (body.role) target.role = body.role;
     if (nextPassword) target.password = await bcrypt.hash(nextPassword, 10);
     await target.save();
     await ensureAdminRole(target);
+    await createAdminLog({
+      adminId: payload.id,
+      action: "ADMIN_UPDATED",
+      targetResource: "Admin",
+      targetId: id,
+      details: `Updated admin account ${target.email}${nextPassword ? " and reset its password" : ""}.`,
+    });
 
     return NextResponse.json({ message: "Admin updated successfully", admin: sanitizeAdmin(target) });
   } catch (err: unknown) {
@@ -121,6 +134,13 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
       return NextResponse.json({ message: "Remove or transfer super admin access manually instead" }, { status: 400 });
 
     await Admin.findByIdAndDelete(id);
+    await createAdminLog({
+      adminId: payload.id,
+      action: "ADMIN_REMOVED",
+      targetResource: "Admin",
+      targetId: id,
+      details: `Removed admin account ${target.email}.`,
+    });
     return NextResponse.json({ message: "Admin removed successfully" });
   } catch (err: unknown) {
     return NextResponse.json({ message: err instanceof Error ? err.message : "Server error" }, { status: 500 });

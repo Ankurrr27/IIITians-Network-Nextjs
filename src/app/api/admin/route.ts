@@ -3,9 +3,10 @@ import connectDB from "@/lib/mongoose";
 import Admin from "@/models/Admin";
 import bcrypt from "bcryptjs";
 import { requireAdmin, isNextResponse } from "@/lib/requireAdmin";
+import { createAdminLog } from "@/lib/adminLog";
 
 function sanitizeAdmin(admin: InstanceType<typeof Admin>) {
-  return { id: admin._id, email: admin.email, role: admin.role, lastLogin: admin.lastLogin, createdAt: admin.createdAt };
+  return { id: admin._id, name: admin.name || "", email: admin.email, role: admin.role, lastLogin: admin.lastLogin, createdAt: admin.createdAt };
 }
 
 async function ensureAdminRole(admin: InstanceType<typeof Admin>) {
@@ -53,6 +54,7 @@ export async function POST(req: NextRequest) {
 
     const normalized = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
     const password = typeof body.password === "string" ? body.password : "";
+    const name = typeof body.name === "string" ? body.name.trim() : "";
     if (
       !normalized ||
       normalized.length > 254 ||
@@ -66,8 +68,12 @@ export async function POST(req: NextRequest) {
         { status: 400 }
       );
     }
+    if (name.length > 80) {
+      return NextResponse.json({ message: "Admin names must be 80 characters or fewer" }, { status: 400 });
+    }
 
     const adminsCount = await Admin.countDocuments();
+    let actorId: string | undefined;
     let role: "super_admin" | "admin";
     if (adminsCount === 0) {
       const providedSetupKey =
@@ -83,6 +89,7 @@ export async function POST(req: NextRequest) {
     } else {
       const payload = requireAdmin(req);
       if (isNextResponse(payload)) return payload;
+      actorId = payload.id;
       const superAdmin = await getAuthorizedSuperAdmin(payload.id);
       if (!superAdmin) {
         return NextResponse.json(
@@ -100,7 +107,14 @@ export async function POST(req: NextRequest) {
     if (exists) return NextResponse.json({ message: "Admin already exists" }, { status: 409 });
 
     const hashedPassword = await bcrypt.hash(password, 10);
-    const admin = await Admin.create({ email: normalized, password: hashedPassword, role });
+    const admin = await Admin.create({ name: name || undefined, email: normalized, password: hashedPassword, role });
+    await createAdminLog({
+      adminId: actorId || String(admin._id),
+      action: "ADMIN_CREATED",
+      targetResource: "Admin",
+      targetId: String(admin._id),
+      details: `Created admin account ${admin.email}.`,
+    });
     return NextResponse.json({ message: "Admin created", admin: sanitizeAdmin(admin) }, { status: 201 });
   } catch (err: unknown) {
     return NextResponse.json({ message: err instanceof Error ? err.message : "Server error" }, { status: 500 });

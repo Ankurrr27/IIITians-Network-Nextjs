@@ -1,6 +1,7 @@
 import mongoose, { Schema, Document, Model } from "mongoose";
 
 export interface IAdminDocument extends Document {
+  name?: string;
   email: string;
   password: string;
   role: "super_admin" | "admin";
@@ -11,6 +12,7 @@ export interface IAdminDocument extends Document {
 
 const adminSchema = new Schema<IAdminDocument>(
   {
+    name: { type: String, trim: true, maxlength: 80 },
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
     password: { type: String, required: true },
     role: { type: String, enum: ["super_admin", "admin"], default: "admin" },

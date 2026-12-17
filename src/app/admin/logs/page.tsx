@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
+import { isAxiosError } from "axios";
 import {
   Clock,
   RefreshCcw,
@@ -18,9 +19,11 @@ import AdminLayout from "@/components/AdminLayout";
 interface LogEntry {
   _id: string;
   createdAt: string;
+  adminName: string;
   adminEmail: string;
   action: string;
   targetResource: string;
+  targetId?: string;
   details?: string;
 }
 
@@ -31,6 +34,7 @@ interface PaginationData {
 export default function AdminLogsPage() {
   const [logs, setLogs] = useState<LogEntry[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
@@ -38,13 +42,21 @@ export default function AdminLogsPage() {
   const fetchLogs = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await api.get<{ data: LogEntry[]; pagination?: PaginationData }>("/admin-logs", {
+      const res = await api.get<{ data: LogEntry[]; pagination?: PaginationData }>("/admin/logs", {
         params: { search, page, limit: 15 },
       });
       setLogs(res.data?.data || []);
       setTotalPages(res.data?.pagination?.pages || 1);
+      setError("");
     } catch (err) {
       console.error(err);
+      setError(
+        isAxiosError<{ message?: string }>(err)
+          ? err.response?.data?.message || "Could not load activity logs."
+          : err instanceof Error
+            ? err.message
+            : "Could not load activity logs."
+      );
     } finally {
       setLoading(false);
     }
@@ -66,9 +78,9 @@ export default function AdminLogsPage() {
     const normalized = resource?.toLowerCase();
     if (normalized === "alumni" || normalized === "legacy") return "/legacy/admin";
     if (normalized === "event") return "/events/admin";
-    if (normalized === "team") return "/team/admin";
+    if (normalized === "team" || normalized?.startsWith("team ")) return "/team/admin";
     if (normalized === "college") return "/colleges/admin";
-    if (normalized === "discuss") return "/discuss/admin";
+    if (normalized === "discuss" || normalized?.startsWith("discuss ")) return "/discuss/admin";
     if (normalized === "placement") return "/placement/admin";
     return null;
   };
@@ -106,6 +118,12 @@ export default function AdminLogsPage() {
           </div>
         </div>
       </section>
+
+      {error && (
+        <p role="alert" className="rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">
+          {error}
+        </p>
+      )}
 
       <div className="border-y border-slate-200 bg-white">
         <div className="overflow-x-auto">
@@ -152,7 +170,8 @@ export default function AdminLogsPage() {
                         </div>
                       </td>
                       <td className="whitespace-nowrap px-3 py-3 font-medium text-slate-900">
-                        {log.adminEmail}
+                        <div>{log.adminName || log.adminEmail}</div>
+                        <div className="text-xs font-normal text-slate-500">{log.adminEmail}</div>
                       </td>
                       <td className="whitespace-nowrap px-3 py-3">
                         <div className="flex flex-col items-start gap-1">
@@ -164,9 +183,24 @@ export default function AdminLogsPage() {
                       </td>
                       <td className="px-3 py-3">
                         <div className="flex items-center justify-between gap-4">
+                          <div className="min-w-0">
                           <span className="text-slate-600 line-clamp-2" title={log.details}>
                             {log.details || "System action logged."}
                           </span>
+                          {log.details && (
+                            <details className="mt-1 text-xs text-indigo-600">
+                              <summary className="w-fit cursor-pointer">Show full details</summary>
+                              <pre className="mt-1 max-h-48 overflow-auto whitespace-pre-wrap break-words rounded bg-slate-50 p-2 text-[11px] text-slate-600">
+                                {log.details}
+                              </pre>
+                            </details>
+                          )}
+                          {log.targetId && (
+                            <span className="break-all text-[10px] text-slate-400">
+                              Record ID: {log.targetId}
+                            </span>
+                          )}
+                          </div>
                           {link && (
                             <Link
                               href={link}

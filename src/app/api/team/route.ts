@@ -10,6 +10,7 @@ import { requireAdmin, isNextResponse } from "@/lib/requireAdmin";
 import { handleServerError, handleClientError } from "@/lib/errorHelper";
 import { syncTeamMemberLegacyProfile } from "@/lib/teamLegacySync";
 import { compareTermsNewestFirst } from "@/lib/termSort";
+import { createAdminLog } from "@/lib/adminLog";
 
 export async function GET() {
   try {
@@ -174,6 +175,13 @@ export async function POST(req: NextRequest) {
 
     await syncTeamMemberLegacyProfile(member);
 
+    await createAdminLog({
+      adminId: payload.id,
+      action: "TEAM_MEMBER_CREATED",
+      targetResource: "Team Member",
+      targetId: String(member._id),
+      details: `Created team member ${member.name} with an active role assignment.`,
+    });
     return NextResponse.json(tenure, { status: 201 });
   } catch (err) {
     return handleClientError(err);

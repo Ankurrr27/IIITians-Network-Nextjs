@@ -5,6 +5,7 @@ import TeamMember from "@/models/TeamMember";
 import TermTenure from "@/models/TermTenure";
 import { isNextResponse, requireAdmin } from "@/lib/requireAdmin";
 import { compareTermsNewestFirst } from "@/lib/termSort";
+import { createAdminLog } from "@/lib/adminLog";
 
 function normalizeTermName(name: string): string {
   return name.trim().toLowerCase().replace(/[\s–—]/g, "").replace(/\//g, "-");
@@ -81,6 +82,13 @@ export async function POST(req: NextRequest) {
 
     await connectDB();
     const term = await Term.create({ name, startDate, endDate, isActive: false });
+    await createAdminLog({
+      adminId: payload.id,
+      action: "TERM_CREATED",
+      targetResource: "Team Term",
+      targetId: String(term._id),
+      details: `Created team term ${term.name}.`,
+    });
     return NextResponse.json(term, { status: 201 });
   } catch (err: unknown) {
     const duplicate = typeof err === "object" && err !== null && "code" in err && err.code === 11000;

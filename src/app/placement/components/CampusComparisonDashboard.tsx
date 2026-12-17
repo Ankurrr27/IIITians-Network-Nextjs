@@ -42,7 +42,7 @@ export default function CampusComparisonDashboard({
   const diffRate = primarySummary.placementRate - compareSummary.placementRate;
 
   return (
-    <div className="grid gap-6 md:grid-cols-3">
+    <div className="grid divide-y divide-slate-200 border-y border-slate-200 md:grid-cols-3 md:divide-x md:divide-y-0">
       {/* Average Package Comparison */}
       <ComparisonMetricCard
         label="Average Package"
@@ -107,12 +107,12 @@ function ComparisonMetricCard({
   const comparePct = (compareVal / maxBar) * 100;
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
+    <div className="space-y-4 px-1 py-5 sm:px-5">
       <div>
-        <p className="text-[10px] font-black uppercase tracking-wider text-slate-400">{label}</p>
-        <div className="mt-1 flex items-baseline gap-2">
-          <span className="text-xl font-black text-slate-900">{format(primaryVal)}</span>
-          <span className={`inline-flex rounded-full px-2 py-0.5 text-[9px] font-black uppercase tracking-wider ${
+        <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">{label}</p>
+        <div className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-1">
+          <span className="text-2xl font-semibold tracking-tight text-slate-950">{format(primaryVal)}</span>
+          <span className={`text-xs font-semibold ${
             isPos ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-700"
           }`}>
             {isPos ? "+" : ""}{isLpa ? `${diff.toFixed(1)} LPA` : `${diff.toFixed(0)}%`}
@@ -121,11 +121,11 @@ function ComparisonMetricCard({
       </div>
 
       {/* Comparative Bars */}
-      <div className="space-y-2.5 pt-1.5 border-t border-slate-100">
+      <div className="space-y-3 pt-1">
         <div>
-          <div className="flex justify-between text-[10px] font-bold mb-1">
-            <span className="truncate text-slate-500 max-w-[120px]">{primaryLabel}</span>
-            <span className="text-slate-800 font-extrabold">{format(primaryVal)}</span>
+          <div className="mb-1 flex justify-between gap-3 text-[11px]">
+            <span className="max-w-[65%] truncate text-slate-500">{primaryLabel}</span>
+            <span className="font-medium tabular-nums text-slate-800">{format(primaryVal)}</span>
           </div>
           <div className="h-2 w-full rounded-full bg-slate-100 overflow-hidden">
             <div className="h-full rounded-full bg-indigo-600" style={{ width: `${primaryPct}%` }}></div>
@@ -133,9 +133,9 @@ function ComparisonMetricCard({
         </div>
 
         <div>
-          <div className="flex justify-between text-[10px] font-bold mb-1">
-            <span className="truncate text-slate-500 max-w-[120px]">{compareLabel}</span>
-            <span className="text-slate-800 font-extrabold">{format(compareVal)}</span>
+          <div className="mb-1 flex justify-between gap-3 text-[11px]">
+            <span className="max-w-[65%] truncate text-slate-500">{compareLabel}</span>
+            <span className="font-medium tabular-nums text-slate-800">{format(compareVal)}</span>
           </div>
           <div className="h-2 w-full rounded-full bg-slate-100 overflow-hidden">
             <div className="h-full rounded-full bg-slate-300" style={{ width: `${comparePct}%` }}></div>

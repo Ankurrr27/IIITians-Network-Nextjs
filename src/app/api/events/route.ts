@@ -3,6 +3,7 @@ import connectDB from "@/lib/mongoose";
 import Event from "@/models/Event";
 import { requireAdmin, isNextResponse } from "@/lib/requireAdmin";
 import { uploadToCloudinary } from "@/lib/cloudinary";
+import { createAdminLog } from "@/lib/adminLog";
 
 export async function GET() {
   try {
@@ -38,6 +39,13 @@ export async function POST(req: NextRequest) {
     const event = await Event.create({
       ...fields,
       banner: bannerData,
+    });
+    await createAdminLog({
+      adminId: payload.id,
+      action: "EVENT_CREATED",
+      targetResource: "Event",
+      targetId: String(event._id),
+      details: "Created an event.",
     });
     return NextResponse.json(event, { status: 201 });
   } catch (err: unknown) {

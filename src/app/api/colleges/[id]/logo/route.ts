@@ -3,6 +3,7 @@ import connectDB from "@/lib/mongoose";
 import College from "@/models/College";
 import { uploadToCloudinary, deleteFromCloudinary } from "@/lib/cloudinary";
 import { requireAdmin, isNextResponse } from "@/lib/requireAdmin";
+import { createAdminLog } from "@/lib/adminLog";
 
 // GET /api/colleges/[id]/logo — redirect to logo URL
 export async function GET(_: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -40,6 +41,13 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     college.logo = { public_id: result.public_id, url: result.secure_url };
     await college.save();
 
+    await createAdminLog({
+      adminId: payload.id,
+      action: "COLLEGE_LOGO_UPDATED",
+      targetResource: "College",
+      targetId: id,
+      details: `Updated logo for ${college.name}.`,
+    });
     return NextResponse.json({ message: "College logo updated successfully", logo: college.logo });
   } catch (err: unknown) {
     return NextResponse.json({ message: err instanceof Error ? err.message : "Server error" }, { status: 500 });

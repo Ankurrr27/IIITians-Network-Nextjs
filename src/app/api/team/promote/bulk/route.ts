@@ -8,6 +8,7 @@ import Term from "@/models/Term";
 import Committee from "@/models/Committee";
 import { requireAdmin, isNextResponse } from "@/lib/requireAdmin";
 import { syncTeamMemberLegacyProfile } from "@/lib/teamLegacySync";
+import { createAdminLog } from "@/lib/adminLog";
 
 export async function POST(req: NextRequest) {
   try {
@@ -63,6 +64,13 @@ export async function POST(req: NextRequest) {
         termId: tenure.termId,
         approvedBy: adminId, // Will be null if admin payload lacks userId
         reason: promo.reason || "Bulk promotion",
+      });
+      await createAdminLog({
+        adminId,
+        action: "TEAM_MEMBER_PROMOTED",
+        targetResource: "Team Member",
+        targetId: String(tenure.memberId),
+        details: `Promoted team member to ${newRole.name}.`,
       });
 
       results.push(log);

@@ -5,7 +5,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Award, Filter, ArrowUpDown } from "lucide-react";
 import { summarizePlacementYear } from "@/lib/placementInsights";
 import PlacementAnalytics from "../sections/PlacementAnalytics";
-import PlacementFaqs from "./PlacementFaqs";
 
 interface PlacementResultsProps {
   data: any;
@@ -84,6 +83,25 @@ export default function PlacementResults({
 
   return (
     <div className="space-y-4 sm:space-y-6">
+      <header className="flex flex-col gap-3 border-b border-slate-200 pb-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-indigo-700">
+            Campus report
+          </p>
+          <h2 className="text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl">
+            {selectedCollegeName}
+          </h2>
+          <p className="mt-1 text-sm text-slate-500">
+            {year ? `${year} placement outcomes` : "Placement outcomes across all available years"}
+          </p>
+        </div>
+        {yearData?.placements?.length > 0 && (
+          <span className="text-xs font-medium text-slate-500">
+            {yearData.placements.length} branches reported
+          </span>
+        )}
+      </header>
+
       <PlacementAnalytics
         data={data}
         selectedCollegeName={selectedCollegeName}
@@ -92,22 +110,23 @@ export default function PlacementResults({
       />
 
       {rawPlacements.length > 0 && hasTableData && (
-        <section className="sm:ui-panel sm:overflow-hidden">
-          <div className="flex flex-col gap-2 border-b border-slate-100 p-0 pb-3 sm:bg-slate-50/50 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:p-5">
+        <section className="border-y border-slate-200 bg-white/70">
+          <div className="flex flex-col gap-3 border-b border-slate-200 py-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h3 className="text-base font-extrabold text-slate-900 sm:text-xl">Branch details</h3>
-              <p className="mt-0.5 text-xs font-bold text-slate-400">Ranked by placement rate</p>
+              <h3 className="text-base font-semibold tracking-tight text-slate-950 sm:text-lg">Branch details</h3>
+              <p className="mt-1 text-xs text-slate-500">Ranked by placement rate</p>
             </div>
 
-            <div className="ui-control relative flex min-h-10 w-full items-center px-3 sm:min-h-11 sm:w-64 sm:px-3.5">
+            <label className="relative flex min-h-10 w-full items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 sm:w-64">
               <Filter className="mr-2 h-4 w-4 text-slate-400" />
               <input
                 value={filterQuery}
                 onChange={(event) => setFilterQuery(event.target.value)}
                 placeholder="Filter branch..."
-                className="w-full bg-transparent text-sm font-bold text-slate-700 outline-none placeholder:text-slate-400"
+                aria-label="Filter branches"
+                className="w-full bg-transparent text-sm text-slate-700 outline-none placeholder:text-slate-400"
               />
-            </div>
+            </label>
           </div>
 
           {/* ── Mobile: stacked list ── */}
@@ -157,9 +176,9 @@ export default function PlacementResults({
           </div>
 
           {/* ── Desktop: full table ── */}
-          <div className="hidden sm:block overflow-x-auto">
+          <div className="hidden overflow-x-auto sm:block">
             <table className="w-full min-w-[760px] border-collapse text-left text-sm">
-              <thead className="border-b border-slate-100 bg-slate-50/30 text-[11px] font-black uppercase tracking-wider text-slate-400">
+              <thead className="border-b border-slate-200 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500">
                 <tr>
                   <th className="px-6 py-4">#</th>
                   <SortableHeader label="Branch" onClick={() => toggleSort("branch")} />
@@ -168,7 +187,7 @@ export default function PlacementResults({
                   {showPlacedCol && <SortableHeader label="Placed" align="right" onClick={() => toggleSort("placementPercentage")} />}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 font-bold">
+              <tbody className="divide-y divide-slate-100">
                 <AnimatePresence initial={false}>
                   {processedPlacements.map((placement: any, index: number) => {
                     const isTop = topBranch && placement.branch === topBranch.branch;
@@ -181,8 +200,8 @@ export default function PlacementResults({
                         layoutId={`row-${placement.branch}`}
                         className={`transition hover:bg-slate-50/60 ${isTop ? "bg-indigo-50/20" : ""}`}
                       >
-                        <td className="px-6 py-5 font-black text-slate-400">{index + 1}</td>
-                        <td className="px-6 py-5 font-black text-slate-950">
+                        <td className="px-6 py-4 text-xs tabular-nums text-slate-400">{String(index + 1).padStart(2, "0")}</td>
+                        <td className="px-6 py-4 font-medium text-slate-900">
                           <div className="flex flex-col gap-1">
                             <span className="flex items-center gap-2">
                               {placement.branch}
@@ -192,16 +211,16 @@ export default function PlacementResults({
                                 </span>
                               )}
                             </span>
-                            <span className="text-[10px] font-bold uppercase text-slate-400">{tier}</span>
+                            <span className="text-[10px] font-medium uppercase tracking-wide text-slate-400">{tier}</span>
                           </div>
                         </td>
                         {showHighestCol && (
-                          <td className="px-6 py-5 text-right font-extrabold text-indigo-600">
+                          <td className="px-6 py-4 text-right font-semibold tabular-nums text-indigo-700">
                             {placement.highestPackage > 0 ? `${placement.highestPackage.toFixed(1)} LPA` : "-"}
                           </td>
                         )}
                         {showAverageCol && (
-                          <td className="px-6 py-5 text-right font-extrabold text-slate-900">
+                          <td className="px-6 py-4 text-right font-medium tabular-nums text-slate-800">
                             {placement.averagePackage > 0 ? `${placement.averagePackage.toFixed(1)} LPA` : "-"}
                           </td>
                         )}
@@ -240,7 +259,6 @@ export default function PlacementResults({
         </section>
       )}
 
-      <PlacementFaqs data={data} yearData={yearData} />
     </div>
   );
 }

@@ -4,6 +4,7 @@ import Term from "@/models/Term";
 import TermTenure from "@/models/TermTenure";
 import TeamMember from "@/models/TeamMember";
 import { requireAdmin, isNextResponse } from "@/lib/requireAdmin";
+import { createAdminLog } from "@/lib/adminLog";
 
 export async function POST(req: NextRequest) {
   try {
@@ -61,6 +62,13 @@ export async function POST(req: NextRequest) {
       { $set: { status: "ARCHIVED" } }
     );
 
+    await createAdminLog({
+      adminId: payload.id,
+      action: "TEAM_TERM_CLONED",
+      targetResource: "Team Term",
+      targetId: String(newTerm._id),
+      details: `Created term ${newTerm.name} by cloning ${newTenures.length} active member assignments.`,
+    });
     return NextResponse.json({
       message: `Successfully cloned term with ${newTenures.length} members.`,
       term: newTerm,

@@ -4,6 +4,7 @@ import Role from "@/models/Role";
 import TeamMember from "@/models/TeamMember";
 import TermTenure from "@/models/TermTenure";
 import { isNextResponse, requireAdmin } from "@/lib/requireAdmin";
+import { createAdminLog } from "@/lib/adminLog";
 
 export async function GET(req: NextRequest) {
   const payload = requireAdmin(req);
@@ -69,6 +70,13 @@ export async function POST(req: NextRequest) {
 
     await connectDB();
     const role = await Role.create({ name, roleType, level, permissions: [], isCustom: true });
+    await createAdminLog({
+      adminId: payload.id,
+      action: "TEAM_ROLE_CREATED",
+      targetResource: "Team Role",
+      targetId: String(role._id),
+      details: `Created team role ${role.name} (${role.roleType}).`,
+    });
     return NextResponse.json(role, { status: 201 });
   } catch (err: unknown) {
     const duplicate = typeof err === "object" && err !== null && "code" in err && err.code === 11000;

@@ -3,6 +3,7 @@ import bcrypt from "bcryptjs";
 import connectDB from "@/lib/mongoose";
 import Admin from "@/models/Admin";
 import { isNextResponse, requireAdmin } from "@/lib/requireAdmin";
+import { createAdminLog } from "@/lib/adminLog";
 
 export async function PATCH(req: NextRequest) {
   try {
@@ -44,6 +45,13 @@ export async function PATCH(req: NextRequest) {
 
     admin.password = await bcrypt.hash(newPassword, 10);
     await admin.save();
+    await createAdminLog({
+      adminId: payload.id,
+      action: "ADMIN_PASSWORD_CHANGED",
+      targetResource: "Admin",
+      targetId: payload.id,
+      details: "Changed own password after current-password verification.",
+    });
     return NextResponse.json({ message: "Your password was changed successfully" });
   } catch (error: unknown) {
     console.error("Failed to change admin password:", error);

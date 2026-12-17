@@ -14,7 +14,6 @@ import PlacementPreview from "./components/PlacementPreview";
 import CampusComparisonDashboard from "./components/CampusComparisonDashboard";
 import PlacementResults from "./components/PlacementResults";
 import PlacementSkeleton from "./components/PlacementSkeleton";
-import PageHeader, { pageHeaderButtonClass } from "@/components/PageHeader";
 import LogoLoader from "@/components/LogoLoader";
 
 const QUICK_CAMPUSES = [
@@ -162,110 +161,119 @@ function PlacementPageClient() {
     <div className="ui-page-bg relative min-h-screen pb-10 pt-24 text-slate-900 sm:pb-12 sm:pt-28">
       <div className="pointer-events-none absolute inset-0 opacity-60 [background-image:radial-gradient(circle_at_20%_20%,rgba(59,130,246,0.16),transparent_0_22%),radial-gradient(circle_at_80%_18%,rgba(125,211,252,0.18),transparent_0_20%),radial-gradient(circle_at_72%_72%,rgba(96,165,250,0.12),transparent_0_24%)]" />
 
-      <div className="ui-page-shell relative z-10 space-y-6 sm:space-y-8">
-        
-        {/* ─── HERO HEADER ─── */}
-        <PageHeader
-          title={
-            <span className="ui-heading-row">
-              <span>Placement Across The</span>
-              <span className="ui-title-accent">IIITians Network</span>
-            </span>
-          }
-          description="Explore placement statistics, top recruiters, and salary trends across different IIIT campuses."
-          searchControl={
-            <div className="relative">
-              <div className="ui-control flex h-11 items-center gap-3 px-3.5">
-                <Search size={18} className="shrink-0 text-slate-400" />
-                <input
-                  value={college}
-                  onChange={(e) => setCollege(e.target.value)}
-                  onFocus={() => setIsFocused(true)}
-                  onBlur={() => setTimeout(() => setIsFocused(false), 200)}
-                  onKeyDown={(e) => e.key === "Enter" && searchCollege(college)}
-                  placeholder="Search IIIT by name or city..."
-                  disabled={loading}
-                  className="h-full w-full bg-transparent text-sm font-medium text-slate-700 outline-none placeholder:text-slate-400 disabled:cursor-not-allowed"
-                />
-                {college && (
-                  <button
-                    onClick={() => { setCollege(""); setData(null); setSearched(false); setIsComparing(false); setCompareData(null); }}
-                    className="ui-icon-button h-7 w-7 "
-                    aria-label="Clear search"
-                  >
-                    <X size={14} />
-                  </button>
-                )}
-              </div>
-
-              <AnimatePresence>
-                {showSuggestions && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 5 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: 5 }}
-                    className="ui-panel absolute inset-x-0 top-[calc(100%+0.5rem)] z-30 p-2"
-                  >
-                    {filteredSuggestions.map((item) => (
-                      <button
-                        key={item}
-                        type="button"
-                        onMouseDown={(e) => e.preventDefault()}
-                        onClick={() => { setCollege(item); searchCollege(item); }}
-                        className="flex w-full items-center justify-between rounded-xl px-4 py-3 text-left text-sm font-bold text-slate-700 transition hover:bg-indigo-50/50 hover:text-indigo-700"
-                      >
-                        <span>{item}</span>
-                        <ArrowUpRight size={14} className="text-slate-300" />
-                      </button>
-                    ))}
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-          }
-          filters={data ? (
-            <YearSelector
-              years={data.yearlyPlacements.map((i: any) => i.year)}
-              value={year}
-              onChange={handleYearChange}
-            />
-          ) : (
-              <span className="ui-control flex h-11 items-center px-4 text-sm font-medium text-slate-500">
-              All years
-            </span>
-          )}
-          actions={undefined}
-        />
-
-        {/* ─── COMPARISON TOGGLE BUTTON ─── */}
-        {data && !loading && (
-          <div className="flex justify-end">
-            <button
-              onClick={() => {
-                setIsComparing(!isComparing);
-                if (isComparing) {
-                  setCompareCollege("");
-                  setCompareData(null);
-                }
-              }}
-              className={`ui-button inline-flex min-h-10 items-center gap-2 px-4 text-xs font-black  tracking-wider ${
-                isComparing 
-                  ? "bg-rose-50 border border-rose-200 text-rose-600 hover:bg-rose-100" 
-                  : "bg-white border border-slate-200 text-indigo-600 hover:bg-indigo-50/50 shadow-sm"
-              }`}
-            >
-              {isComparing ? (
-                <>
-                  <X size={14} /> Exit Comparison
-                </>
-              ) : (
-                <>
-                  <GraduationCap size={14} /> Compare with another IIIT
-                </>
-              )}
-            </button>
+      <div className="ui-page-shell relative z-10 space-y-7 pb-10 sm:space-y-9 sm:pb-14">
+        <header className="grid gap-7 border-b border-slate-200/80 pb-7 pt-1 sm:grid-cols-[minmax(0,1.1fr)_minmax(20rem,0.9fr)] sm:items-end sm:gap-10 sm:pb-9">
+          <div>
+            <h1 className="max-w-3xl text-4xl font-bold leading-[0.98] tracking-[-0.055em] text-slate-950 sm:text-6xl">
+              <span className="block">Placement</span>
+              <span className="mt-1 block text-indigo-700">Across IIITs</span>
+            </h1>
+            <p className="mt-5 max-w-xl text-sm leading-6 text-slate-600 sm:text-base sm:leading-7">
+              Explore campus and branch-level placement data, compare years, and follow salary trends.
+            </p>
           </div>
-        )}
+
+          <div className="relative">
+            <label htmlFor="placement-campus-search" className="mb-2 block text-xs font-semibold text-slate-700">
+              Find a campus
+            </label>
+            <div className="flex min-h-14 items-center gap-3 rounded-xl border border-slate-300 bg-white px-4 shadow-[0_8px_24px_rgba(15,23,42,0.06)] transition focus-within:border-indigo-400 focus-within:ring-4 focus-within:ring-indigo-100/70">
+              <Search size={18} className="shrink-0 text-slate-400" />
+              <input
+                id="placement-campus-search"
+                value={college}
+                onChange={(event) => setCollege(event.target.value)}
+                onFocus={() => setIsFocused(true)}
+                onBlur={() => setTimeout(() => setIsFocused(false), 200)}
+                onKeyDown={(event) => event.key === "Enter" && searchCollege(college)}
+                placeholder="Search by campus name..."
+                disabled={loading}
+                className="h-full min-w-0 flex-1 bg-transparent py-4 text-sm font-medium text-slate-800 outline-none placeholder:text-slate-400 disabled:cursor-not-allowed"
+              />
+              {college && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCollege("");
+                    setData(null);
+                    setSearched(false);
+                    setIsComparing(false);
+                    setCompareData(null);
+                    setYear(null);
+                  }}
+                  className="rounded-full p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+                  aria-label="Clear search"
+                >
+                  <X size={15} />
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => searchCollege(college)}
+                disabled={!college.trim() || loading}
+                className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-slate-950 px-3 text-xs font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : "Explore"}
+                {!loading && <ArrowUpRight size={14} />}
+              </button>
+            </div>
+
+            <AnimatePresence>
+              {showSuggestions && (
+                <motion.div
+                  initial={{ opacity: 0, y: 5 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 5 }}
+                  className="absolute inset-x-0 top-[calc(100%+0.5rem)] z-30 overflow-hidden rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl shadow-slate-900/10"
+                >
+                  {filteredSuggestions.map((item) => (
+                    <button
+                      key={item}
+                      type="button"
+                      onMouseDown={(event) => event.preventDefault()}
+                      onClick={() => {
+                        setCollege(item);
+                        searchCollege(item);
+                      }}
+                      className="flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm font-medium text-slate-700 transition hover:bg-indigo-50 hover:text-indigo-800"
+                    >
+                      <span>{item}</span>
+                      <ArrowUpRight size={14} className="text-slate-400" />
+                    </button>
+                  ))}
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+
+          {data && !loading && (
+            <div className="flex flex-col gap-3 sm:col-span-2 sm:flex-row sm:items-center sm:justify-between">
+              <YearSelector
+                years={data.yearlyPlacements.map((item: any) => item.year)}
+                value={year}
+                onChange={handleYearChange}
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  setIsComparing(!isComparing);
+                  if (isComparing) {
+                    setCompareCollege("");
+                    setCompareData(null);
+                  }
+                }}
+                className={`inline-flex h-10 w-fit items-center gap-2 rounded-lg px-3.5 text-xs font-semibold transition ${
+                  isComparing
+                    ? "bg-rose-50 text-rose-700 hover:bg-rose-100"
+                    : "text-indigo-700 hover:bg-indigo-50"
+                }`}
+              >
+                {isComparing ? <X size={14} /> : <GraduationCap size={15} />}
+                {isComparing ? "Close comparison" : "Compare campuses"}
+              </button>
+            </div>
+          )}
+        </header>
 
         {/* ─── COMPARATIVE VIEW COMPONENT ─── */}
         <AnimatePresence>
@@ -276,34 +284,37 @@ function PlacementPageClient() {
               exit={{ opacity: 0, height: 0 }}
               className="overflow-hidden"
             >
-              <div className="space-y-4 sm:space-y-5 sm:ui-panel sm:border-indigo-100 sm:bg-indigo-50/20 sm:p-5">
-                <div>
-                  <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2 sm:text-base sm:font-extrabold">
+              <div className="space-y-5 border-b border-slate-200 pb-7">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                  <div>
+                  <h3 className="flex items-center gap-2 text-base font-semibold text-slate-900 sm:text-lg">
                     <Building2 className="h-4 w-4 text-indigo-600" />
-                    Campus Comparison
+                    Campus comparison
                   </h3>
-                  <p className="text-xs text-slate-500 mt-0.5">Comparing with {selectedCollegeName}.</p>
-                </div>
-
-                <div className="sm:max-w-md">
-                  <select
-                    value={compareCollege}
-                    onChange={(e) => handleCompareSelect(e.target.value)}
-                    className="ui-control w-full px-3 py-2.5 text-sm font-bold sm:px-4 sm:py-3"
-                  >
-                    <option value="">Choose campus to compare...</option>
-                    {collegeOptions
-                      .filter((name) => name !== selectedCollegeName)
-                      .map((name) => (
-                        <option key={name} value={name}>{name}</option>
-                      ))
-                    }
-                  </select>
+                  <p className="mt-1 text-sm text-slate-500">Comparing {selectedCollegeName} with another campus.</p>
+                  </div>
+                  <div className="sm:max-w-sm sm:flex-1">
+                    <label htmlFor="placement-compare-campus" className="sr-only">Choose a campus to compare</label>
+                    <select
+                      id="placement-compare-campus"
+                      value={compareCollege}
+                      onChange={(event) => handleCompareSelect(event.target.value)}
+                      className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-indigo-400 focus:ring-4 focus:ring-indigo-100/70"
+                    >
+                      <option value="">Choose campus to compare...</option>
+                      {collegeOptions
+                        .filter((name) => name !== selectedCollegeName)
+                        .map((name) => (
+                          <option key={name} value={name}>{name}</option>
+                        ))}
+                    </select>
+                  </div>
                 </div>
 
                 {loadingCompare && (
-                  <div className="flex justify-center py-6">
-                    <Loader2 className="h-8 w-8 animate-spin text-indigo-600" />
+                  <div className="flex items-center gap-2 py-4 text-sm text-slate-500">
+                    <Loader2 className="h-4 w-4 animate-spin text-indigo-600" />
+                    Loading campus comparison…
                   </div>
                 )}
 

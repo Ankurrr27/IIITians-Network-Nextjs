@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import connectDB from "@/lib/mongoose";
 import College from "@/models/College";
 import { requireAdmin, isNextResponse } from "@/lib/requireAdmin";
+import { createAdminLog } from "@/lib/adminLog";
 
 function normalizeClubLinks(input: unknown) {
   let arr = input;
@@ -41,6 +42,13 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     if (body.clubLinks !== undefined) updates.clubLinks = normalizeClubLinks(body.clubLinks);
     const college = await College.findByIdAndUpdate(id, { $set: updates }, { new: true, runValidators: true });
     if (!college) return NextResponse.json({ message: "College not found" }, { status: 404 });
+    await createAdminLog({
+      adminId: payload.id,
+      action: "COLLEGE_UPDATED",
+      targetResource: "College",
+      targetId: id,
+      details: `Updated college ${college.name}.`,
+    });
     return NextResponse.json(college);
   } catch (err: unknown) {
     return NextResponse.json({ message: err instanceof Error ? err.message : "Server error" }, { status: 500 });
