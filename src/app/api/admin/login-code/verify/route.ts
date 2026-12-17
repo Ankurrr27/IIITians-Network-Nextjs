@@ -1,17 +1,11 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import connectDB from "@/lib/mongoose";
 import { createAdminSession } from "@/lib/adminSession";
 import Admin from "@/models/Admin";
 import AdminLoginCode from "@/models/AdminLoginCode";
+import { matchesAdminOtp } from "@/lib/adminOtp";
 
 const INVALID_CODE_MESSAGE = "The code is invalid or expired. Request a new code and try again.";
-
-function hashCode(email: string, code: string) {
-  const secret = process.env.JWT_SECRET;
-  if (!secret) throw new Error("JWT_SECRET not configured");
-  return createHmac("sha256", secret).update(`${email}:${code}`).digest();
-}
 
 export async function POST(req: NextRequest) {
   try {
@@ -27,6 +21,7 @@ export async function POST(req: NextRequest) {
     await connectDB();
     const challenge = await AdminLoginCode.findOne({
       email: allowedEmail,
+      $or: [{ purpose: "sign_in" }, { purpose: { $exists: false } }],
       expiresAt: { $gt: new Date() },
       attemptsRemaining: { $gt: 0 },
     });
@@ -34,21 +29,24 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ message: INVALID_CODE_MESSAGE }, { status: 401 });
     }
 
-    const suppliedHash = hashCode(allowedEmail, code);
-    const storedHash = Buffer.from(challenge.codeHash, "hex");
-    const matches =
-      /^\d{6}$/.test(code) &&
-      storedHash.length === suppliedHash.length &&
-      timingSafeEqual(storedHash, suppliedHash);
-
-    if (!matches) {
+    if (!matchesAdminOtp(allowedEmail, code, challenge.codeHash, "sign_in")) {
       const updatedChallenge = await AdminLoginCode.findOneAndUpdate(
-        { _id: challenge._id, attemptsRemaining: { $gt: 0 } },
+        {
+          _id: challenge._id,
+          codeHash: challenge.codeHash,
+          attemptsRemaining: { $gt: 0 },
+          $or: [{ purpose: "sign_in" }, { purpose: { $exists: false } }],
+        },
         { $inc: { attemptsRemaining: -1 } },
         { new: true }
       );
       if (updatedChallenge?.attemptsRemaining === 0) {
-        await AdminLoginCode.deleteOne({ _id: challenge._id });
+        await AdminLoginCode.deleteOne({
+          _id: challenge._id,
+          codeHash: challenge.codeHash,
+          attemptsRemaining: 0,
+          $or: [{ purpose: "sign_in" }, { purpose: { $exists: false } }],
+        });
       }
       return NextResponse.json({ message: INVALID_CODE_MESSAGE }, { status: 401 });
     }
@@ -56,6 +54,7 @@ export async function POST(req: NextRequest) {
     const consumed = await AdminLoginCode.deleteOne({
       _id: challenge._id,
       codeHash: challenge.codeHash,
+      $or: [{ purpose: "sign_in" }, { purpose: { $exists: false } }],
       expiresAt: { $gt: new Date() },
       attemptsRemaining: { $gt: 0 },
     });

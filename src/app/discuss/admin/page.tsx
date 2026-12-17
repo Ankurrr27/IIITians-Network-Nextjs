@@ -6,9 +6,7 @@ import {
   CheckCircle2,
   Clock3,
   ExternalLink,
-  Mail,
   Newspaper,
-  Phone,
   ShieldCheck,
   Trash2,
   UserCog,
@@ -68,15 +66,6 @@ const emptyClubEditForm: ClubEditForm = {
   email: "",
   website: "",
 };
-
-function StatCard({ label, value }: { label: string; value: number }) {
-  return (
-    <div className="rounded-2xl bg-slate-50 px-4 py-3 ring-1 ring-slate-200/80">
-      <div className="text-sm font-medium text-slate-600">{label}</div>
-      <div className="mt-1 text-2xl font-semibold text-slate-900">{value}</div>
-    </div>
-  );
-}
 
 function StatusPill({ status }: { status: string }) {
   if (status === "approved") {
@@ -339,37 +328,34 @@ export default function DiscussAdminPage() {
 
   return (
     <AdminLayout>
-      <div className="space-y-6">
+      <div className="space-y-4">
         {/* Workspace Summary */}
-        <section className="rounded-[1.25rem] border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.24em] text-indigo-600">
-                Discuss Workspace
-              </p>
-              <h1 className="mt-2 text-2xl font-semibold tracking-tight text-slate-900 sm:text-4xl">
-                Discuss Accounts & Moderation
+        <section className="border-b border-slate-200 pb-3">
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+            <div className="min-w-0">
+              <h1 className="text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">
+                Manage Discuss
               </h1>
-              <p className="mt-2 text-sm text-slate-600 font-semibold leading-relaxed">
+              <p className="mt-1 max-w-2xl text-xs leading-relaxed text-slate-500 sm:text-sm">
                 Manage verified club identities, review who is posting, and moderate what goes live on the network board.
               </p>
             </div>
-            <div className="flex flex-col gap-3 sm:items-end">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 lg:justify-end">
               <a
                 href="/discuss?clubAccount=true"
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-slate-900 px-3 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-slate-800"
+                className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md bg-indigo-600 px-3 text-xs font-semibold text-white transition hover:bg-indigo-700"
               >
                 <Plus className="h-3.5 w-3.5" />
                 Add Club
               </a>
-              <div className="grid shrink-0 gap-3 sm:grid-cols-5">
-                <StatCard label="Accounts" value={stats.accounts} />
-                <StatCard label="Verified" value={stats.authorised} />
-                <StatCard label="Pending Accounts" value={stats.pendingAccounts} />
-                <StatCard label="Pending Posts" value={stats.pendingPosts} />
-                <StatCard label="Pinned Posts" value={stats.pinnedPosts} />
+              <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-500">
+                <span>Accounts <strong className="ml-1 text-slate-900">{stats.accounts}</strong></span>
+                <span>Verified <strong className="ml-1 text-slate-900">{stats.authorised}</strong></span>
+                <span>Pending accounts <strong className="ml-1 text-slate-900">{stats.pendingAccounts}</strong></span>
+                <span>Pending posts <strong className="ml-1 text-slate-900">{stats.pendingPosts}</strong></span>
+                <span>Pinned posts <strong className="ml-1 text-slate-900">{stats.pinnedPosts}</strong></span>
               </div>
             </div>
           </div>
@@ -402,14 +388,12 @@ export default function DiscussAdminPage() {
         )}
 
         {/* Discuss Accounts Section */}
-        {activeSection === "clubs" && <section className="rounded-[1.25rem] border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-          <div className="mb-5 flex items-center gap-3 border-b border-slate-100 pb-4">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-white">
-              <ShieldCheck className="h-5 w-5" />
-            </div>
+        {activeSection === "clubs" && <section className="bg-white">
+          <div className="mb-3 flex items-center gap-2 border-b border-slate-200 pb-2">
+            <ShieldCheck className="h-4 w-4 text-indigo-600" />
             <div>
-              <h2 className="text-xl font-bold text-slate-900">Club Identities</h2>
-              <p className="text-xs text-slate-500 font-semibold">Verify and moderate discuss account credentials</p>
+              <h2 className="text-lg font-semibold text-slate-900">Club identities</h2>
+              <p className="text-xs text-slate-500">Verify and manage Discuss account credentials.</p>
             </div>
           </div>
 
@@ -421,9 +405,9 @@ export default function DiscussAdminPage() {
           ) : accounts.length === 0 ? (
             <p className="py-4 text-sm font-semibold text-slate-400">No discuss accounts found.</p>
           ) : (
-            <div className="overflow-x-auto rounded-[1.15rem] border border-slate-200">
-              <div className="min-w-[1100px]">
-                <div className="grid grid-cols-[minmax(240px,1.2fr)_minmax(180px,0.85fr)_160px_170px_minmax(260px,1fr)] border-b border-slate-200 bg-slate-50/80 px-5 py-3 text-xs font-bold uppercase tracking-wide text-slate-500">
+            <div className="overflow-x-auto border-y border-slate-200">
+              <div className="min-w-[1220px]">
+                <div className="grid grid-cols-[minmax(240px,1.1fr)_minmax(180px,0.9fr)_150px_170px_minmax(390px,1.6fr)] border-b border-slate-200 bg-slate-50 px-3 py-2.5 text-[10px] font-bold uppercase tracking-wide text-slate-500">
                   <div>Club</div>
                   <div>Contact</div>
                   <div>Role</div>
@@ -431,9 +415,9 @@ export default function DiscussAdminPage() {
                   <div className="text-right">Actions</div>
                 </div>
                 {accounts.map((account) => (
-                  <div key={account._id} className="grid grid-cols-[minmax(240px,1.2fr)_minmax(180px,0.85fr)_160px_170px_minmax(260px,1fr)] items-center gap-4 border-b border-slate-100 px-5 py-4 last:border-b-0">
+                  <div key={account._id} className="grid grid-cols-[minmax(240px,1.1fr)_minmax(180px,0.9fr)_150px_170px_minmax(390px,1.6fr)] items-center gap-4 border-b-2 border-slate-200 px-3 py-4 last:border-b-0 hover:bg-slate-50/70">
                     <div className="min-w-0">
-                      <div className="font-bold text-slate-900">{account.clubName}</div>
+                      <div className="text-sm font-bold text-slate-900">{account.clubName}</div>
                       <div className="mt-1 flex flex-wrap gap-2 text-xs text-slate-500">
                         <span className="inline-flex items-center gap-1">
                           <Building2 className="h-3.5 w-3.5" />
@@ -468,18 +452,18 @@ export default function DiscussAdminPage() {
                         {account.badgeLabel || (account.isAuthorized ? "Verified" : "Pending")}
                       </span>
                     </div>
-                    <div className="flex flex-wrap justify-end gap-2">
+                    <div className="flex flex-nowrap justify-end gap-1.5">
                       <button
                         type="button"
                         disabled={savingId === account._id}
                         onClick={() => openClubEditor(account)}
-                        className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
+                        className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
                       >
                         <Pencil className="h-3.5 w-3.5" />
                         Edit
                       </button>
                       {account.website && (
-                        <a href={account.website} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-indigo-700">
+                        <a href={account.website} target="_blank" rel="noreferrer" className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:text-indigo-700">
                           <ExternalLink className="h-3.5 w-3.5" />
                           Link
                         </a>
@@ -491,7 +475,7 @@ export default function DiscussAdminPage() {
                           isAuthorized: !account.isAuthorized,
                           badgeLabel: !account.isAuthorized ? account.badgeLabel || "Verified by network" : "Pending verification",
                         })}
-                        className="inline-flex items-center gap-1.5 rounded-full bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-slate-800 disabled:opacity-50"
+                        className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md bg-slate-900 px-2.5 py-1.5 text-xs font-semibold text-white transition hover:bg-slate-800 disabled:opacity-50"
                       >
                         <UserCog className="h-3.5 w-3.5" />
                         {account.isAuthorized ? "Deauthorize" : "Verify"}
@@ -500,7 +484,7 @@ export default function DiscussAdminPage() {
                         type="button"
                         disabled={savingId === account._id}
                         onClick={() => deleteAccount(account._id)}
-                        className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-100 disabled:opacity-50"
+                        className="inline-flex shrink-0 items-center gap-1.5 rounded-md bg-rose-50 px-2.5 py-1.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-100 disabled:opacity-50"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -513,19 +497,17 @@ export default function DiscussAdminPage() {
         </section>}
 
         {/* Discuss Posts Section */}
-        {activeSection === "posts" && <section className="rounded-[1.25rem] border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-          <div className="mb-5 flex items-center justify-between border-b border-slate-100 pb-4">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900 text-white">
-                <Sparkles className="h-5 w-5" />
-              </div>
+        {activeSection === "posts" && <section className="bg-white">
+          <div className="mb-3 flex items-center justify-between gap-3 border-b border-slate-200 pb-2">
+            <div className="flex items-center gap-2">
+              <Sparkles className="h-4 w-4 text-indigo-600" />
               <div>
-                <h2 className="text-xl font-bold text-slate-900">Discuss Boards Moderation</h2>
-                <p className="text-xs text-slate-500 font-semibold">Review, approve, reject · Pin posts to highlight them at the top of the public feed</p>
+                <h2 className="text-lg font-semibold text-slate-900">Discuss posts</h2>
+                <p className="text-xs text-slate-500">Review submissions and manage visibility on the public feed.</p>
               </div>
             </div>
             {stats.pinnedPosts > 0 && (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1.5 text-xs font-bold text-amber-700 ring-1 ring-amber-300">
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700">
                 <Pin className="h-3.5 w-3.5 fill-amber-500" />
                 {stats.pinnedPosts} pinned
               </span>
@@ -540,19 +522,19 @@ export default function DiscussAdminPage() {
           ) : posts.length === 0 ? (
             <p className="text-sm font-semibold text-slate-400 py-4">No discuss posts found.</p>
           ) : (
-            <div className="space-y-6">
+            <div className="space-y-4">
 
               {/* ── PINNED SECTION ── */}
               {adminPinnedPosts.length > 0 && (
                 <div>
-                  <div className="mb-3 flex items-center gap-2 rounded-xl bg-amber-50 px-4 py-2.5 ring-1 ring-amber-200">
+                  <div className="mb-2 flex items-center gap-2 border-b border-amber-200 pb-2">
                     <Pin className="h-4 w-4 fill-amber-500 text-amber-500" />
                     <span className="text-sm font-bold text-amber-700">Pinned Posts — visible at the top of the public discuss feed</span>
-                    <span className="ml-auto rounded-full bg-amber-200 px-2 py-0.5 text-[10px] font-bold text-amber-800">{adminPinnedPosts.length}</span>
+                    <span className="ml-auto text-xs font-semibold text-amber-700">{adminPinnedPosts.length}</span>
                   </div>
-                  <div className="space-y-3">
+                  <div className="divide-y divide-slate-200">
                     {adminPinnedPosts.map((post) => (
-                      <article key={post._id} className="rounded-2xl border-2 border-amber-300 bg-amber-50/60 p-5 space-y-4 shadow-sm">
+                      <article key={post._id} className="border-l-2 border-amber-400 py-4 pl-4 first:pt-2 last:pb-2">
                         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                           <div className="max-w-3xl space-y-3">
                             <div className="flex flex-wrap items-center gap-2">
@@ -568,8 +550,8 @@ export default function DiscussAdminPage() {
                               )}
                               {post.isFeatured && <span className="rounded-full bg-sky-50 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-sky-700">Featured</span>}
                             </div>
-                            <h3 className="text-xl font-bold text-slate-900">{post.title}</h3>
-                            <p className="text-sm leading-relaxed text-slate-600 font-semibold">{post.description}</p>
+                            <h3 className="text-lg font-semibold text-slate-900">{post.title}</h3>
+                            <p className="text-sm leading-relaxed text-slate-600">{post.description}</p>
                             {post.banner?.url && (
                               <button type="button" onClick={() => openBannerPreview(post.banner!.url!, post.title)} className="group relative flex h-44 w-full items-center justify-center overflow-hidden rounded-xl bg-slate-950 ring-1 ring-amber-200">
                                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -634,9 +616,9 @@ export default function DiscussAdminPage() {
                       <span className="ml-auto rounded-full bg-slate-200 px-2 py-0.5 text-[10px] font-bold text-slate-600">{adminRegularPosts.length}</span>
                     </div>
                   )}
-                  <div className="space-y-3">
+                  <div className="divide-y divide-slate-200">
                     {adminRegularPosts.map((post) => (
-                      <article key={post._id} className="rounded-2xl border border-slate-200 bg-slate-50 p-5 space-y-4">
+                      <article key={post._id} className="py-4 first:pt-2 last:pb-2">
                         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                           <div className="max-w-3xl space-y-3">
                             <div className="flex flex-wrap items-center gap-2">
@@ -649,8 +631,8 @@ export default function DiscussAdminPage() {
                               )}
                               {post.isFeatured && <span className="rounded-full bg-sky-50 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-sky-700">Featured</span>}
                             </div>
-                            <h3 className="text-xl font-bold text-slate-900">{post.title}</h3>
-                            <p className="text-sm leading-relaxed text-slate-600 font-semibold">{post.description}</p>
+                            <h3 className="text-lg font-semibold text-slate-900">{post.title}</h3>
+                            <p className="text-sm leading-relaxed text-slate-600">{post.description}</p>
                             {post.banner?.url && (
                               <button type="button" onClick={() => openBannerPreview(post.banner!.url!, post.title)} className="group relative flex h-44 w-full items-center justify-center overflow-hidden rounded-xl bg-slate-950 ring-1 ring-slate-200">
                                 {/* eslint-disable-next-line @next/next/no-img-element */}

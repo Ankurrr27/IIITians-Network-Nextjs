@@ -34,6 +34,7 @@
 html {
   font-size: 15px;
   scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--ifm-navbar-height) + 1rem);
 }
 
 body {
@@ -92,6 +93,7 @@ html[data-theme="light"] body {
 .theme-doc-markdown h2,
 .theme-doc-markdown h3,
 .theme-doc-markdown h4 {
+  scroll-margin-top: calc(var(--ifm-navbar-height) + 1rem);
   font-weight: 650;
   letter-spacing: -0.025em;
   line-height: 1.12;
@@ -144,5 +146,11 @@ html[data-theme="light"] body {
 @media (max-width: 767px) {
   .theme-doc-markdown {
     padding: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
   }
 }

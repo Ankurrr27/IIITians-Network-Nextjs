@@ -1,18 +1,30 @@
 "use client";
-import { useEffect, useState } from "react";
+import { createContext, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import api from "@/lib/apiClient";
+
+export interface AdminIdentity {
+  email: string;
+  role: "super_admin" | "admin";
+}
+
+export const AdminIdentityContext = createContext<AdminIdentity | null>(null);
 
 export default function RequireAdmin({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const [checking, setChecking] = useState(true);
   const [authorized, setAuthorized] = useState(false);
+  const [identity, setIdentity] = useState<AdminIdentity | null>(null);
 
   useEffect(() => {
     const token = localStorage.getItem("adminToken");
     if (!token) { router.replace("/admin"); return; }
-    api.get("/admin/me")
-      .then(() => { setAuthorized(true); setChecking(false); })
+    api.get<AdminIdentity>("/admin/me")
+      .then((response) => {
+        setIdentity(response.data);
+        setAuthorized(true);
+        setChecking(false);
+      })
       .catch(() => { localStorage.removeItem("adminToken"); router.replace("/admin"); });
   }, [router]);
 
@@ -23,5 +35,9 @@ export default function RequireAdmin({ children }: { children: React.ReactNode }
   );
 
   if (!authorized) return null;
-  return <>{children}</>;
+  return (
+    <AdminIdentityContext.Provider value={identity}>
+      {children}
+    </AdminIdentityContext.Provider>
+  );
 }

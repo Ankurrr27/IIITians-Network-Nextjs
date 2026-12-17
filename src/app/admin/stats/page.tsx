@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   AlertCircle,
   BarChart3,
@@ -72,6 +72,14 @@ function formatNumber(n: number): string {
   return String(n);
 }
 
+function responseMessage(error: unknown, fallback: string): string {
+  if (typeof error === "object" && error !== null && "response" in error) {
+    const response = (error as { response?: { data?: { message?: unknown } } }).response;
+    if (typeof response?.data?.message === "string") return response.data.message;
+  }
+  return fallback;
+}
+
 export default function AdminStatsPage() {
   const [form, setForm] = useState<SiteStats>(initialForm);
   const [loading, setLoading] = useState(true);
@@ -79,28 +87,50 @@ export default function AdminStatsPage() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
+  const fetchStats = useCallback(async (): Promise<SiteStats> => {
+    const response = await api.get<SiteStats>("/site-stats");
+    const data = response.data;
+    return {
+      instagramFollowers: Number(data.instagramFollowers) || 0,
+      linkedinFollowers: Number(data.linkedinFollowers) || 0,
+      overallReach: Number(data.overallReach) || 0,
+      totalViews: Number(data.totalViews) || 0,
+    };
+  }, []);
+
   const loadStats = async () => {
     setLoading(true);
     setError("");
     try {
-      const response = await api.get<SiteStats>("/site-stats");
-      const data = response.data;
-      setForm({
-        instagramFollowers: Number(data.instagramFollowers) || 0,
-        linkedinFollowers: Number(data.linkedinFollowers) || 0,
-        overallReach: Number(data.overallReach) || 0,
-        totalViews: Number(data.totalViews) || 0,
-      });
-    } catch (err: any) {
-      setError(err.response?.data?.message || "Could not load site stats.");
+      setForm(await fetchStats());
+    } catch (err: unknown) {
+      setError(responseMessage(err, "Could not load site stats."));
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    loadStats();
-  }, []);
+    let active = true;
+    const loadInitialStats = async () => {
+      try {
+        const stats = await fetchStats();
+        if (active) {
+          setForm(stats);
+          setError("");
+        }
+      } catch (err: unknown) {
+        if (active) setError(responseMessage(err, "Could not load site stats."));
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+
+    void loadInitialStats();
+    return () => {
+      active = false;
+    };
+  }, [fetchStats]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -113,10 +143,16 @@ export default function AdminStatsPage() {
     setError("");
     setSuccess("");
     try {
-      await api.put("/site-stats", form);
+      const response = await api.put<SiteStats>("/site-stats", form);
+      setForm({
+        instagramFollowers: Number(response.data.instagramFollowers) || 0,
+        linkedinFollowers: Number(response.data.linkedinFollowers) || 0,
+        overallReach: Number(response.data.overallReach) || 0,
+        totalViews: Number(response.data.totalViews) || 0,
+      });
       setSuccess("Network Reach Stats updated successfully.");
-    } catch (err: any) {
-      setError(err.response?.data?.message || "Could not save site stats.");
+    } catch (err: unknown) {
+      setError(responseMessage(err, "Could not save site stats."));
     } finally {
       setSaving(false);
     }
@@ -140,10 +176,9 @@ export default function AdminStatsPage() {
           description="Manage the public-facing network reach numbers shown across the site — Instagram, LinkedIn, overall reach, and total views."
           badge="Site stats"
           badgeColor="indigo"
-          backHref="/admin"
           icon={BarChart3}
           stats={
-            <div className="grid grid-cols-2 gap-2">
+            <div className="flex flex-wrap gap-x-4 gap-y-1">
               <AdminStatCard
                 label="Total Reach"
                 value={formatNumber(form.overallReach)}
@@ -175,40 +210,22 @@ export default function AdminStatsPage() {
           </div>
         )}
 
-        {/* Live preview cards */}
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {/* Live preview */}
+        <div className="grid grid-cols-2 border-y border-slate-200 sm:grid-cols-4">
           {statMeta.map(({ key, label, icon: Icon, color }) => (
             <div
               key={key}
-              className={`flex flex-col gap-2 rounded-xl border p-4 shadow-sm transition
-                ${color === "rose" ? "border-rose-100 bg-rose-50/60" : ""}
-                ${color === "sky" ? "border-sky-100 bg-sky-50/60" : ""}
-                ${color === "indigo" ? "border-indigo-100 bg-indigo-50/60" : ""}
-                ${color === "emerald" ? "border-emerald-100 bg-emerald-50/60" : ""}
-              `}
+              className="flex items-center gap-2 border-b border-slate-200 px-2 py-3 last:border-b-0 sm:border-b-0 sm:border-r sm:px-3 sm:last:border-r-0"
             >
-              <div
-                className={`flex h-8 w-8 items-center justify-center rounded-lg
-                  ${color === "rose" ? "bg-rose-100 text-rose-600" : ""}
-                  ${color === "sky" ? "bg-sky-100 text-sky-600" : ""}
-                  ${color === "indigo" ? "bg-indigo-100 text-indigo-600" : ""}
-                  ${color === "emerald" ? "bg-emerald-100 text-emerald-600" : ""}
-                `}
-              >
-                <Icon className="h-4 w-4" />
-              </div>
+              <Icon className={`h-4 w-4 shrink-0
+                ${color === "rose" ? "text-rose-600" : ""}
+                ${color === "sky" ? "text-sky-600" : ""}
+                ${color === "indigo" ? "text-indigo-600" : ""}
+                ${color === "emerald" ? "text-emerald-600" : ""}
+              `} />
               <div>
-                <div
-                  className={`text-xl font-bold sm:text-2xl
-                    ${color === "rose" ? "text-rose-700" : ""}
-                    ${color === "sky" ? "text-sky-700" : ""}
-                    ${color === "indigo" ? "text-indigo-700" : ""}
-                    ${color === "emerald" ? "text-emerald-700" : ""}
-                  `}
-                >
-                  {formatNumber(form[key])}
-                </div>
-                <div className="mt-0.5 text-[11px] font-semibold text-slate-500">{label}</div>
+                <div className="text-lg font-semibold leading-5 text-slate-900">{formatNumber(form[key])}</div>
+                <div className="mt-0.5 text-[11px] text-slate-500">{label}</div>
               </div>
             </div>
           ))}
@@ -216,14 +233,14 @@ export default function AdminStatsPage() {
 
         {/* Edit form */}
         <AdminCard>
-          <form onSubmit={handleSave} className="space-y-5">
+          <form onSubmit={handleSave} className="space-y-4">
             <AdminCardHeader
               title="Edit Stats"
               description="Update the four network reach figures. Changes are reflected site-wide immediately after saving."
             />
 
             <div className="grid gap-4 sm:grid-cols-2">
-              {statMeta.map(({ key, label, description, placeholder, icon: Icon }) => (
+              {statMeta.map(({ key, label, description, placeholder }) => (
                 <div key={key} className="flex flex-col gap-1">
                   <AdminInput
                     label={label}
@@ -247,7 +264,7 @@ export default function AdminStatsPage() {
                 type="button"
                 variant="outline"
                 onClick={loadStats}
-                disabled={saving}
+                disabled={saving || loading}
               >
                 Reload from server
               </AdminButton>

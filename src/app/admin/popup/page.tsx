@@ -104,16 +104,24 @@ export default function PopupSchedulePage() {
 
   return (
     <AdminLayout>
-      <div className="space-y-6">
+      <div className="space-y-4">
         <AdminHeader
           title="Tournament Popup"
           description="Control when the Inter-IIIT Esports Championship popup is shown across the public site."
           icon={CalendarClock}
           badge="Site content"
           badgeColor="sky"
-          backHref="/admin"
           stats={
-            <div className={`flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-bold ${status === "Active" ? "bg-emerald-50 text-emerald-700" : status === "Scheduled" ? "bg-amber-50 text-amber-700" : "bg-slate-100 text-slate-600"}`}>
+            <div
+              aria-live="polite"
+              className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-sm font-semibold ${
+                status === "Active"
+                  ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                  : status === "Scheduled"
+                    ? "border-amber-200 bg-amber-50 text-amber-700"
+                    : "border-slate-200 bg-slate-50 text-slate-700"
+              }`}
+            >
               {status === "Active" ? <CheckCircle2 className="h-4 w-4" /> : <CircleOff className="h-4 w-4" />}
               {status}
             </div>
@@ -128,13 +136,13 @@ export default function PopupSchedulePage() {
         )}
 
         <AdminCard>
-          <form onSubmit={handleSave} className="space-y-5">
+          <form onSubmit={handleSave} className="space-y-4">
             <AdminCardHeader
               title="Display window"
               description="The popup is shown only while enabled and within the selected time window. Times use your browser's local timezone."
             />
 
-            <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
+            <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 bg-slate-50/60 p-4">
               <input
                 type="checkbox"
                 checked={form.enabled}
@@ -163,7 +171,7 @@ export default function PopupSchedulePage() {
                 disabled={loading}
               />
             </div>
-            <p className="text-xs leading-5 text-slate-500">Leave a time empty for no scheduled boundary. The enabled switch must be on for the schedule to run.</p>
+            <p className="text-sm leading-6 text-slate-600">Leave a time empty for no scheduled boundary. The enabled switch must be on for the schedule to run.</p>
 
             <div className="flex justify-end border-t border-slate-100 pt-4">
               <AdminButton type="submit" icon={Save} isLoading={saving} disabled={loading}>

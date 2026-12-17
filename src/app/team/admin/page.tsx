@@ -96,7 +96,7 @@ export default function TeamAdminPage() {
       if (legacySyncResult.status === "rejected") {
         setError("Could not sync existing team profiles to Legacy.");
       }
-    } catch (err: any) {
+    } catch {
       setError("Failed to load team members.");
     } finally {
       setLoading(false);
@@ -313,7 +313,7 @@ export default function TeamAdminPage() {
 
   return (
     <AdminLayout>
-      <div className="space-y-6">
+      <div className="space-y-4">
         <AdminHeader
           title="Team Management"
           description="Manage active team members, copy teams from previous years, and promote members."
@@ -601,7 +601,7 @@ export default function TeamAdminPage() {
             <div className="mb-5 flex items-start justify-between gap-4 border-b border-slate-100 pb-4">
               <div>
                 <h2 className="text-xl font-bold text-slate-900">Review team request</h2>
-                <p className="mt-1 text-sm text-slate-500">Review or edit the applicant's profile and requested tenure before accepting.</p>
+                <p className="mt-1 text-sm text-slate-500">Review or edit the applicant&apos;s profile and requested tenure before accepting.</p>
               </div>
               <button type="button" onClick={() => setReviewingRequest(null)} className="rounded-full p-2 text-slate-500 hover:bg-slate-100" aria-label="Close request review">
                 <X className="h-5 w-5" />

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Building2, Plus, CheckCircle2 } from "lucide-react";
+import { Plus, CheckCircle2 } from "lucide-react";
 import api from "@/lib/apiClient";
 import type { ClubLink } from "@/types";
 import FormItem from "./FormItem";
@@ -7,6 +7,14 @@ import { AssetInlinePicker, MultiAssetInlinePicker } from "./AssetPicker";
 
 interface CreateCollegeSectionProps {
   onSuccess: () => void;
+}
+
+function responseMessage(error: unknown, fallback: string) {
+  if (typeof error === "object" && error !== null && "response" in error) {
+    const response = (error as { response?: { data?: { message?: unknown } } }).response;
+    if (typeof response?.data?.message === "string") return response.data.message;
+  }
+  return fallback;
 }
 
 const initialCollegeForm = {
@@ -113,35 +121,28 @@ export default function CreateCollegeSection({ onSuccess }: CreateCollegeSection
       setLogoFile(null);
       setSuccess("College added successfully to the network.");
       onSuccess();
-    } catch (err: any) {
-      setError(err.response?.data?.message || "Could not add college.");
+    } catch (err: unknown) {
+      setError(responseMessage(err, "Could not add college."));
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <section className="rounded-[1.8rem] border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-      <div className="mb-4 flex items-center gap-3">
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-md">
-          <Building2 className="h-5 w-5" />
-        </div>
-        <h2 className="text-xl font-bold text-slate-900">Add college</h2>
-      </div>
-
+    <section className="bg-white">
       {error && (
-        <div className="mb-4 rounded-xl bg-rose-50 border border-rose-100 p-4 text-xs font-semibold text-rose-600">
+        <div className="mb-3 border-l-2 border-rose-500 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">
           {error}
         </div>
       )}
       {success && (
-        <div className="mb-4 rounded-xl bg-emerald-50 border border-emerald-100 p-4 text-xs font-semibold text-emerald-600">
+        <div className="mb-3 border-l-2 border-emerald-500 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-700">
           {success}
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-6">
-        <div className="grid gap-4 sm:grid-cols-3">
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div className="grid gap-3 sm:grid-cols-3">
           <FormItem label="College Name">
             <input
               type="text"
@@ -150,7 +151,7 @@ export default function CreateCollegeSection({ onSuccess }: CreateCollegeSection
               value={form.name}
               onChange={handleChange}
               required
-              className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3.5 text-sm font-semibold text-slate-900 outline-none transition focus:border-indigo-600 focus:ring-4 focus:ring-indigo-100"
+              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100"
             />
           </FormItem>
           <FormItem label="Official Website">
@@ -160,7 +161,7 @@ export default function CreateCollegeSection({ onSuccess }: CreateCollegeSection
               placeholder="e.g. https://iiitkota.ac.in"
               value={form.website}
               onChange={handleChange}
-              className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3.5 text-sm font-medium text-slate-600 outline-none transition focus:border-indigo-600 focus:ring-4 focus:ring-indigo-100"
+              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-600 outline-none transition focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100"
             />
           </FormItem>
           <FormItem label="Student Portal / Login">
@@ -170,12 +171,12 @@ export default function CreateCollegeSection({ onSuccess }: CreateCollegeSection
               placeholder="e.g. https://students.iiit.ac.in"
               value={form.clubLink}
               onChange={handleChange}
-              className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3.5 text-sm font-medium text-slate-600 outline-none transition focus:border-indigo-600 focus:ring-4 focus:ring-indigo-100"
+              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-600 outline-none transition focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100"
             />
           </FormItem>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-3">
           <FormItem label="Main Cover Photo">
             <AssetInlinePicker
               title="Choose Cover"
@@ -202,35 +203,35 @@ export default function CreateCollegeSection({ onSuccess }: CreateCollegeSection
         <FormItem label="Short Description">
           <textarea
             name="description"
-            rows={3}
+            rows={2}
             placeholder="e.g. A fast-growing IIIT known for strong coding culture and active communities..."
             value={form.description}
             onChange={handleChange}
-            className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3.5 text-sm leading-relaxed text-slate-700 outline-none transition focus:border-indigo-600 focus:ring-4 focus:ring-indigo-100 font-semibold"
+            className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm leading-relaxed text-slate-700 outline-none transition focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100"
           />
         </FormItem>
 
-        <div className="rounded-[1.4rem] bg-indigo-50/30 p-5 ring-1 ring-indigo-100/50">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="border-y border-slate-200 py-4">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <div className="text-sm font-bold text-slate-900">Featured Clubs & Societies</div>
-              <div className="text-[11px] font-bold text-slate-500">
+              <div className="text-sm font-semibold text-slate-900">Featured Clubs & Societies</div>
+              <div className="mt-0.5 text-xs text-slate-500">
                 Add named links that will appear directly on the college card.
               </div>
             </div>
             <button
               type="button"
               onClick={addClubLinkRow}
-              className="inline-flex items-center gap-1.5 rounded-full bg-slate-900 px-4 py-2 text-xs font-bold text-white transition hover:bg-slate-800"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-700 hover:text-indigo-900"
             >
               <Plus size={14} />
               Add Society
             </button>
           </div>
 
-          <div className="mt-4 space-y-3">
+          <div className="mt-2 space-y-2">
             {form.clubLinks.map((item, index) => (
-              <div key={`create-club-link-${index}`} className="flex flex-col gap-3 sm:flex-row">
+              <div key={`create-club-link-${index}`} className="flex flex-col gap-2 sm:flex-row">
                 <div className="flex-1">
                   <input
                     type="text"
@@ -239,7 +240,7 @@ export default function CreateCollegeSection({ onSuccess }: CreateCollegeSection
                     onChange={(event) =>
                       handleClubLinkChange(index, "name", event.target.value)
                     }
-                    className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-800 outline-none transition focus:border-indigo-600 focus:ring-4 focus:ring-indigo-100"
+                    className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 outline-none transition focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100"
                   />
                 </div>
                 <div className="flex-[1.5]">
@@ -250,13 +251,13 @@ export default function CreateCollegeSection({ onSuccess }: CreateCollegeSection
                     onChange={(event) =>
                       handleClubLinkChange(index, "url", event.target.value)
                     }
-                    className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-600 outline-none transition focus:border-indigo-600 focus:ring-4 focus:ring-indigo-100"
+                    className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-600 outline-none transition focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100"
                   />
                 </div>
                 <button
                   type="button"
                   onClick={() => removeClubLinkRow(index)}
-                  className="inline-flex h-11 items-center justify-center rounded-xl border border-slate-200 bg-rose-50 px-5 text-sm font-bold text-rose-600 transition hover:bg-rose-600 hover:text-white"
+                  className="inline-flex h-9 items-center justify-center rounded-lg px-3 text-xs font-medium text-rose-600 transition hover:bg-rose-50"
                 >
                   Remove
                 </button>
@@ -269,14 +270,14 @@ export default function CreateCollegeSection({ onSuccess }: CreateCollegeSection
           <button
             type="submit"
             disabled={loading}
-            className="group inline-flex items-center gap-2 rounded-2xl bg-indigo-600 px-10 py-4 text-sm font-black uppercase tracking-widest text-white shadow-xl shadow-indigo-100 transition-all hover:bg-indigo-700 hover:shadow-indigo-200 active:scale-95 disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex h-10 items-center gap-2 rounded-lg bg-indigo-600 px-5 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {loading ? (
               "Publishing..."
             ) : (
               <>
-                <CheckCircle2 className="h-5 w-5" />
-                Add College to Network
+                <CheckCircle2 className="h-4 w-4" />
+                Add college
               </>
             )}
           </button>

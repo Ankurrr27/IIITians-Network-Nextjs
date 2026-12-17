@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { ArrowDown, ArrowUp, BellRing, Plus, Sparkles, AlertCircle } from "lucide-react";
+import { isAxiosError } from "axios";
+import { ArrowDown, ArrowUp, BellRing, Plus, Sparkles, AlertCircle, Trash2 } from "lucide-react";
 import api from "@/lib/apiClient";
 import AdminLayout from "@/components/AdminLayout";
 import { AdminHeader, AdminStatCard } from "@/components/admin/AdminHeader";
@@ -10,11 +11,21 @@ import { AdminButton } from "@/components/admin/AdminButton";
 import { AdminInput, AdminSelect, AdminTextarea } from "@/components/admin/AdminInput";
 import type { IAppNotification } from "@/types";
 
-const initialForm = {
+type NotificationColorTone = "indigo" | "emerald" | "sky" | "amber" | "rose" | "fuchsia" | "slate";
+
+const initialForm: {
+  title: string;
+  message: string;
+  type: string;
+  colorTone: NotificationColorTone;
+  order: number;
+  isActive: boolean;
+  showOnEntry: boolean;
+} = {
   title: "",
   message: "",
   type: "milestone",
-  colorTone: "indigo" as "indigo" | "emerald" | "sky" | "amber" | "rose" | "fuchsia" | "slate",
+  colorTone: "indigo",
   order: 0,
   isActive: false,
   showOnEntry: true,
@@ -29,7 +40,7 @@ const typeOptions = [
   { label: "Club", value: "club" },
 ];
 
-const colorOptions = [
+const colorOptions: { label: string; value: NotificationColorTone }[] = [
   { label: "Indigo", value: "indigo" },
   { label: "Emerald", value: "emerald" },
   { label: "Sky", value: "sky" },
@@ -38,6 +49,13 @@ const colorOptions = [
   { label: "Fuchsia", value: "fuchsia" },
   { label: "Slate", value: "slate" },
 ];
+
+function getRequestErrorMessage(error: unknown, fallback: string) {
+  if (isAxiosError<{ message?: string }>(error)) {
+    return error.response?.data?.message || fallback;
+  }
+  return fallback;
+}
 
 export default function AdminNotificationsPage() {
   const [notifications, setNotifications] = useState<IAppNotification[]>([]);
@@ -52,19 +70,31 @@ export default function AdminNotificationsPage() {
   const [colorFilter, setColorFilter] = useState("all");
 
   const loadNotifications = async () => {
-    setLoading(true);
     try {
-      const response = await api.get<IAppNotification[]>("/app-notifications");
+      const response = await api.get<IAppNotification[]>("/app-notifications?scope=admin");
       setNotifications(response.data || []);
-    } catch (err: any) {
-      setError(err.response?.data?.message || "Could not load app notifications.");
-    } finally {
-      setLoading(false);
+    } catch (error: unknown) {
+      setError(getRequestErrorMessage(error, "Could not load app notifications."));
     }
   };
 
   useEffect(() => {
-    loadNotifications();
+    let active = true;
+    const loadInitialNotifications = async () => {
+      try {
+        const response = await api.get<IAppNotification[]>("/app-notifications?scope=admin");
+        if (active) setNotifications(response.data || []);
+      } catch (error: unknown) {
+        if (active) setError(getRequestErrorMessage(error, "Could not load app notifications."));
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+
+    void loadInitialNotifications();
+    return () => {
+      active = false;
+    };
   }, []);
 
   const filteredNotifications = useMemo(() => {
@@ -100,7 +130,7 @@ export default function AdminNotificationsPage() {
       title: item.title || "",
       message: item.message || "",
       type: item.type || "milestone",
-      colorTone: (item.colorTone as any) || "indigo",
+      colorTone: colorOptions.find((option) => option.value === item.colorTone)?.value || "indigo",
       order: item.order ?? 0,
       isActive: Boolean(item.isActive),
       showOnEntry: Boolean(item.showOnEntry),
@@ -122,8 +152,8 @@ export default function AdminNotificationsPage() {
       }
       resetForm();
       await loadNotifications();
-    } catch (err: any) {
-      setError(err.response?.data?.message || "Could not save app notification.");
+    } catch (error: unknown) {
+      setError(getRequestErrorMessage(error, "Could not save app notification."));
     } finally {
       setSaving(false);
     }
@@ -133,7 +163,7 @@ export default function AdminNotificationsPage() {
     try {
       await api.patch(`/app-notifications/${id}`, payload);
       await loadNotifications();
-    } catch (err: any) {
+    } catch {
       setError("Could not update this notification.");
     }
   };
@@ -144,7 +174,7 @@ export default function AdminNotificationsPage() {
       await api.delete(`/app-notifications/${id}`);
       setSuccess("Notification deleted successfully.");
       await loadNotifications();
-    } catch (err: any) {
+    } catch {
       setError("Could not delete notification.");
     }
   };
@@ -159,15 +189,14 @@ export default function AdminNotificationsPage() {
 
   return (
     <AdminLayout>
-      <div className="space-y-6">
+      <div className="space-y-4">
         <AdminHeader
           title="Notification Workspace"
           description="Create, edit, order, filter, and activate custom notifications that show inside the app."
           badge="In-app notifications"
-          backHref="/admin"
           icon={BellRing}
           stats={
-            <div className="grid grid-cols-2 gap-2">
+            <div className="flex flex-wrap gap-x-4 gap-y-1">
               <AdminStatCard label="Total" value={notifications.length} color="slate" />
               <AdminStatCard label="Active" value={notifications.filter((item) => item.isActive).length} color="emerald" />
             </div>
@@ -182,7 +211,7 @@ export default function AdminNotificationsPage() {
         )}
 
         <AdminCard>
-          <form onSubmit={handleSave} className="space-y-5">
+          <form onSubmit={handleSave} className="space-y-4">
             <AdminCardHeader 
               title={editingId ? "Edit notification" : "Create notification"}
               description="Raise a custom notification for app users on entry."
@@ -202,11 +231,11 @@ export default function AdminNotificationsPage() {
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2">
-              <label className="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700 font-semibold cursor-pointer transition hover:bg-slate-100">
+              <label className="flex items-center gap-3 border-b border-slate-200 py-2 text-sm text-slate-700 font-medium cursor-pointer transition hover:bg-slate-50">
                 <input type="checkbox" name="isActive" checked={form.isActive} onChange={handleChange} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer" />
                 Notification is active
               </label>
-              <label className="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700 font-semibold cursor-pointer transition hover:bg-slate-100">
+              <label className="flex items-center gap-3 border-b border-slate-200 py-2 text-sm text-slate-700 font-medium cursor-pointer transition hover:bg-slate-50">
                 <input type="checkbox" name="showOnEntry" checked={form.showOnEntry} onChange={handleChange} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer" />
                 Show on app entry
               </label>
@@ -220,39 +249,39 @@ export default function AdminNotificationsPage() {
         </AdminCard>
 
         <AdminCard>
-          <div className="flex flex-col sm:flex-row gap-4 items-center justify-between border-b border-slate-100 pb-4 mb-4">
+          <div className="flex flex-col sm:flex-row gap-3 items-center justify-between border-b border-slate-200 pb-3 mb-2">
             <div>
-              <h2 className="text-xl font-bold text-slate-900">Existing Notifications</h2>
-              <p className="mt-1 text-sm text-slate-500 font-medium">Filter, reorder, and edit saved notifications.</p>
+              <h2 className="text-sm font-semibold text-slate-900">Existing notifications</h2>
+              <p className="mt-0.5 text-xs text-slate-500">Filter, reorder, and edit saved notifications.</p>
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <AdminSelect value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} options={[{label:"All Status", value:"all"}, {label:"Active", value:"active"}, {label:"Inactive", value:"inactive"}]} />
               <AdminSelect value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} options={[{label:"All Types", value:"all"}, ...typeOptions]} />
               <AdminSelect value={colorFilter} onChange={(e) => setColorFilter(e.target.value)} options={[{label:"All Colors", value:"all"}, ...colorOptions]} />
             </div>
           </div>
 
-          <div className="grid gap-3">
+          <div className="divide-y divide-slate-200 border-y border-slate-200">
             {filteredNotifications.map((item, index) => (
-              <div key={item._id} className="flex flex-col sm:flex-row gap-4 justify-between items-start sm:items-center p-4 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-slate-50 transition">
+              <div key={item._id} className={`flex flex-col gap-3 px-3 py-4 transition-colors sm:flex-row sm:items-center sm:justify-between ${index % 2 === 0 ? "bg-white" : "bg-slate-50/60"} hover:bg-indigo-50/40`}>
                 <div>
                   <div className="flex gap-2 mb-2 items-center">
-                    <span className="bg-slate-900 text-white text-[10px] font-bold px-2 py-0.5 rounded-full uppercase">#{item.order ?? index + 1}</span>
-                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase ${item.isActive ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-700'}`}>{item.isActive ? "Active" : "Inactive"}</span>
-                    <span className="bg-white text-slate-700 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase border border-slate-200">{item.type}</span>
-                    <span className="bg-white text-slate-700 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase border border-slate-200">{item.colorTone}</span>
+                    <span className="rounded-full bg-slate-900 px-2 py-0.5 text-[11px] font-bold uppercase text-white">#{item.order ?? index + 1}</span>
+                    <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold uppercase ${item.isActive ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-700'}`}>{item.isActive ? "Active" : "Inactive"}</span>
+                    <span className="rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-bold uppercase text-slate-700">{item.type}</span>
+                    <span className="rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-bold uppercase text-slate-700">{item.colorTone}</span>
                   </div>
-                  <h3 className="font-bold text-slate-900">{item.title || "Untitled"}</h3>
-                  <p className="text-sm text-slate-500">{item.message}</p>
+                  <h3 className="text-base font-semibold text-slate-900">{item.title || "Untitled"}</h3>
+                  <p className="mt-1 max-w-3xl text-sm leading-6 text-slate-600">{item.message}</p>
                 </div>
-                <div className="flex gap-2 shrink-0">
+                <div className="flex shrink-0 flex-wrap gap-2 sm:justify-end">
                   <AdminButton size="sm" variant="outline" onClick={() => startEdit(item)}>Edit</AdminButton>
                   <AdminButton size="sm" variant="secondary" onClick={() => handleQuickUpdate(item._id, { isActive: !item.isActive })}>{item.isActive ? "Deactivate" : "Activate"}</AdminButton>
                   <div className="flex gap-1">
                     <AdminButton size="sm" variant="outline" icon={ArrowUp} onClick={() => handleQuickUpdate(item._id, { order: Math.max(0, Number(item.order || 0) - 1) })} aria-label="Up" />
                     <AdminButton size="sm" variant="outline" icon={ArrowDown} onClick={() => handleQuickUpdate(item._id, { order: Number(item.order || 0) + 1 })} aria-label="Down" />
                   </div>
-                  <AdminButton size="sm" variant="ghost" icon={AlertCircle} onClick={() => handleDelete(item._id)} className="text-rose-500 hover:text-rose-600 hover:bg-rose-50" aria-label="Delete" />
+                  <AdminButton size="sm" variant="ghost" icon={Trash2} onClick={() => handleDelete(item._id)} className="text-rose-500 hover:text-rose-600 hover:bg-rose-50" aria-label="Delete notification" />
                 </div>
               </div>
             ))}

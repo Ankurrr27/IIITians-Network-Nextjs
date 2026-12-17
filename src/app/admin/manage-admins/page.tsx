@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { isAxiosError } from "axios";
-import { KeyRound, Pencil, Plus, RefreshCw, Save, ShieldAlert, ShieldCheck, Trash2, X } from "lucide-react";
+import { KeyRound, Mail, Pencil, Plus, RefreshCw, Save, ShieldAlert, ShieldCheck, Trash2, X } from "lucide-react";
 import AdminLayout from "@/components/AdminLayout";
 import { AdminButton } from "@/components/admin/AdminButton";
 import { AdminCard } from "@/components/admin/AdminCard";
@@ -60,6 +60,12 @@ export default function ManageAdminsPage() {
   const [myNewPassword, setMyNewPassword] = useState("");
   const [confirmMyNewPassword, setConfirmMyNewPassword] = useState("");
   const [changingOwnPassword, setChangingOwnPassword] = useState(false);
+  const [passwordCode, setPasswordCode] = useState("");
+  const [otpNewPassword, setOtpNewPassword] = useState("");
+  const [confirmOtpNewPassword, setConfirmOtpNewPassword] = useState("");
+  const [passwordCodeSent, setPasswordCodeSent] = useState(false);
+  const [requestingPasswordCode, setRequestingPasswordCode] = useState(false);
+  const [changingPasswordWithCode, setChangingPasswordWithCode] = useState(false);
   const [accessDenied, setAccessDenied] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -204,6 +210,49 @@ export default function ManageAdminsPage() {
     }
   };
 
+  const handleRequestPasswordCode = async () => {
+    setRequestingPasswordCode(true);
+    setError("");
+    setSuccess("");
+    try {
+      const response = await api.post<{ message: string }>("/admin/me/password-code");
+      setPasswordCodeSent(true);
+      setPasswordCode("");
+      setSuccess(response.data.message || "A verification code was sent to your admin email.");
+    } catch (requestError: unknown) {
+      setError(getErrorMessage(requestError, "Could not send a password verification code."));
+    } finally {
+      setRequestingPasswordCode(false);
+    }
+  };
+
+  const handleChangePasswordWithCode = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (otpNewPassword !== confirmOtpNewPassword) {
+      setError("The new passwords do not match.");
+      return;
+    }
+
+    setChangingPasswordWithCode(true);
+    setError("");
+    setSuccess("");
+    try {
+      const response = await api.patch<{ message: string }>("/admin/me/password/otp", {
+        code: passwordCode,
+        newPassword: otpNewPassword,
+      });
+      setPasswordCode("");
+      setOtpNewPassword("");
+      setConfirmOtpNewPassword("");
+      setPasswordCodeSent(false);
+      setSuccess(response.data.message || "Your password was changed successfully.");
+    } catch (requestError: unknown) {
+      setError(getErrorMessage(requestError, "Could not change your password."));
+    } finally {
+      setChangingPasswordWithCode(false);
+    }
+  };
+
   const handleDelete = async (admin: AdminAccount) => {
     if (!window.confirm(`Remove admin access for ${admin.email}? This cannot be undone.`)) {
       return;
@@ -335,6 +384,70 @@ export default function ManageAdminsPage() {
               </AdminButton>
             </div>
           </form>
+          <div className="mt-5 border-t border-slate-200 pt-4">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h3 className="text-sm font-semibold text-slate-900">Use an email verification code</h3>
+                <p className="mt-1 text-xs text-slate-500">
+                  Send a one-time code to your super-admin email if you cannot use your current password.
+                </p>
+              </div>
+              <AdminButton
+                type="button"
+                variant="outline"
+                icon={Mail}
+                isLoading={requestingPasswordCode}
+                onClick={() => void handleRequestPasswordCode()}
+              >
+                {passwordCodeSent ? "Resend code" : "Send email code"}
+              </AdminButton>
+            </div>
+
+            {passwordCodeSent && (
+              <form onSubmit={handleChangePasswordWithCode} className="mt-4 space-y-4">
+                <div className="grid gap-4 md:grid-cols-3">
+                  <AdminInput
+                    label="6-digit email code"
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    maxLength={6}
+                    required
+                    value={passwordCode}
+                    onChange={(event) => setPasswordCode(event.target.value.replace(/\D/g, "").slice(0, 6))}
+                  />
+                  <AdminInput
+                    label="New password"
+                    type="password"
+                    autoComplete="new-password"
+                    minLength={12}
+                    maxLength={72}
+                    required
+                    value={otpNewPassword}
+                    onChange={(event) => setOtpNewPassword(event.target.value)}
+                  />
+                  <AdminInput
+                    label="Confirm new password"
+                    type="password"
+                    autoComplete="new-password"
+                    minLength={12}
+                    maxLength={72}
+                    required
+                    value={confirmOtpNewPassword}
+                    onChange={(event) => setConfirmOtpNewPassword(event.target.value)}
+                  />
+                </div>
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <p className="text-[11px] text-slate-500">
+                    The code expires in 10 minutes and can be used once.
+                  </p>
+                  <AdminButton type="submit" icon={KeyRound} isLoading={changingPasswordWithCode}>
+                    Change password
+                  </AdminButton>
+                </div>
+              </form>
+            )}
+          </div>
         </AdminCard>
       )}
 

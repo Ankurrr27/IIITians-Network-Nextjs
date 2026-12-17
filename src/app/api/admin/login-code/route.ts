@@ -1,21 +1,17 @@
-import { createHmac, randomInt } from "node:crypto";
+import { randomInt } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import connectDB from "@/lib/mongoose";
 import Admin from "@/models/Admin";
 import AdminLoginCode from "@/models/AdminLoginCode";
+import {
+  ADMIN_OTP_SEND_COOLDOWN_MS,
+  ADMIN_OTP_TTL_MS,
+  hashAdminOtp,
+} from "@/lib/adminOtp";
 
 const genericResponse = {
   message: "If this email has admin access, a sign-in code has been sent.",
 };
-const CODE_TTL_MS = 10 * 60 * 1000;
-const SEND_COOLDOWN_MS = 60 * 1000;
-
-function hashCode(email: string, code: string) {
-  const secret = process.env.JWT_SECRET;
-  if (!secret) throw new Error("JWT_SECRET not configured");
-  return createHmac("sha256", secret).update(`${email}:${code}`).digest("hex");
-}
-
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
@@ -45,17 +41,19 @@ export async function POST(req: NextRequest) {
 
     const now = new Date();
     const existingCode = await AdminLoginCode.findOne({ email: allowedEmail });
-    if (existingCode && now.getTime() - existingCode.lastSentAt.getTime() < SEND_COOLDOWN_MS) {
+    if (existingCode && now.getTime() - existingCode.lastSentAt.getTime() < ADMIN_OTP_SEND_COOLDOWN_MS) {
       return NextResponse.json(genericResponse);
     }
 
     const code = String(randomInt(100000, 1000000));
+    const codeHash = hashAdminOtp(allowedEmail, code, "sign_in");
     const challenge = await AdminLoginCode.findOneAndUpdate(
       { email: allowedEmail },
       {
         $set: {
-          codeHash: hashCode(allowedEmail, code),
-          expiresAt: new Date(now.getTime() + CODE_TTL_MS),
+          purpose: "sign_in",
+          codeHash,
+          expiresAt: new Date(now.getTime() + ADMIN_OTP_TTL_MS),
           attemptsRemaining: 5,
           lastSentAt: now,
         },
@@ -78,7 +76,11 @@ export async function POST(req: NextRequest) {
     });
 
     if (!resendResponse.ok) {
-      await AdminLoginCode.deleteOne({ _id: challenge._id });
+      await AdminLoginCode.deleteOne({
+        _id: challenge._id,
+        purpose: "sign_in",
+        codeHash,
+      });
       console.error(`Resend failed to send the admin sign-in code (HTTP ${resendResponse.status}).`);
       return NextResponse.json(
         { message: "Unable to send a sign-in code right now. Please try again later." },
