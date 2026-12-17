@@ -34,23 +34,6 @@ export default function PlacementPreview({ onSelectCollege }: PlacementPreviewPr
 
   return (
     <section className="pt-2">
-      <div className="mb-2 flex flex-col gap-3 border-b border-slate-200 pb-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-indigo-700">
-            Browse campuses
-          </p>
-          <h2 className="text-xl font-semibold tracking-tight text-slate-950 sm:text-2xl">
-            Placement dashboards
-          </h2>
-          <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-500">
-            Choose a campus to explore its branch-level outcomes and yearly trends.
-          </p>
-        </div>
-        <span className="inline-flex w-fit items-center rounded-full border border-indigo-100 bg-indigo-50 px-2.5 py-1 text-[11px] font-semibold text-indigo-800 sm:mb-1">
-          Latest available report
-        </span>
-      </div>
-
       {loading ? (
         <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
           {Array.from({ length: 9 }).map((_, index) => (
