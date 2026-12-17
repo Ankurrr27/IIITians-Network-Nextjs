@@ -1,5 +1,5 @@
 "use client";
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import type { ICollege } from "@/types";
@@ -24,6 +24,8 @@ export default function CollegeCard({
 }: CollegeCardProps) {
   const coverUrl = college.photo?.url || FALLBACK_COVER;
   const logoUrl = college.logo?.url;
+  const [failedCoverUrl, setFailedCoverUrl] = useState<string | null>(null);
+  const [failedLogoUrl, setFailedLogoUrl] = useState<string | null>(null);
 
   const handleClick = () => {
     if (onRecentSearchClick) {
@@ -38,7 +40,7 @@ export default function CollegeCard({
     >
       {/* Cover Photo */}
       <div className="relative h-40 shrink-0 overflow-hidden border-b border-slate-100 bg-gradient-to-br from-indigo-50 to-blue-100">
-        {college.photo?.url ? (
+        {college.photo?.url && failedCoverUrl !== college.photo.url ? (
           <Image
             src={coverUrl}
             alt={college.name}
@@ -46,6 +48,8 @@ export default function CollegeCard({
             className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
             sizes="(max-width: 768px) 100vw, 33vw"
             loading="lazy"
+            unoptimized
+            onError={() => setFailedCoverUrl(coverUrl)}
           />
         ) : (
           <div className="flex h-full items-center justify-center text-4xl font-extrabold text-indigo-200 uppercase tracking-widest bg-indigo-50/50">
@@ -59,13 +63,15 @@ export default function CollegeCard({
         <div className="flex items-center gap-3">
           {/* Logo Mark */}
           <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-xl bg-white shadow ring-1 ring-slate-100 flex items-center justify-center">
-            {logoUrl ? (
+            {logoUrl && failedLogoUrl !== logoUrl ? (
               <Image
                 src={logoUrl}
                 alt={`${college.name} logo`}
                 fill
                 className="object-contain p-1.5"
                 sizes="44px"
+                unoptimized
+                onError={() => setFailedLogoUrl(logoUrl)}
               />
             ) : (
               <div className="flex h-full w-full items-center justify-center text-xs font-black text-indigo-600 uppercase">

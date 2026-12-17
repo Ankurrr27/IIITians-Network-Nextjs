@@ -1,0 +1,48 @@
+---
+id: how-the-platform-works
+title: How the platform works together
+---
+
+# How the platform works together
+
+## Main pieces
+
+The application is a Next.js App Router project. A page renders the user interface; client pages usually call JSON endpoints under `/api`, while some server-rendered pages read MongoDB directly for their initial data. API route handlers validate requests, apply authorization and status rules, and read or update the data models. MongoDB stores the structured records. Cloudinary stores uploaded media where the feature uses it.
+
+This split explains why a page can render even when one data request fails, why some pages show initial records on the server, and why review status affects whether a record appears publicly.
+
+## A submission's typical journey
+
+1. A visitor opens the relevant page and completes its form.
+2. The browser sends the data to a feature-specific `/api/...` route. If media is attached, it is uploaded through the app to the configured media provider.
+3. The route validates the input, checks the required account or role, and stores the record in MongoDB with the appropriate initial status.
+4. An administrator reviews the pending item in its feature queue.
+5. Public listing endpoints query the publishable status. The relevant page loads and filters the returned data for display.
+
+The exact rules vary by feature. For example, an opportunity submission uses the recruiter form and is saved pending; a Discuss post requires an authorized club account and is then moderated separately.
+
+## Feature connections
+
+### Discuss → Events → Home
+
+An authorized club creates an event-type Discuss post with an event date and relevant link or media. After moderation, the event can be represented in the Events listing; home-page event highlights are a preview of that published event data. Fix the source Discuss post when its shared title, date, or link is wrong.
+
+### Colleges → campus content
+
+The College Directory is the campus index. College detail pages connect institute information with campus galleries, club information, placement data, and related people. This reuses the institute identity so visitors can move between features without searching for the same campus again.
+
+### Team → Legacy
+
+Team records describe active roles. Legacy profiles and role history preserve prior network participation. Administrative updates should keep current membership and historical participation aligned.
+
+### Placement data vs. Opportunities
+
+Placement records are institute/year statistics. Opportunities are individual openings with an employer and application route. They are separate datasets and have different workflows.
+
+## Authentication boundaries
+
+The browser's API client attaches the appropriate saved token to protected requests. Admin requests use the admin token; Discuss account operations use the Discuss token. The API route is still responsible for verifying the token and the user's permission. Hiding an admin link or page is not a replacement for server-side authorization.
+
+## Docusaurus documentation
+
+Docusaurus builds the Markdown/MDX content under `docs-site/docs` into static files. The Next.js `/docs` route serves those files, so docs and application pages share the same origin. `npm run predev` and `npm run prebuild` generate the static docs before Next.js starts or builds.

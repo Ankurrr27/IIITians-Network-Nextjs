@@ -1,13 +1,11 @@
 import type { Metadata } from "next";
 import HeroSection from "@/components/home/HeroSection";
-import NetworkVisualization from "@/components/home/NetworkVisualization";
 import StakeholdersSection from "@/components/home/StakeholdersSection";
 import AboutSection from "@/components/home/AboutSection";
 import EventsPreviewSection from "@/components/home/EventsPreviewSection";
 import DiscussPreviewSection from "@/components/home/DiscussPreviewSection";
 import FounderSection from "@/components/home/FounderSection";
 import CounsellingSection from "@/components/home/CounsellingSection";
-import FAQSection from "@/components/home/FAQSection";
 import OpportunitiesSection from "@/components/home/OpportunitiesSection";
 
 import CollaborateSection from "@/components/home/CollaborateSection";
@@ -67,10 +65,6 @@ export default function HomePage() {
 
       {/* 4. Community Highlights & About */}
       <AboutSection />
-      {/* 2. IIIT Network Visualization */}
-      <NetworkVisualization />
-
-      
 
       {/* 5. Explore Your IIIT */}
       <ExploreYourIIITSection />
@@ -98,9 +92,6 @@ export default function HomePage() {
 
       {/* 13. Counselling Section */}
       <CounsellingSection />
-
-      {/* 13.5 FAQ Section */}
-      <FAQSection />
 
       {/* 14. Contact Developers Section */}
       <DevelopersSection />

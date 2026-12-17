@@ -953,6 +953,7 @@ function LegacySubmissionSection({
                   width={80}
                   height={80}
                   className="h-20 w-20 rounded-2xl object-cover ring-1 ring-slate-200"
+                  unoptimized
                 />
                 <div className="text-sm text-slate-600">{photo ? "Cropped photo ready for upload" : "Using existing team photo"}</div>
               </div>
@@ -1080,6 +1081,7 @@ function LegacyEntryCard({
               fill
               className="object-cover transition-transform duration-700 group-hover:scale-[1.03] md:group-hover:rounded-2xl z-0 rounded-none md:rounded-l-2xl"
               sizes="(max-width: 1024px) 100vw, 352px"
+              unoptimized
             />
           ) : (
             <div className="flex h-full min-h-72 items-center justify-center bg-gradient-to-br from-indigo-50 to-violet-50 text-7xl font-extrabold text-indigo-200">

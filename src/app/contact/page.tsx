@@ -99,6 +99,7 @@ function SocialLeadCard({ name, platform, linkedin, photoUrl, isDarkMode }: Soci
             className="object-cover transition-transform duration-500 group-hover:scale-110"
             sizes="40px"
             loading="lazy"
+            unoptimized
           />
         ) : (
           <div className="flex h-full items-center justify-center bg-indigo-100 text-xs font-bold text-indigo-700 uppercase">
@@ -157,6 +158,7 @@ function ProfileCard({ name, role, iiit, linkedin, photoUrl, isDarkMode }: Profi
             className="object-cover transition-transform duration-500 group-hover:scale-110"
             sizes="64px"
             loading="lazy"
+            unoptimized
           />
         ) : (
           <div className="flex h-full items-center justify-center bg-indigo-100 text-xl font-bold text-indigo-700 uppercase">

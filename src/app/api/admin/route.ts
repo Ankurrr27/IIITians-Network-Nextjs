@@ -47,25 +47,60 @@ export async function POST(req: NextRequest) {
   try {
     await connectDB();
     const body = await req.json();
-    const { email, password, setupKey } = body;
-    const normalized = email?.trim().toLowerCase();
-    if (!normalized || !password)
-      return NextResponse.json({ message: "Email & password required" }, { status: 400 });
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return NextResponse.json({ message: "Invalid request body" }, { status: 400 });
+    }
+
+    const normalized = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+    const password = typeof body.password === "string" ? body.password : "";
+    if (
+      !normalized ||
+      normalized.length > 254 ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized)
+    ) {
+      return NextResponse.json({ message: "Enter a valid admin email" }, { status: 400 });
+    }
+    if (password.trim().length < 12 || Buffer.byteLength(password, "utf8") > 72) {
+      return NextResponse.json(
+        { message: "Passwords must be at least 12 characters and no more than 72 bytes" },
+        { status: 400 }
+      );
+    }
 
     const adminsCount = await Admin.countDocuments();
-    const providedSetupKey = req.headers.get("x-admin-setup-key") || setupKey;
-
-    if (adminsCount > 0 && (!process.env.ADMIN_SETUP_KEY || providedSetupKey !== process.env.ADMIN_SETUP_KEY))
-      return NextResponse.json({ message: "Admin creation is disabled" }, { status: 403 });
-
-    if (process.env.ADMIN_SETUP_KEY && providedSetupKey !== process.env.ADMIN_SETUP_KEY)
-      return NextResponse.json({ message: "Valid setup key required" }, { status: 403 });
+    let role: "super_admin" | "admin";
+    if (adminsCount === 0) {
+      const providedSetupKey =
+        req.headers.get("x-admin-setup-key") ||
+        (typeof body.setupKey === "string" ? body.setupKey : "");
+      if (!process.env.ADMIN_SETUP_KEY || providedSetupKey !== process.env.ADMIN_SETUP_KEY) {
+        return NextResponse.json(
+          { message: "A valid admin setup key is required for initial setup" },
+          { status: 403 }
+        );
+      }
+      role = "super_admin";
+    } else {
+      const payload = requireAdmin(req);
+      if (isNextResponse(payload)) return payload;
+      const superAdmin = await getAuthorizedSuperAdmin(payload.id);
+      if (!superAdmin) {
+        return NextResponse.json(
+          { message: "Only a super admin can create admin accounts" },
+          { status: 403 }
+        );
+      }
+      if (body.role !== undefined && body.role !== "admin" && body.role !== "super_admin") {
+        return NextResponse.json({ message: "Invalid admin role" }, { status: 400 });
+      }
+      role = body.role ?? "admin";
+    }
 
     const exists = await Admin.findOne({ email: normalized });
     if (exists) return NextResponse.json({ message: "Admin already exists" }, { status: 409 });
 
     const hashedPassword = await bcrypt.hash(password, 10);
-    const admin = await Admin.create({ email: normalized, password: hashedPassword, role: adminsCount === 0 ? "super_admin" : "admin" });
+    const admin = await Admin.create({ email: normalized, password: hashedPassword, role });
     return NextResponse.json({ message: "Admin created", admin: sanitizeAdmin(admin) }, { status: 201 });
   } catch (err: unknown) {
     return NextResponse.json({ message: err instanceof Error ? err.message : "Server error" }, { status: 500 });

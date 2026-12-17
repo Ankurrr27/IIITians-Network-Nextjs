@@ -1,0 +1,30 @@
+---
+id: roles-and-access
+title: Roles, sign-in, and access
+---
+
+# Roles, sign-in, and access
+
+## Public visitors
+
+Most discovery pages are public and do not require a sign-in. Visitors can browse published content and follow external application or registration links.
+
+## Club accounts
+
+Club accounts use a separate Discuss sign-in from the admin portal. Registration is reviewed; only an authorized account can create posts. The app uses a Discuss-specific token for requests made as that account. A pending or invalid account cannot publish.
+
+## Recruiters and contributors
+
+Recruiters submit opportunity details through the public form. A listing is not public until reviewed. Legacy and team forms similarly collect submissions; submitting a form does not create administrator access.
+
+## Administrators
+
+Admin sessions use a distinct admin token and protected API checks. On the secure admin login page, administrators can use their password or choose **Forgot password? Email me a sign-in code**. The code is sent only to the email configured as `ADMIN_LOGIN_EMAIL`, expires after 10 minutes, and allows up to five verification attempts. It can be used once. Admin pages validate the current session before rendering protected content. Logging out removes the browser's saved admin token. Do not share devices with an active admin session, and log out when finished.
+
+## Token and privacy basics
+
+- Do not send passwords, `adminToken`, `discussToken`, or authorization headers to anyone.
+- A `401` response can indicate that a saved session has expired; sign in again through the appropriate portal.
+- Admin credentials and club-account credentials are not interchangeable.
+- Use only the access link supplied to authorized administrators; the public docs do not reveal or replace the secure gate.
+- Email-code sign-in requires a configured Resend API key and a verified sender address. Never put either value in source control.

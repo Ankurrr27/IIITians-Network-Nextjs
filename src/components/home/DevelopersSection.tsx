@@ -110,6 +110,7 @@ export default function DevelopersSection() {
                     fill
                     className="object-cover"
                     sizes="48px"
+                    unoptimized
                   />
                 </div>
                 <div className="min-w-0">
@@ -182,6 +183,7 @@ export default function DevelopersSection() {
                         fill
                         className="object-cover"
                         sizes="52px"
+                        unoptimized
                       />
                     </div>
                     <div className="min-w-0">

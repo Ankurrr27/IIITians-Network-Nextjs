@@ -40,3 +40,13 @@ bun dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
+## Documentation
+
+The user-facing Docusaurus site is integrated at `/docs/`. It is built automatically before `npm run dev` and `npm run build`; to validate or build the docs on their own, run:
+
+```bash
+npm run docs:build
+```
+
+Add or update user-facing documentation in `docs-site/docs` and its sidebar in `sidebars.ts`. The existing root `docs/` directory remains for project audit and design documents.
+

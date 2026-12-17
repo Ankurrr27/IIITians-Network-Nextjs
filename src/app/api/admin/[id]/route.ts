@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import connectDB from "@/lib/mongoose";
 import Admin from "@/models/Admin";
 import bcrypt from "bcryptjs";
+import mongoose from "mongoose";
 import { requireAdmin, isNextResponse } from "@/lib/requireAdmin";
 
 function sanitizeAdmin(admin: InstanceType<typeof Admin>) {
@@ -33,29 +34,61 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     const payload = requireAdmin(req);
     if (isNextResponse(payload)) return payload;
     const { id } = await params;
+    if (!mongoose.isValidObjectId(id)) {
+      return NextResponse.json({ message: "Invalid admin ID" }, { status: 400 });
+    }
+
     const superAdmin = await getAuthorizedSuperAdmin(payload.id);
     if (!superAdmin) return NextResponse.json({ message: "Only a super admin can edit admins" }, { status: 403 });
 
     const target = await Admin.findById(id);
     if (!target) return NextResponse.json({ message: "Admin not found" }, { status: 404 });
+    if (target.role !== "admin" || String(target._id) === String(superAdmin._id)) {
+      return NextResponse.json(
+        { message: "You can only manage other admin accounts" },
+        { status: 400 }
+      );
+    }
 
     const body = await req.json();
-    const normalized = body.email?.trim().toLowerCase();
-    const nextRole = body.role?.trim();
-    const nextPassword = body.password?.trim();
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return NextResponse.json({ message: "Invalid request body" }, { status: 400 });
+    }
 
-    if (!normalized) return NextResponse.json({ message: "Email is required" }, { status: 400 });
-    if (nextRole && !["super_admin", "admin"].includes(nextRole))
-      return NextResponse.json({ message: "Invalid role selected" }, { status: 400 });
+    const normalized = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+    const nextPassword = typeof body.password === "string" ? body.password.trim() : "";
+
+    if (
+      !normalized ||
+      normalized.length > 254 ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized)
+    ) {
+      return NextResponse.json({ message: "Enter a valid admin email" }, { status: 400 });
+    }
+    if (body.password !== undefined && typeof body.password !== "string") {
+      return NextResponse.json({ message: "Password must be text" }, { status: 400 });
+    }
+    if (
+      nextPassword &&
+      (nextPassword.trim().length < 12 || Buffer.byteLength(nextPassword, "utf8") > 72)
+    ) {
+      return NextResponse.json(
+        { message: "New passwords must be at least 12 characters and no more than 72 bytes" },
+        { status: 400 }
+      );
+    }
+    if (body.role !== undefined && body.role !== "admin") {
+      return NextResponse.json(
+        { message: "Admin roles cannot be changed here" },
+        { status: 400 }
+      );
+    }
 
     const duplicate = await Admin.findOne({ email: normalized, _id: { $ne: target._id } });
     if (duplicate) return NextResponse.json({ message: "Admin email already exists" }, { status: 409 });
 
-    if (target.role === "super_admin" && nextRole === "admin" && String(target._id) === String(superAdmin._id))
-      return NextResponse.json({ message: "You cannot demote your own super admin account" }, { status: 400 });
-
     target.email = normalized;
-    if (nextRole) target.role = nextRole;
+    if (body.role) target.role = body.role;
     if (nextPassword) target.password = await bcrypt.hash(nextPassword, 10);
     await target.save();
     await ensureAdminRole(target);
@@ -73,6 +106,10 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
     const payload = requireAdmin(req);
     if (isNextResponse(payload)) return payload;
     const { id } = await params;
+    if (!mongoose.isValidObjectId(id)) {
+      return NextResponse.json({ message: "Invalid admin ID" }, { status: 400 });
+    }
+
     const superAdmin = await getAuthorizedSuperAdmin(payload.id);
     if (!superAdmin) return NextResponse.json({ message: "Only a super admin can remove admins" }, { status: 403 });
     if (String(id) === String(superAdmin._id))

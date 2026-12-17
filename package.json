@@ -6,9 +6,12 @@
     "node": ">=20.9.0"
   },
   "scripts": {
+    "predev": "npm run docs:build",
     "dev": "next dev",
+    "prebuild": "npm run docs:build",
     "build": "next build",
     "start": "next start",
+    "docs:build": "docusaurus build --out-dir docs-site-build",
     "lint": "eslint"
   },
   "dependencies": {
@@ -32,6 +35,9 @@
     "recharts": "^3.8.1"
   },
   "devDependencies": {
+    "@docusaurus/core": "^3.10.2",
+    "@docusaurus/preset-classic": "^3.10.2",
+    "@fontsource-variable/inter": "^5.3.2",
     "@tailwindcss/postcss": "^4",
     "@types/bcryptjs": "^2.4.6",
     "@types/jsonwebtoken": "^9.0.10",
