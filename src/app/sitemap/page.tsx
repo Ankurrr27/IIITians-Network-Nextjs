@@ -52,6 +52,7 @@ export default function SitemapPage() {
         { name: "Events Portal", href: "/events" },
         { name: "Student Discuss", href: "/discuss" },
         { name: "Career Opportunities", href: "/opportunities" },
+        { name: "Website Contributions", href: "/website-contribution" },
         { name: "Merchandise Store", href: "/merchandise" },
         { name: "Platform Gallery", href: "/gallery" },
       ],
