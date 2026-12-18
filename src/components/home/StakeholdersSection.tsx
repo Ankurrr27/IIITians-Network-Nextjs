@@ -71,7 +71,7 @@ export default function StakeholdersSection() {
   const Icon = active.icon;
 
   return (
-    <section className="relative bg-white py-10 sm:py-16 overflow-hidden">
+    <section className="relative bg-white py-8 sm:py-16 overflow-hidden">
       {/* Decorative blobs */}
       <div className="pointer-events-none absolute inset-0">
         <div className="absolute -left-32 top-1/4 h-64 w-64 rounded-full bg-indigo-50/80 blur-[80px]" />
@@ -87,7 +87,7 @@ export default function StakeholdersSection() {
           transition={{ duration: 0.5 }}
           className="text-left"
         >
-          <h2 className="mt-1 sm:mt-4 text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight text-slate-900">
+          <h2 className="mt-1 sm:mt-4 text-xl sm:text-4xl font-extrabold tracking-tight leading-tight text-slate-900">
             Designed for the Entire{" "}
             <span className="text-indigo-600">Community</span>
           </h2>
@@ -96,7 +96,7 @@ export default function StakeholdersSection() {
         {/* ── MOBILE ONLY: pill selector + content panel ── */}
         <div className="sm:hidden">
           {/* Pill tabs */}
-          <div className="mt-5 flex w-full items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1 shadow-sm">
+          <div className="mt-4 flex w-full items-center gap-1 rounded-full bg-slate-100 p-1">
             {points.map((p, idx) => {
               const PIcon = p.icon;
               const isActive = activeIdx === idx;
@@ -105,7 +105,7 @@ export default function StakeholdersSection() {
                   key={p.title}
                   type="button"
                   onClick={() => setActiveIdx(idx)}
-                  className={`flex flex-1 items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-bold transition-all duration-200 ${
+                  className={`flex flex-1 items-center justify-center gap-1 rounded-full px-2 py-2 text-[11px] font-bold transition-all duration-200 ${
                     isActive ? p.selectorActive : `${p.selectorInactive} bg-transparent`
                   }`}
                 >
@@ -117,7 +117,7 @@ export default function StakeholdersSection() {
           </div>
 
           {/* Animated content panel */}
-          <div className="mt-3">
+          <div className="mt-4">
             <AnimatePresence mode="wait">
               <motion.div
                 key={active.title}
@@ -125,7 +125,7 @@ export default function StakeholdersSection() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -6 }}
                 transition={{ duration: 0.2, ease: "easeOut" }}
-                className={`pl-3 border-l-2 ${active.accentBorderMobile}`}
+                className={`min-h-[116px] border-l-2 pl-3 ${active.accentBorderMobile}`}
               >
                 {/* Description */}
                 <p className="text-xs leading-relaxed text-slate-500 font-medium">
@@ -133,7 +133,7 @@ export default function StakeholdersSection() {
                 </p>
 
                 {/* Highlights */}
-                <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
+                <ul className="mt-3 flex flex-col gap-2">
                   {active.highlights.map((h) => (
                     <li
                       key={h}
