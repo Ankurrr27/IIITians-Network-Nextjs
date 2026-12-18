@@ -22,7 +22,6 @@ import {
   LogOut,
   Mail,
   MapPin,
-  MoreHorizontal,
   MessageCircle,
   Phone,
   Pin,
@@ -524,7 +523,6 @@ function DiscussPageClient() {
   const [queries, setQueries] = useState<QueryPost[]>([]);
   const [querySort, setQuerySort] = useState<"votes" | "newest">("newest");
   const [activeTopic, setActiveTopic] = useState<(typeof TOPIC_FILTERS)[number]>("For You");
-  const [showTopicFilters, setShowTopicFilters] = useState(false);
   const [search, setSearch] = useState("");
   const [postState, setPostState] = useState({ loading: false, error: "", success: "" });
   const [authState, setAuthState] = useState({ loading: false, error: "", success: "" });
@@ -1043,7 +1041,7 @@ function DiscussPageClient() {
   const input = "w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-500 focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-100";
 
   const renderDiscussionSearch = () => (
-    <div className="mb-3 flex min-w-0 items-start gap-3">
+    <div className="mb-3 flex min-w-0 items-start">
       <label className="ui-control flex h-11 min-w-0 flex-1 items-center gap-3 border border-slate-300 bg-white px-3.5 py-0 shadow-sm transition hover:border-slate-400 focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-100">
         <Search className="h-4 w-4 shrink-0 text-slate-500" />
         <input
@@ -1054,55 +1052,6 @@ function DiscussPageClient() {
           className="h-full w-full bg-transparent py-0 text-sm font-medium text-slate-800 outline-none placeholder:text-slate-500"
         />
       </label>
-      <div className="relative shrink-0">
-        <button
-          type="button"
-          aria-label="Open discussion topics"
-          aria-expanded={showTopicFilters}
-          aria-controls="discussion-topic-menu"
-          onClick={() => setShowTopicFilters((open) => !open)}
-          className={`ui-control relative flex h-11 w-11 items-center justify-center p-0 ${
-            showTopicFilters ? "border-indigo-300 bg-indigo-50 text-indigo-600" : "text-slate-500"
-          }`}
-        >
-          <MoreHorizontal className="h-5 w-5" />
-          {activeTopic !== "For You" && (
-            <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-indigo-600" />
-          )}
-        </button>
-        {showTopicFilters && (
-          <div
-            id="discussion-topic-menu"
-            className="absolute right-0 z-30 mt-2 w-64 rounded-xl border border-slate-200 bg-white p-3 shadow-xl shadow-slate-900/10"
-          >
-            <p className="mb-2 px-1 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">
-              Filter by topic
-            </p>
-            <div className="no-scrollbar flex gap-1.5 overflow-x-auto">
-              {TOPIC_FILTERS.map((topic) => {
-                const isActive = activeTopic === topic;
-                return (
-                  <button
-                    key={topic}
-                    type="button"
-                    onClick={() => {
-                      setActiveTopic(topic);
-                      setShowTopicFilters(false);
-                    }}
-                    className={`shrink-0 whitespace-nowrap rounded-lg px-2.5 py-2 text-left text-xs font-semibold transition ${
-                      isActive
-                        ? "bg-indigo-600 text-white"
-                        : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
-                    }`}
-                  >
-                    {topic}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
-      </div>
     </div>
   );
 

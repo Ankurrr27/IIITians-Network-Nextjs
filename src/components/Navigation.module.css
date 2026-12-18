@@ -323,11 +323,13 @@
 
 .profileAvatarDefault {
   object-fit: contain;
-  padding: 2px;
+  padding: 4px;
+  filter: brightness(0) invert(1);
 }
 
 .profileLinkTop {
   border-color: rgba(255, 255, 255, 0.55);
+  background: rgba(255, 255, 255, 0.12);
   color: #ffffff;
 }
 
@@ -337,15 +339,15 @@
 }
 
 .profileLinkSolid {
-  border-color: #cbd5e1;
-  background: #ffffff;
-  color: #475569;
+  border-color: rgba(255, 255, 255, 0.55);
+  background: #4f46e5;
+  color: #ffffff;
 }
 
 .profileLinkSolid:hover {
-  border-color: #94a3b8;
-  background: #f8fafc;
-  color: #0f172a;
+  border-color: #ffffff;
+  background: #4338ca;
+  color: #ffffff;
 }
 
 .navbarDark .profileLinkSolid {

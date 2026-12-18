@@ -7,7 +7,11 @@ import api from "@/lib/apiClient";
 import type { ITeamMember, IAlumni } from "@/types";
 
 function getPresidentPriority(role = "") {
-  const normalizedRole = role.toLowerCase().trim().replace(/\s+/g, " ");
+  const normalizedRole = role
+    .toLowerCase()
+    .trim()
+    .replace(/[-_]+/g, " ")
+    .replace(/\s+/g, " ");
 
   if (/\bpresident\b/.test(normalizedRole) && !/\bvice president\b/.test(normalizedRole)) {
     return 0;
@@ -86,11 +90,25 @@ export default function CurrentPresidentSection() {
         return (a.name || "").localeCompare(b.name || "");
       });
 
+    const presidentForLatestYear = sortedExecutives.find(
+      (member) => getPresidentPriority(member.role) === 0
+    );
+
+    if (presidentForLatestYear) return presidentForLatestYear;
+
+    // Never promote a Vice President into the featured President card.
+    // If the latest term data is incomplete, use the newest actual President.
     return (
-      sortedExecutives.find((member) => getPresidentPriority(member.role) === 0) ||
-      sortedExecutives.find((member) => getPresidentPriority(member.role) === 1) ||
-      sortedExecutives[0] ||
-      null
+      members
+        .filter(
+          (member) =>
+            member.roleType === "EXEC" && getPresidentPriority(member.role) === 0
+        )
+        .sort((a, b) => {
+          const yearOrder = compareTenureYears(a.year, b.year);
+          if (yearOrder !== 0) return yearOrder;
+          return (a.order ?? Number.MAX_SAFE_INTEGER) - (b.order ?? Number.MAX_SAFE_INTEGER);
+        })[0] || null
     );
   }, [members, latestYear]);
 
@@ -175,12 +193,13 @@ export default function CurrentPresidentSection() {
 
   const fallbackName = "Current President";
   const fallbackRole = "IIITians Network";
-  const message = currentPresident
-    ? (
-    currentPresident.messageText ||
-      `${currentPresident.name} and the current team are working to make IIITians Network more useful, accessible, and active for the wider IIIT community.`
-    )
-    : "We are building IIITians Network as a student-first platform where every IIITian can discover opportunities, communities, guidance, and people who make the network stronger.";
+  const message =
+    alumniData?.bio?.trim() ||
+    alumniData?.contribution?.trim() ||
+    currentPresident?.messageText ||
+    (currentPresident
+      ? `${currentPresident.name} and the current team are working to make IIITians Network more useful, accessible, and active for the wider IIIT community.`
+      : "We are building IIITians Network as a student-first platform where every IIITian can discover opportunities, communities, guidance, and people who make the network stronger.");
   const hasPhoto = Boolean(currentPresident?.photo?.url);
 
   if (loading) {

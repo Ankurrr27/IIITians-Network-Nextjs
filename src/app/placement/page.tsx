@@ -194,6 +194,16 @@ function PlacementPageClient() {
                     <X size={15} />
                   </button>
                 )}
+                <button
+                  type="button"
+                  onClick={() => searchCollege(college)}
+                  disabled={!college.trim() || loading}
+                  aria-label="Search placement data"
+                  title="Search placement data"
+                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-indigo-600 transition hover:bg-indigo-50 disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
+                </button>
               </div>
             <AnimatePresence>
               {showSuggestions && (

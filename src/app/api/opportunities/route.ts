@@ -2,6 +2,31 @@ import { NextRequest, NextResponse } from "next/server";
 import connectDB from "@/lib/mongoose";
 import Opportunity from "@/models/Opportunity";
 import { isBlockedRecruiterEmail } from "@/data/iiitDomains";
+import { defaultOpportunities } from "@/data/defaultOpportunities";
+
+async function ensureDefaultOpportunities() {
+  await Promise.all(
+    defaultOpportunities.map((opportunity) =>
+      Opportunity.updateOne(
+        { applicationLink: opportunity.applicationLink },
+        {
+          $setOnInsert: {
+            ...opportunity,
+            compensation: "",
+            deadline: "",
+            recruiterEmail: "opportunities@iiitiansnetwork.in",
+            recruiterLinkedIn: "",
+            recruiterVerified: true,
+            companyVerified: true,
+            status: "approved",
+            featured: false,
+          },
+        },
+        { upsert: true }
+      )
+    )
+  );
+}
 
 function sanitizeString(str: string): string {
   if (typeof str !== "string") return "";
@@ -18,6 +43,7 @@ function sanitizeString(str: string): string {
 export async function GET(req: NextRequest) {
   try {
     await connectDB();
+    await ensureDefaultOpportunities();
 
     const url = req.nextUrl;
     const category = url.searchParams.get("category");

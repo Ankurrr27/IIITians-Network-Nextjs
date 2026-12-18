@@ -8,6 +8,7 @@ import useThemeMode from "@/hooks/useThemeMode";
 
 export default function DevelopersSection() {
   const { isDarkMode } = useThemeMode();
+  const [ankurPhoto, setAnkurPhoto] = useState("/legacy-graduate-avatar.png");
   const devs = [
     {
       name: "Varun Raj",
@@ -21,7 +22,7 @@ export default function DevelopersSection() {
       college: "IIIT Kota",
       role: "Vice President",
       linkedin: "https://www.linkedin.com/in/ankurrr27/",
-      photoUrl: "https://res.cloudinary.com/iiitians-network/image/upload/v1775170056/colleges/gmhe0vo8mj9tvyg3halt.jpg"
+      photoUrl: ankurPhoto
     },
     {
       name: "Yash Kapoor",
@@ -36,6 +37,11 @@ export default function DevelopersSection() {
   const [isHovered, setIsHovered] = useState(false);
 
   // Auto rotation
+  useEffect(() => {
+    const storedPhoto = localStorage.getItem("legacyProfilePhoto");
+    if (storedPhoto) setAnkurPhoto(storedPhoto);
+  }, []);
+
   useEffect(() => {
     if (isHovered) return;
     const timer = setInterval(() => {

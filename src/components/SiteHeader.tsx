@@ -115,12 +115,14 @@ export default function SiteHeader({
   const [mobileQuickOpen, setMobileQuickOpen] = useState("");
   const [isScrolled, setIsScrolled] = useState(false);
   const [profilePhoto, setProfilePhoto] = useState("");
+  const [profilePhotoError, setProfilePhotoError] = useState(false);
   const [profileEmail, setProfileEmail] = useState("");
   const isSolidNav = isDarkMode || isScrolled;
 
   useEffect(() => {
     const syncProfilePhoto = () => {
       const hasProfileSession = !!localStorage.getItem("legacyProfileToken");
+      setProfilePhotoError(false);
       setProfilePhoto(hasProfileSession ? localStorage.getItem("legacyProfilePhoto") || "" : "");
       setProfileEmail(hasProfileSession ? localStorage.getItem("legacyProfileEmail") || "" : "");
     };
@@ -249,8 +251,8 @@ export default function SiteHeader({
               aria-label="Open your legacy profile"
               title="My legacy profile"
             >
-              {profilePhoto ? (
-                <img src={profilePhoto} alt="" className={styles.profileAvatar} />
+              {profilePhoto && !profilePhotoError ? (
+                <img src={profilePhoto} alt="" className={styles.profileAvatar} onError={() => setProfilePhotoError(true)} />
               ) : (
                 <img
                   src="/legacy-graduate-avatar.png"
