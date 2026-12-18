@@ -141,6 +141,7 @@ interface ProfileCardProps {
 }
 
 function ProfileCard({ name, role, iiit, linkedin, photoUrl, isDarkMode }: ProfileCardProps) {
+  const [imageError, setImageError] = useState(false);
   return (
     <article
       className={`group flex flex-col items-center rounded-2xl p-4 sm:p-5 text-center transition-all duration-300 ${
@@ -150,19 +151,20 @@ function ProfileCard({ name, role, iiit, linkedin, photoUrl, isDarkMode }: Profi
       }`}
     >
       <div className="relative h-16 w-16 overflow-hidden rounded-full">
-        {photoUrl ? (
+        {photoUrl && !imageError ? (
           <Image
             src={photoUrl}
             alt={name}
             fill
+            onError={() => setImageError(true)}
             className="object-cover transition-transform duration-500 group-hover:scale-110"
             sizes="64px"
             loading="lazy"
             unoptimized
           />
         ) : (
-          <div className="flex h-full items-center justify-center bg-indigo-100 text-xl font-bold text-indigo-700 uppercase">
-            {name[0]}
+          <div className="flex h-full items-center justify-center bg-indigo-50">
+            <Image src="/legacy-graduate-avatar.png" alt="" width={64} height={64} unoptimized className="h-full w-full object-contain p-1" />
           </div>
         )}
       </div>
@@ -199,6 +201,7 @@ export default function ContactPage() {
   
   const [dbSocialLeads, setDbSocialLeads] = useState<ITeamMember[]>([]);
   const [dbDevelopers, setDbDevelopers] = useState<ITeamMember[]>([]);
+  const [legacyPhotoUrl, setLegacyPhotoUrl] = useState("");
   const [loadingTeam, setLoadingTeam] = useState(true);
 
   useEffect(() => {
@@ -215,6 +218,11 @@ export default function ContactPage() {
         if (mounted) setLoadingTeam(false);
       });
     return () => { mounted = false; };
+  }, []);
+
+  useEffect(() => {
+    const storedPhoto = localStorage.getItem("legacyProfilePhoto");
+    if (storedPhoto) setLegacyPhotoUrl(storedPhoto);
   }, []);
 
   const socialLinks = [
@@ -293,12 +301,14 @@ export default function ContactPage() {
     photoUrl: member.photo?.url,
   }));
   const developers = [
-    mappedDevelopers.find((developer) => developer.name.toLowerCase() === "ankur singh") || {
-      name: "Ankur Singh",
-      role: "Product & Network Lead",
-      iiit: "IIIT Kota",
-      linkedin: "https://www.linkedin.com/in/ankurrr27/",
-      photoUrl: "/legacy-graduate-avatar.png",
+    {
+      ...(mappedDevelopers.find((developer) => developer.name.trim().toLowerCase() === "ankur singh") || {
+        name: "Ankur Singh",
+        role: "Product & Network Lead",
+        iiit: "IIIT Kota",
+        linkedin: "https://www.linkedin.com/in/ankurrr27/",
+      }),
+      photoUrl: legacyPhotoUrl,
     },
     {
       name: "Varun Raj",
@@ -307,7 +317,7 @@ export default function ContactPage() {
       linkedin: "https://www.linkedin.com/in/varun-raj-85592b324",
       photoUrl: "https://res.cloudinary.com/iiitians-network/image/upload/v1776864098/colleges/dfyj49a97tb8naiolnts.jpg",
     },
-    ...mappedDevelopers.filter((developer) => developer.name.toLowerCase() !== "ankur singh"),
+    ...mappedDevelopers.filter((developer) => developer.name.trim().toLowerCase() !== "ankur singh"),
   ].filter((developer, index, list) => list.findIndex((item) => item.name === developer.name) === index);
 
   const fallbackSocialLeads = [

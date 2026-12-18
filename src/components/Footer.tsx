@@ -288,6 +288,7 @@ export default function Footer({
             links={[
               ["Gallery", "/gallery"],
               ["Docs", "/docs/"],
+              ["Website Contributions", "/website-contribution"],
               ["Branding Kit", "/guide"],
               ["Sitemap", "/sitemap"],
             ]}

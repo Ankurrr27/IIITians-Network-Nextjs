@@ -409,7 +409,7 @@ export default function LegacyProfilePage() {
     : [];
 
   return (
-    <main className="ui-page-bg min-h-screen pb-12 pt-24 text-slate-950 sm:pt-28">
+    <main className="min-h-screen bg-white pb-12 pt-24 text-slate-950 sm:pt-28">
       <Script
         src="https://accounts.google.com/gsi/client"
         strategy="afterInteractive"
@@ -457,9 +457,9 @@ export default function LegacyProfilePage() {
         )}
 
         <section className={`relative mx-auto max-w-2xl ${loading || profile ? "hidden" : ""}`}>
-          <div className="px-1 py-8 sm:px-6 sm:py-14">
+          <div className="px-1 py-5 sm:px-6 sm:py-14">
             <div className="flex items-center gap-3">
-              <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl bg-indigo-50 p-1.5 shadow-sm ring-1 ring-indigo-100">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden">
                 <Image src="/legacy-graduate-avatar.png" alt="" width={48} height={48} unoptimized className="h-full w-full object-contain" />
               </div>
               <div>
@@ -468,8 +468,8 @@ export default function LegacyProfilePage() {
               </div>
             </div>
 
-            <h1 className="mt-10 text-4xl font-black tracking-tight text-slate-950 sm:text-5xl">Continue with Google</h1>
-            <p className="mt-4 max-w-xl text-sm leading-7 text-slate-600 sm:text-base">
+            <h1 className="mt-6 text-3xl font-black leading-tight tracking-tight text-slate-950 sm:mt-10 sm:text-5xl">Continue with Google</h1>
+            <p className="mt-2 max-w-xl text-sm leading-6 text-slate-600 sm:mt-4 sm:leading-7 sm:text-base">
               Use the Google account with the same verified email address as your existing legacy profile.
             </p>
 
@@ -479,9 +479,9 @@ export default function LegacyProfilePage() {
               </p>
             )}
 
-            <div className="mt-8 flex min-h-12 justify-center" aria-busy={authenticating}>
+            <div className="mt-5 flex min-h-11 justify-start sm:mt-8 sm:min-h-12" aria-busy={authenticating}>
               {clientId && scriptReady ? (
-                <div className={`w-full ${authenticating ? "pointer-events-none opacity-60" : ""}`}>
+                <div className={`w-full max-w-sm ${authenticating ? "pointer-events-none opacity-60" : ""}`}>
                   <div ref={googleButtonRef} className="flex min-h-11 w-full justify-center" />
                 </div>
               ) : !configError ? (
@@ -489,13 +489,13 @@ export default function LegacyProfilePage() {
               ) : null}
             </div>
 
-            <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-semibold text-slate-500">
+            <div className="hidden">
               <span className="inline-flex items-center gap-1.5"><ShieldCheck className="h-4 w-4 text-indigo-600" /> Verified email</span>
               <span className="inline-flex items-center gap-1.5"><UserCircle className="h-4 w-4 text-indigo-600" /> Existing profile only</span>
               <span className="inline-flex items-center gap-1.5"><BadgeCheck className="h-4 w-4 text-indigo-600" /> Secure access</span>
             </div>
 
-            <div className="mt-6 border-l-2 border-indigo-200 pl-4">
+            <div className="hidden">
               <p className="text-xs leading-5 text-slate-600">
                 Only an existing profile linked to that email can be opened. Your profile email is verified by Google and cannot be changed here.
               </p>
@@ -607,7 +607,9 @@ export default function LegacyProfilePage() {
                    <div className="grid gap-2 sm:grid-cols-2">
                     {profile.roleHistory.map((item, index) => (
                        <div key={`${item.team}-${item.role}-${item.year}-${index}`} className="flex items-center gap-2 border-b border-slate-100 bg-transparent px-0 py-2 sm:rounded-xl sm:border-0 sm:bg-slate-50 sm:px-3 sm:py-2">
-                         <span className="h-2 w-2 shrink-0 rounded-full bg-indigo-600 ring-4 ring-indigo-100" />
+                         <span className={index === 0
+                           ? "h-2 w-2 shrink-0 rounded-full bg-indigo-600 ring-4 ring-indigo-100"
+                           : "h-2 w-2 shrink-0 rounded-full border-2 border-indigo-600 bg-transparent"} />
                          <div className="flex min-w-0 flex-1 items-center justify-between gap-2">
                           <div>
                              <p className="break-words text-xs font-bold text-slate-900 sm:text-sm">{item.role || "Team member"}</p>
@@ -672,8 +674,8 @@ export default function LegacyProfilePage() {
         )}
 
         {profile && isEditing && (
-          <section className="ui-panel mx-auto max-w-6xl overflow-hidden rounded-none border-0 bg-transparent shadow-none sm:rounded-2xl sm:border sm:bg-white sm:shadow-sm">
-            <div className="relative flex flex-col gap-5 overflow-hidden border-b border-slate-200 bg-transparent px-0 py-5 sm:flex-row sm:items-center sm:justify-between sm:border-indigo-100 sm:bg-white sm:px-8 sm:py-6">
+          <section className="mx-auto max-w-6xl overflow-hidden bg-transparent">
+            <div className="relative flex flex-col gap-4 overflow-hidden border-b border-slate-200 bg-transparent px-4 py-5 sm:flex-row sm:items-center sm:justify-between sm:border-indigo-100 sm:bg-white sm:px-8 sm:py-6">
               <div className="absolute -right-10 -top-20 h-56 w-56 rounded-full bg-indigo-100/60 blur-3xl" aria-hidden="true" />
               <div className="relative flex items-center gap-4">
                 <div>
@@ -701,9 +703,9 @@ export default function LegacyProfilePage() {
               </div>
             </div>
 
-            <form onSubmit={handleSave} className="space-y-4 py-4 sm:p-6">
+            <form onSubmit={handleSave} className="space-y-4 px-4 py-4 sm:p-6">
               <div className="flex flex-row flex-wrap items-center gap-3 rounded-none border-0 border-b border-slate-200 bg-transparent px-0 pb-4 sm:rounded-2xl sm:border sm:border-indigo-100 sm:bg-gradient-to-r sm:from-indigo-50/80 sm:to-slate-50 sm:p-5">
-                <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-2 border-white bg-white text-slate-400 shadow-sm ring-1 ring-indigo-100">
+                <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-slate-100 text-slate-400 sm:border-2 sm:border-white sm:bg-white sm:shadow-sm sm:ring-1 sm:ring-indigo-100">
                   {profile.photo?.url ? (
                     <Image src={profile.photo.url} alt={`${profile.name} profile`} width={96} height={96} unoptimized className="h-full w-full object-cover" />
                   ) : (
@@ -754,7 +756,7 @@ export default function LegacyProfilePage() {
                   </div>
                   <div className="grid gap-2 sm:grid-cols-2">
                     {profile.roleHistory.map((item, index) => (
-                      <div key={`edit-${item.team}-${item.role}-${item.year}-${index}`} className="flex items-center justify-between gap-3 rounded-xl bg-white px-3.5 py-2.5 ring-1 ring-slate-200">
+                      <div key={`edit-${item.team}-${item.role}-${item.year}-${index}`} className="flex items-center justify-between gap-3 border-b border-slate-200 px-0 py-2.5 last:border-b-0 sm:rounded-xl sm:border-0 sm:bg-white sm:px-3.5 sm:py-2.5 sm:ring-1 sm:ring-slate-200">
                         <div className="min-w-0">
                           <p className="truncate text-sm font-bold text-slate-900">{item.role || "Team member"}</p>
                           <p className="mt-0.5 text-xs text-slate-500">{item.team || "IIITians Network"}</p>

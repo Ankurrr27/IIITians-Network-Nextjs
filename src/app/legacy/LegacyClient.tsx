@@ -1021,6 +1021,7 @@ function LegacyEntryCard({
   onSharePoster: (entry: IAlumni) => void;
 }) {
   const router = useRouter();
+  const [imageError, setImageError] = useState(false);
   const { dedupedRoleHistory, totalTerms } = getLegacyEntryViewModel(entry);
   const message = entry.bio?.trim();
   const hasJourney = dedupedRoleHistory.length > 0;
@@ -1058,18 +1059,19 @@ function LegacyEntryCard({
     >
       <div className="grid lg:grid-cols-[16rem_minmax(0,1fr)] xl:grid-cols-[18rem_minmax(0,1fr)] ">
         <div className="relative aspect-[4/3] min-h-0 overflow-hidden bg-slate-50 sm:aspect-auto sm:min-h-72 lg:min-h-[21rem] rounded-none md:rounded-l-2xl">
-          {entry.photo?.url ? (
+          {entry.photo?.url && !imageError ? (
             <Image
               src={entry.photo.url}
               alt={entry.name}
               fill
+              onError={() => setImageError(true)}
               className="object-cover transition-transform duration-700 group-hover:scale-[1.03] md:group-hover:rounded-2xl z-0 rounded-none md:rounded-l-2xl"
               sizes="(max-width: 1024px) 100vw, 352px"
               unoptimized
             />
           ) : (
-            <div className="flex h-full min-h-0 items-center justify-center bg-gradient-to-br from-indigo-50 to-violet-50 text-7xl font-extrabold text-indigo-200 sm:min-h-72">
-              {entry.name?.[0]}
+            <div className="flex h-full min-h-0 items-center justify-center bg-slate-100 sm:min-h-72">
+              <Image src="/legacy-graduate-avatar.png" alt="" width={160} height={160} unoptimized className="h-full w-full object-contain" />
             </div>
           )}
 
