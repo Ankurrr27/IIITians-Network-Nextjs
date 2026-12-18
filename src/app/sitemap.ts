@@ -19,6 +19,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/guide", changefreq: "monthly" as const, priority: 0.7 },
     { path: "/merchandise", changefreq: "weekly" as const, priority: 0.8 },
     { path: "/opportunities", changefreq: "daily" as const, priority: 0.8 },
+    { path: "/website-contribution", changefreq: "weekly" as const, priority: 0.6 },
     { path: "/gallery", changefreq: "weekly" as const, priority: 0.8 },
     { path: "/profile", changefreq: "monthly" as const, priority: 0.6 },
     { path: "/alumni", changefreq: "weekly" as const, priority: 0.8 },
