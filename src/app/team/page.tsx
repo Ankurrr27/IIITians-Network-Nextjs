@@ -81,7 +81,7 @@ export default async function TeamPage() {
         memberId,
         role: tenure.roleId?.name || member.role || "Member",
         roleType: roleType === "EXEC" || roleType === "LEAD" || roleType === "MEMBER" ? roleType : member.roleType || "MEMBER",
-        team: (tenure.committeeId?.name || member.team || "Core") as any,
+        team: (tenure.committeeId?.name || member.team || "Core") as ITeamMember["team"],
         year,
         isActive: tenure.status === "ACTIVE",
         tenureStatus: tenure.status,

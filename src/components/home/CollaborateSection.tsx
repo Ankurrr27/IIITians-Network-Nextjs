@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Handshake, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 export default function CollaborateSection() {
   const mailSubject = "Collaboration Request";
@@ -23,7 +23,7 @@ export default function CollaborateSection() {
               Collaborate With Us
             </h2>
             <p className="mt-4 text-base leading-relaxed text-slate-600 font-medium sm:text-lg sm:leading-relaxed lg:max-w-md">
-              We're building the largest unified ecosystem across all 31 IIITs. Partner with us to reach top engineering talent, co-host nationwide events, and empower the next generation of developers.
+              We&apos;re building the largest unified ecosystem across all 31 IIITs. Partner with us to reach top engineering talent, co-host nationwide events, and empower the next generation of developers.
             </p>
             <div className="mt-6 sm:mt-8">
               <a

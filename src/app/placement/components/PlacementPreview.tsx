@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import api from "@/lib/apiClient";
-import { formatLpa, summarizePlacementCollection } from "@/lib/placementInsights";
+import { formatLpa, summarizePlacementCollection, type PlacementCollectionSummary } from "@/lib/placementInsights";
 import { ArrowUpRight, Building2 } from "lucide-react";
 import { iiitCampuses } from "@/data/iiitCampuses";
 
@@ -12,7 +12,7 @@ interface PlacementPreviewProps {
 }
 
 export default function PlacementPreview({ onSelectCollege }: PlacementPreviewProps) {
-  const [items, setItems] = useState<any[]>([]);
+  const [items, setItems] = useState<PlacementCollectionSummary[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -49,7 +49,7 @@ export default function PlacementPreview({ onSelectCollege }: PlacementPreviewPr
         </div>
       ) : items.length > 0 ? (
         <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
-          {items.map((campus: any, index: number) => {
+          {items.map((campus, index: number) => {
             const logoUrl = campus.logoUrl || getLogo(campus.collegeName);
             return (
               <motion.button

@@ -223,8 +223,8 @@ export default function LegacyClient({ initialAlumni }: Props) {
       if (data?.pagination) setPagination(data.pagination);
       if (data?.stats) setStatsData(data.stats);
       setApiUnavailable(false);
-    } catch (error: any) {
-      if (error.response?.status === 404) setApiUnavailable(true);
+    } catch (error: unknown) {
+      if ((error as { response?: { status?: number } })?.response?.status === 404) setApiUnavailable(true);
     } finally {
       setLoading(false);
     }
@@ -247,9 +247,12 @@ export default function LegacyClient({ initialAlumni }: Props) {
   }, []);
 
   useEffect(() => {
-    setSearch(searchParams.get("search") || "");
-    setIiitFilter(searchParams.get("iiit") || "");
-    setNetworkPostFilter(searchParams.get("networkPost") || "");
+    const timer = setTimeout(() => {
+      setSearch(searchParams.get("search") || "");
+      setIiitFilter(searchParams.get("iiit") || "");
+      setNetworkPostFilter(searchParams.get("networkPost") || "");
+    }, 0);
+    return () => clearTimeout(timer);
   }, [searchParams]);
 
   // Sync state back to URL query parameters
@@ -284,7 +287,10 @@ export default function LegacyClient({ initialAlumni }: Props) {
   }, [search, iiitFilter, networkPostFilter]);
 
   useEffect(() => {
-    fetchEntries({}, currentPage);
+    const timer = setTimeout(() => {
+      void fetchEntries({}, currentPage);
+    }, 0);
+    return () => clearTimeout(timer);
   }, [currentPage]);
 
   const matchedTeamMember = useMemo(() => {
@@ -369,8 +375,8 @@ export default function LegacyClient({ initialAlumni }: Props) {
       });
       setApiUnavailable(false);
       fetchEntries();
-    } catch (error: any) {
-      const notDeployed = error.response?.status === 404;
+    } catch (error: unknown) {
+      const notDeployed = (error as { response?: { status?: number } })?.response?.status === 404;
       if (notDeployed) setApiUnavailable(true);
 
       setSubmitState({
@@ -569,7 +575,7 @@ function LegacyHeroSection({ isDarkMode, stats }: { isDarkMode: boolean; stats: 
           </h1>
 
           <p className={`mt-4 max-w-3xl text-sm leading-7 sm:text-base ${isDarkMode ? "text-slate-300" : "text-slate-600"}`}>
-            "Once a member of the network, always a part of its legacy."
+            &ldquo;Once a member of the network, always a part of its legacy.&rdquo;
           </p>
         </div>
 
@@ -643,15 +649,17 @@ function LegacySubmissionSection({
 
   const [branchSelect, setBranchSelect] = useState(() => {
     if (!form.branch) return "";
-    return STANDARD_BRANCHES.includes(form.branch as any) ? form.branch : "Other";
+    return STANDARD_BRANCHES.includes(form.branch as (typeof STANDARD_BRANCHES)[number]) ? form.branch : "Other";
   });
   const [customBranch, setCustomBranch] = useState(() => {
     if (!form.branch) return "";
-    return STANDARD_BRANCHES.includes(form.branch as any) ? "" : form.branch;
+    return STANDARD_BRANCHES.includes(form.branch as (typeof STANDARD_BRANCHES)[number]) ? "" : form.branch;
   });
 
   // Sync state back when form is reset externally
-  useEffect(() => {
+  const [prevFormIiit, setPrevFormIiit] = useState(form.iiit);
+  if (form.iiit !== prevFormIiit) {
+    setPrevFormIiit(form.iiit);
     if (!form.iiit) {
       setCollegeSelect("");
       setCustomCollege("");
@@ -660,49 +668,51 @@ function LegacySubmissionSection({
       setCollegeSelect(isCanonical ? form.iiit : "Other");
       setCustomCollege(isCanonical ? "" : form.iiit);
     }
-  }, [form.iiit]);
+  }
 
-  useEffect(() => {
+  const [prevFormBranch, setPrevFormBranch] = useState(form.branch);
+  if (form.branch !== prevFormBranch) {
+    setPrevFormBranch(form.branch);
     if (!form.branch) {
       setBranchSelect("");
       setCustomBranch("");
     } else {
-      const isStandard = STANDARD_BRANCHES.includes(form.branch as any);
+      const isStandard = STANDARD_BRANCHES.includes(form.branch as (typeof STANDARD_BRANCHES)[number]);
       setBranchSelect(isStandard ? form.branch : "Other");
       setCustomBranch(isStandard ? "" : form.branch);
     }
-  }, [form.branch]);
+  }
 
   const handleCollegeSelectChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const val = e.target.value;
     setCollegeSelect(val);
     if (val !== "Other") {
-      handleChange({ target: { name: "iiit", value: val } } as any);
+      handleChange({ target: { name: "iiit", value: val } } as React.ChangeEvent<HTMLInputElement>);
     } else {
-      handleChange({ target: { name: "iiit", value: customCollege } } as any);
+      handleChange({ target: { name: "iiit", value: customCollege } } as React.ChangeEvent<HTMLInputElement>);
     }
   };
 
   const handleCustomCollegeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = e.target.value;
     setCustomCollege(val);
-    handleChange({ target: { name: "iiit", value: val } } as any);
+    handleChange({ target: { name: "iiit", value: val } } as React.ChangeEvent<HTMLInputElement>);
   };
 
   const handleBranchSelectChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const val = e.target.value;
     setBranchSelect(val);
     if (val !== "Other") {
-      handleChange({ target: { name: "branch", value: val } } as any);
+      handleChange({ target: { name: "branch", value: val } } as React.ChangeEvent<HTMLInputElement>);
     } else {
-      handleChange({ target: { name: "branch", value: customBranch } } as any);
+      handleChange({ target: { name: "branch", value: customBranch } } as React.ChangeEvent<HTMLInputElement>);
     }
   };
 
   const handleCustomBranchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = e.target.value;
     setCustomBranch(val);
-    handleChange({ target: { name: "branch", value: val } } as any);
+    handleChange({ target: { name: "branch", value: val } } as React.ChangeEvent<HTMLInputElement>);
   };
 
   return (

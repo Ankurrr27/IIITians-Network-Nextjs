@@ -53,17 +53,6 @@ export default function LegacyCertificateClient() {
     return `IIN-LEGACY-${member.id.slice(-8).toUpperCase()}`;
   }, [member]);
 
-  useEffect(() => {
-    const savedToken = localStorage.getItem(TOKEN_KEY) || "";
-    if (!savedToken) {
-      setCheckingSession(false);
-      return;
-    }
-
-    setToken(savedToken);
-    loadCertificate(savedToken).finally(() => setCheckingSession(false));
-  }, []);
-
   const loadCertificate = async (nextToken: string) => {
     try {
       const res = await api.get<{ member: CertificateMember }>("/legacy/certificate/me", {
@@ -71,13 +60,53 @@ export default function LegacyCertificateClient() {
       });
       setMember(res.data.member);
       setError("");
-    } catch (err: any) {
+    } catch (err: unknown) {
       localStorage.removeItem(TOKEN_KEY);
       setToken("");
       setMember(null);
-      setError(err.response?.data?.message || "Certificate session expired. Please log in again.");
+      const message = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
+      setError(message || "Certificate session expired. Please log in again.");
     }
   };
+
+  useEffect(() => {
+    let cancelled = false;
+    const savedToken = localStorage.getItem(TOKEN_KEY) || "";
+    if (!savedToken) {
+      const timer = setTimeout(() => {
+        if (!cancelled) setCheckingSession(false);
+      }, 0);
+      return () => {
+        cancelled = true;
+        clearTimeout(timer);
+      };
+    }
+
+    api.get<{ member: CertificateMember }>("/legacy/certificate/me", {
+      headers: { Authorization: `Bearer ${savedToken}` },
+    })
+      .then((res) => {
+        if (cancelled) return;
+        setToken(savedToken);
+        setMember(res.data.member);
+        setError("");
+      })
+      .catch((err: unknown) => {
+        if (cancelled) return;
+        localStorage.removeItem(TOKEN_KEY);
+        setToken("");
+        setMember(null);
+        const message = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
+        setError(message || "Certificate session expired. Please log in again.");
+      })
+      .finally(() => {
+        if (!cancelled) setCheckingSession(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const handleLogin = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -89,8 +118,9 @@ export default function LegacyCertificateClient() {
       localStorage.setItem(TOKEN_KEY, res.data.token);
       setToken(res.data.token);
       await loadCertificate(res.data.token);
-    } catch (err: any) {
-      setError(err.response?.data?.message || "Could not find a certificate for this email.");
+    } catch (err: unknown) {
+      const message = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
+      setError(message || "Could not find a certificate for this email.");
     } finally {
       setLoading(false);
     }

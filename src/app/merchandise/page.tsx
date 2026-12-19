@@ -40,13 +40,33 @@ function serializeProduct(
 
   const reviewCount = p.reviewCount ? parseInt(p.reviewCount.value, 10) : 0;
 
-  let reviews: any[] = [];
+  let reviews: {
+    id: string;
+    rating: number;
+    title: string;
+    body: string;
+    name: string;
+    initial: string;
+    verified: boolean;
+    date: string;
+  }[] = [];
   if (p.reviewData) {
     try {
-      const data = JSON.parse(p.reviewData.value);
+      const data = JSON.parse(p.reviewData.value) as {
+        reviews?: {
+          uuid: string;
+          rating: number;
+          title?: string;
+          body?: string;
+          reviewer_name: string;
+          reviewer_initial: string;
+          verified_buyer: boolean;
+          created_at: string;
+        }[];
+      };
       reviews = (data.reviews || [])
-        .filter((r: any) => r.body && r.body.trim().length > 0)
-        .map((r: any) => ({
+        .filter((r) => Boolean(r.body && r.body.trim().length > 0))
+        .map((r) => ({
           id: r.uuid,
           rating: r.rating,
           title: r.title || "",
@@ -137,30 +157,27 @@ function serializeProduct(
 }
 
 export default async function MerchandisePage() {
+  let products: SerializedProduct[] = [];
+  let productTypes: string[] = [];
+  let campuses: string[] = [];
+  let error = false;
+
   try {
     const rawProducts = await getCollectionProducts("iiit-drops", "custom-drops");
-    const serialized = rawProducts.map(serializeProduct);
-
-    const productTypes = Array.from(new Set(serialized.map((p) => p.type))).sort();
-    const campuses = Array.from(new Set(serialized.flatMap((p) => p.campuses))).sort();
-
-    return (
-      <MerchandiseClient
-        products={serialized}
-        productTypes={productTypes}
-        campuses={campuses}
-        error={false}
-      />
-    );
+    products = rawProducts.map(serializeProduct);
+    productTypes = Array.from(new Set(products.map((p) => p.type))).sort();
+    campuses = Array.from(new Set(products.flatMap((p) => p.campuses))).sort();
   } catch (err) {
     console.error("Failed to fetch Shopify products:", err);
-    return (
-      <MerchandiseClient
-        products={[]}
-        productTypes={[]}
-        campuses={[]}
-        error={true}
-      />
-    );
+    error = true;
   }
+
+  return (
+    <MerchandiseClient
+      products={products}
+      productTypes={productTypes}
+      campuses={campuses}
+      error={error}
+    />
+  );
 }

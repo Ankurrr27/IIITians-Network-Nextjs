@@ -53,7 +53,7 @@ export default function AdminGalleryPage() {
       setLoading(true);
       const res = await api.get<ICollege[]>("/colleges");
       setColleges(res.data || []);
-    } catch (err) {
+    } catch {
       setError("Failed to load colleges.");
     } finally {
       setLoading(false);
@@ -61,7 +61,20 @@ export default function AdminGalleryPage() {
   };
 
   useEffect(() => {
-    loadColleges();
+    let cancelled = false;
+    api.get<ICollege[]>("/colleges")
+      .then((res) => {
+        if (!cancelled) setColleges(res.data || []);
+      })
+      .catch(() => {
+        if (!cancelled) setError("Failed to load colleges.");
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const galleryData = useMemo(() => {
@@ -98,9 +111,10 @@ export default function AdminGalleryPage() {
     );
   }, [galleryData, currentPage]);
 
-  useEffect(() => {
+  const handleSelectedChange = (nextId: string) => {
+    setSelectedId(nextId);
     setCurrentPage(1);
-  }, [selectedId]);
+  };
 
   const handleUpload = async () => {
     if (!uploadTargetId || !uploadPhotoFile) {
@@ -125,10 +139,9 @@ export default function AdminGalleryPage() {
       setUploadPhotoFile(null);
       setUploadCaption("");
       loadColleges();
-    } catch (err: any) {
-      setError(
-        err.response?.data?.message || "Failed to upload gallery asset."
-      );
+    } catch (err: unknown) {
+      const message = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
+      setError(message || "Failed to upload gallery asset.");
     } finally {
       setUploadInProgress(false);
     }
@@ -153,7 +166,7 @@ export default function AdminGalleryPage() {
         )
       );
       setTimeout(() => setSuccess(""), 3000);
-    } catch (err) {
+    } catch {
       setError("Failed to remove image.");
     }
   };
@@ -191,10 +204,9 @@ export default function AdminGalleryPage() {
       });
       setSuccess("Gallery image details updated.");
       setTimeout(() => setSuccess(""), 3000);
-    } catch (err: any) {
-      setError(
-        err.response?.data?.message || "Failed to update gallery image."
-      );
+    } catch (err: unknown) {
+      const message = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
+      setError(message || "Failed to update gallery image.");
     } finally {
       setSavingImageUrl("");
     }
@@ -363,7 +375,7 @@ export default function AdminGalleryPage() {
               </div>
               <select
                 value={selectedId}
-                onChange={(e) => setSelectedId(e.target.value)}
+                onChange={(e) => handleSelectedChange(e.target.value)}
                 className="w-full appearance-none rounded-md border border-slate-200 bg-sky-50/70 py-2 pl-10 pr-9 text-sm font-medium text-slate-900 outline-none transition hover:border-indigo-300 focus:bg-white focus:ring-2 focus:ring-indigo-100 cursor-pointer"
               >
                 <option value="all">All Colleges (Entire Network)</option>

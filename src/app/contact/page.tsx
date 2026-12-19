@@ -222,7 +222,9 @@ export default function ContactPage() {
 
   useEffect(() => {
     const storedPhoto = localStorage.getItem("legacyProfilePhoto");
-    if (storedPhoto) setLegacyPhotoUrl(storedPhoto);
+    if (!storedPhoto) return;
+    const timer = setTimeout(() => setLegacyPhotoUrl(storedPhoto), 0);
+    return () => clearTimeout(timer);
   }, []);
 
   const socialLinks = [

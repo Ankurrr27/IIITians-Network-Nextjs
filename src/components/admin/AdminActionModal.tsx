@@ -33,15 +33,19 @@ export default function AdminActionModal({ open, onClose, action, memberId, hasA
 
   useEffect(() => {
     if (!open) return;
-    setForm(initialForm);
-    setError("");
-    setLoadingOptions(true);
+    let cancelled = false;
     void (async () => {
+      if (!cancelled) {
+        setForm(initialForm);
+        setError("");
+        setLoadingOptions(true);
+      }
       const results = await Promise.allSettled([
         api.get<NamedOption[]>("/admin/roles"),
         api.get<NamedOption[]>("/admin/committees"),
         api.get<NamedOption[]>("/admin/terms"),
       ]);
+      if (cancelled) return;
       const failures: string[] = [];
       if (results[0].status === "fulfilled") setRoles(results[0].value.data || []);
       else failures.push("positions");
@@ -54,6 +58,9 @@ export default function AdminActionModal({ open, onClose, action, memberId, hasA
       }
       setLoadingOptions(false);
     })();
+    return () => {
+      cancelled = true;
+    };
   }, [open]);
 
   if (!open) return null;

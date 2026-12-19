@@ -24,7 +24,7 @@ export async function POST(req: NextRequest) {
     const formData = await req.formData();
     const file = formData.get("banner") as File | null;
     
-    const fields: Record<string, any> = {};
+    const fields: Record<string, FormDataEntryValue> = {};
     for (const [key, value] of formData.entries()) {
       if (key !== "banner") fields[key] = value;
     }

@@ -3,13 +3,14 @@
 import { useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Award, Filter, ArrowUpDown } from "lucide-react";
-import { summarizePlacementYear } from "@/lib/placementInsights";
+import { summarizePlacementYear, type PlacementRow, type YearlyPlacement } from "@/lib/placementInsights";
+import type { IPlacement } from "@/types";
 import PlacementAnalytics from "../sections/PlacementAnalytics";
 
 interface PlacementResultsProps {
-  data: any;
+  data: IPlacement | null;
   year: number | null;
-  yearData: any;
+  yearData: YearlyPlacement | null;
   selectedCollegeName: string | null;
 }
 
@@ -19,22 +20,22 @@ export default function PlacementResults({
   yearData,
   selectedCollegeName,
 }: PlacementResultsProps) {
-  const summary = summarizePlacementYear(yearData);
+  const summary = yearData ? summarizePlacementYear(yearData) : null;
   const [filterQuery, setFilterQuery] = useState("");
-  const [sortField, setSortField] = useState<string>("placementPercentage");
+  const [sortField, setSortField] = useState<keyof PlacementRow>("placementPercentage");
   const [sortAsc, setSortAsc] = useState<boolean>(false);
 
-  const rawPlacements = yearData?.placements || [];
+  const rawPlacements = useMemo<PlacementRow[]>(() => yearData?.placements || [], [yearData]);
 
   const processedPlacements = useMemo(() => {
     let result = [...rawPlacements];
 
     if (filterQuery.trim()) {
       const query = filterQuery.toLowerCase().trim();
-      result = result.filter((placement: any) => placement.branch?.toLowerCase().includes(query));
+      result = result.filter((placement) => placement.branch?.toLowerCase().includes(query));
     }
 
-    result.sort((a: any, b: any) => {
+    result.sort((a, b) => {
       const valA = a[sortField];
       const valB = b[sortField];
 
@@ -50,7 +51,7 @@ export default function PlacementResults({
     return result;
   }, [rawPlacements, filterQuery, sortField, sortAsc]);
 
-  const toggleSort = (field: string) => {
+  const toggleSort = (field: keyof PlacementRow) => {
     if (sortField === field) {
       setSortAsc((value) => !value);
       return;
@@ -61,19 +62,19 @@ export default function PlacementResults({
   };
 
   const topBranch = rawPlacements.length > 0
-    ? [...rawPlacements].sort((a: any, b: any) => b.placementPercentage - a.placementPercentage)[0]
+    ? [...rawPlacements].sort((a, b) => b.placementPercentage - a.placementPercentage)[0]
     : null;
 
   const showHighestCol = useMemo(
-    () => rawPlacements.some((placement: any) => placement.highestPackage > 0),
+    () => rawPlacements.some((placement) => placement.highestPackage > 0),
     [rawPlacements]
   );
   const showAverageCol = useMemo(
-    () => rawPlacements.some((placement: any) => placement.averagePackage > 0),
+    () => rawPlacements.some((placement) => placement.averagePackage > 0),
     [rawPlacements]
   );
   const showPlacedCol = useMemo(
-    () => rawPlacements.some((placement: any) => placement.placementPercentage > 0),
+    () => rawPlacements.some((placement) => placement.placementPercentage > 0),
     [rawPlacements]
   );
 
@@ -95,7 +96,7 @@ export default function PlacementResults({
             {year ? `${year} placement outcomes` : "Placement outcomes across all available years"}
           </p>
         </div>
-        {yearData?.placements?.length > 0 && (
+        {yearData && yearData.placements.length > 0 && (
           <span className="text-xs font-medium text-slate-500">
             {yearData.placements.length} branches reported
           </span>
@@ -132,10 +133,10 @@ export default function PlacementResults({
           {/* ── Mobile: stacked list ── */}
           <div className="sm:hidden divide-y divide-slate-100">
             <AnimatePresence initial={false}>
-              {processedPlacements.map((placement: any, index: number) => {
+              {processedPlacements.map((placement, index: number) => {
                 const isTop = topBranch && placement.branch === topBranch.branch;
                 const pct = placement.placementPercentage;
-                const { barBg, pillBg, tier } = getPlacementTier(pct);
+                const { pillBg, tier } = getPlacementTier(pct);
                 return (
                   <motion.div
                     key={placement.branch}
@@ -189,7 +190,7 @@ export default function PlacementResults({
               </thead>
               <tbody className="divide-y divide-slate-100">
                 <AnimatePresence initial={false}>
-                  {processedPlacements.map((placement: any, index: number) => {
+                  {processedPlacements.map((placement, index: number) => {
                     const isTop = topBranch && placement.branch === topBranch.branch;
                     const pct = placement.placementPercentage;
                     const { barBg, pillBg, tier } = getPlacementTier(pct);

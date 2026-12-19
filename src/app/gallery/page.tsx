@@ -141,11 +141,14 @@ function GalleryPageClient() {
     const matchedCollege = colleges.find(
       (college) => college.name?.toLowerCase() === normalizedCollegeName
     );
-    if (matchedCollege?._id) setUploadCollegeId(matchedCollege._id);
+    if (!matchedCollege?._id) return;
+    const timer = setTimeout(() => setUploadCollegeId(matchedCollege._id), 0);
+    return () => clearTimeout(timer);
   }, [collegeName, colleges, normalizedCollegeName, uploadCollegeId]);
 
   useEffect(() => {
-    setCurrentPage(1);
+    const timer = setTimeout(() => setCurrentPage(1), 0);
+    return () => clearTimeout(timer);
   }, [selectedCategory, searchQuery, collegeName]);
 
   const allPhotos = useMemo(() => {
@@ -199,9 +202,11 @@ function GalleryPageClient() {
   // Auto-open photo from URL
   useEffect(() => {
     const photoIndex = parseInt(searchParamsObj.get("photo") || "");
-    if (!isNaN(photoIndex) && filteredPhotos[photoIndex]) {
+    if (isNaN(photoIndex) || !filteredPhotos[photoIndex]) return;
+    const timer = setTimeout(() => {
       setSelectedImage({ ...filteredPhotos[photoIndex], index: photoIndex });
-    }
+    }, 0);
+    return () => clearTimeout(timer);
   }, [filteredPhotos]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Keyboard navigation
@@ -220,7 +225,7 @@ function GalleryPageClient() {
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [selectedImage, filteredPhotos]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [selectedImage, filteredPhotos]);
 
   const handleUploadSubmit = async (event: React.FormEvent) => {
     event.preventDefault();

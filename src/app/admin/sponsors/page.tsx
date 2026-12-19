@@ -16,8 +16,14 @@ export default function SponsorsAdminPage() {
   const [form, setForm] = useState(empty);
   const [error, setError] = useState("");
   const load = async () => { try { const response = await api.get<Sponsor[]>("/admin/sponsors"); setSponsors(response.data || []); } catch { setError("Could not load sponsors."); } };
-  useEffect(() => { void load(); }, []);
-  const add = async (event: React.FormEvent) => { event.preventDefault(); setError(""); try { await api.post("/admin/sponsors", { ...form, order: Number(form.order) || 0 }); setForm(empty); await load(); } catch (e: any) { setError(e.response?.data?.message || "Could not add sponsor."); } };
+  useEffect(() => {
+    let cancelled = false;
+    api.get<Sponsor[]>("/admin/sponsors")
+      .then((response) => { if (!cancelled) setSponsors(response.data || []); })
+      .catch(() => { if (!cancelled) setError("Could not load sponsors."); });
+    return () => { cancelled = true; };
+  }, []);
+  const add = async (event: React.FormEvent) => { event.preventDefault(); setError(""); try { await api.post("/admin/sponsors", { ...form, order: Number(form.order) || 0 }); setForm(empty); await load(); } catch (e: unknown) { const message = (e as { response?: { data?: { message?: string } } })?.response?.data?.message; setError(message || "Could not add sponsor."); } };
   const remove = async (id: string) => { if (!window.confirm("Remove this sponsor from the home page?")) return; await api.delete(`/admin/sponsors/${id}`); await load(); };
   const toggle = async (sponsor: Sponsor) => { await api.patch(`/admin/sponsors/${sponsor._id}`, { active: !sponsor.active }); await load(); };
 

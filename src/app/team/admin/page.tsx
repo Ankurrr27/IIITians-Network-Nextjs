@@ -53,7 +53,7 @@ export default function TeamAdminPage() {
   // Form states
   const [showForm, setShowForm] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);
-  const [form, setForm] = useState<any>({});
+  const [form, setForm] = useState<Record<string, string>>({});
   const [photoFile, setPhotoFile] = useState<File | null>(null);
 
   // Clone Term State
@@ -102,7 +102,35 @@ export default function TeamAdminPage() {
       setLoading(false);
     }
   };
-  useEffect(() => { loadMembers(); }, []);
+  useEffect(() => {
+    let cancelled = false;
+    Promise.allSettled([
+      api.get<ITeamMember[]>("/team"),
+      api.get("/admin/terms"),
+      api.get("/admin/roles"),
+      api.get<TeamRequest[]>("/team-requests"),
+      api.post("/admin/team/legacy-sync"),
+    ])
+      .then(([membersResult, termsResult, rolesResult, requestsResult, legacySyncResult]) => {
+        if (cancelled) return;
+        if (membersResult.status === "rejected") {
+          setError("Failed to load team members.");
+          return;
+        }
+        setMembers(membersResult.value.data || []);
+        if (termsResult.status === "fulfilled") setTerms(termsResult.value.data || []);
+        if (rolesResult.status === "fulfilled") setRoles(rolesResult.value.data || []);
+        if (requestsResult.status === "fulfilled") setRequests(requestsResult.value.data || []);
+        else setError("Could not load incoming requests. Check the admin session and retry.");
+        if (legacySyncResult.status === "rejected") {
+          setError("Could not sync existing team profiles to Legacy.");
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => { cancelled = true; };
+  }, []);
 
   const filteredMembers = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
@@ -153,8 +181,8 @@ export default function TeamAdminPage() {
       }
       setShowForm(false);
       loadMembers();
-    } catch (err: any) {
-      setError(err.response?.data?.message || "Failed to save team member details.");
+    } catch (err: unknown) {
+      setError((err as { response?: { data?: { message?: string } } })?.response?.data?.message || "Failed to save team member details.");
     }
   };
 
@@ -165,8 +193,8 @@ export default function TeamAdminPage() {
       setSuccess("Term cloned successfully.");
       setCloneForm({ sourceTermId: "", newTermName: "", startDate: "", endDate: "" });
       loadMembers();
-    } catch (err: any) {
-      setError(err.response?.data?.message || "Failed to clone term.");
+    } catch (err: unknown) {
+      setError((err as { response?: { data?: { message?: string } } })?.response?.data?.message || "Failed to clone term.");
     }
   };
 
@@ -178,8 +206,8 @@ export default function TeamAdminPage() {
       setTerms((previous) => [response.data, ...previous].sort((left, right) => compareTermsNewestFirst(left.name, right.name)));
       setTermForm({ name: "", startDate: "", endDate: "" });
       setSuccess(`Term ${response.data.name} created.`);
-    } catch (err: any) {
-      setError(err.response?.data?.message || "Could not create term.");
+    } catch (err: unknown) {
+      setError((err as { response?: { data?: { message?: string } } })?.response?.data?.message || "Could not create term.");
     }
   };
 
@@ -191,8 +219,8 @@ export default function TeamAdminPage() {
       setRoles((previous) => [...previous, response.data].sort((a, b) => b.level - a.level));
       setRoleForm({ name: "", roleType: "MEMBER", level: "10" });
       setSuccess(`Position ${response.data.name} created.`);
-    } catch (err: any) {
-      setError(err.response?.data?.message || "Could not create position.");
+    } catch (err: unknown) {
+      setError((err as { response?: { data?: { message?: string } } })?.response?.data?.message || "Could not create position.");
     }
   };
 
@@ -205,8 +233,8 @@ export default function TeamAdminPage() {
       setSuccess("Bulk promotion successful.");
       setSelectedPromotions([]);
       loadMembers();
-    } catch (err: any) {
-      setError(err.response?.data?.message || "Failed to promote.");
+    } catch (err: unknown) {
+      setError((err as { response?: { data?: { message?: string } } })?.response?.data?.message || "Failed to promote.");
     }
   };
 
@@ -251,8 +279,8 @@ export default function TeamAdminPage() {
       });
       setSuccess(`${member.name} removed from active terms.`);
       loadMembers();
-    } catch (err: any) {
-      setError(err.response?.data?.message || "Could not remove this member from the active term.");
+    } catch (err: unknown) {
+      setError((err as { response?: { data?: { message?: string } } })?.response?.data?.message || "Could not remove this member from the active term.");
     }
   };
 
@@ -265,8 +293,8 @@ export default function TeamAdminPage() {
       await api.delete(`/team/${memberId}`);
       setMembers((previous) => previous.filter((item) => (item.memberId || item._id) !== memberId));
       setSuccess(`${member.name} and all linked team records were permanently deleted.`);
-    } catch (err: any) {
-      setError(err.response?.data?.message || "Could not permanently delete this team member.");
+    } catch (err: unknown) {
+      setError((err as { response?: { data?: { message?: string } } })?.response?.data?.message || "Could not permanently delete this team member.");
     }
   };
 
@@ -298,8 +326,8 @@ export default function TeamAdminPage() {
       setSuccess(action === "accept" ? `${request.name} was added to the team.` : `${request.name}'s request was declined.`);
       setReviewingRequest(null);
       if (action === "accept") loadMembers();
-    } catch (err: any) {
-      const message = err.response?.data?.message || `Could not ${action} this request.`;
+    } catch (err: unknown) {
+      const message = (err as { response?: { data?: { message?: string } } })?.response?.data?.message || `Could not ${action} this request.`;
       if (action === "accept") setReviewError(message);
       else setError(message);
     } finally {

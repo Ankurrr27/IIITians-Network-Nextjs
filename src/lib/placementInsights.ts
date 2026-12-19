@@ -97,12 +97,37 @@ export function summarizeAllYears(yearlyPlacements: YearlyPlacement[]): YearSumm
     .sort((a, b) => b.year - a.year);
 }
 
-export function summarizePlacementCollection(placements: any[]): any[] {
+export interface PlacementCollectionItem {
+  _id?: string;
+  college?: {
+    name?: string;
+    logo?: { url?: string };
+  };
+  yearlyPlacements?: YearlyPlacement[];
+}
+
+export interface PlacementCollectionSummary {
+  id?: string;
+  collegeName: string;
+  logoUrl: string;
+  year: number;
+  highestPackage: number;
+  averagePackage: number;
+  medianPackage: number;
+  placementRate: number;
+  highestPlacementPercentage: number;
+  topBranch: { branch: string; placementPercentage: number } | null;
+}
+
+export function summarizePlacementCollection(
+  placements: PlacementCollectionItem[]
+): PlacementCollectionSummary[] {
   return placements
     .map((placement) => {
       const latestYear = [...(placement.yearlyPlacements || [])].sort(
-        (a: any, b: any) => b.year - a.year
+        (a, b) => b.year - a.year
       )[0];
+      if (!latestYear) return null;
       const summary = summarizePlacementYear(latestYear);
       if (!summary || !placement.college?.name) return null;
       return {
@@ -118,8 +143,8 @@ export function summarizePlacementCollection(placements: any[]): any[] {
         topBranch: summary.topBranch,
       };
     })
-    .filter(Boolean)
-    .sort((a: any, b: any) =>
+    .filter((item): item is PlacementCollectionSummary => item !== null)
+    .sort((a, b) =>
       b.highestPackage !== a.highestPackage
         ? b.highestPackage - a.highestPackage
         : b.placementRate - a.placementRate

@@ -19,7 +19,7 @@ function serialize<T>(data: T): T {
 }
 
 export default async function LegacyPage() {
-  let alumni: any[] = [];
+  let alumni: unknown[] = [];
   try {
     await connectDB();
     const rawAlumni = await Alumni.find({

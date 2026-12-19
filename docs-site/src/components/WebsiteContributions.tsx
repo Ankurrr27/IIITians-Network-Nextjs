@@ -24,14 +24,6 @@ const timeRangeLabels: Record<TimeRange, string> = {
   "30d": "Last 30 days",
 };
 
-const sinceForRange = (range: TimeRange) => {
-  if (range === "all") return "";
-  const days = range === "1y" ? 365 : range === "6m" ? 182 : range === "90d" ? 90 : 30;
-  const since = new Date();
-  since.setDate(since.getDate() - days);
-  return since.toISOString();
-};
-
 const number = (value: number) => new Intl.NumberFormat("en-IN").format(value);
 
 export default function WebsiteContributions(): React.JSX.Element {
@@ -56,7 +48,26 @@ export default function WebsiteContributions(): React.JSX.Element {
   };
 
   useEffect(() => {
-    void loadContributors("all");
+    let cancelled = false;
+    fetch(`/api/github-contributions?range=all`)
+      .then(async (response) => {
+        const payload = await response.json() as ContributorRow[] | { error?: string };
+        if (!response.ok || !Array.isArray(payload)) {
+          throw new Error((payload as { error?: string }).error || "GitHub contribution data could not be loaded.");
+        }
+        if (!cancelled) setContributors(payload);
+      })
+      .catch((requestError: unknown) => {
+        if (!cancelled) {
+          setError(requestError instanceof Error ? requestError.message : "Unable to load GitHub contribution data.");
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const totals = useMemo(

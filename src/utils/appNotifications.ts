@@ -3,7 +3,7 @@ const APP_NOTIFICATION_EVENT = "iiitians:notify";
 interface NotifyOptions {
   title: string;
   message?: string;
-  type?: "milestone" | "post" | "legacy" | "event" | "team" | "club";
+  type?: "milestone" | "post" | "legacy" | "event" | "team" | "club" | "loading" | "success" | "error";
   dedupeKey?: string;
   dedupeWindowMs?: number;
 }
@@ -29,7 +29,10 @@ export function notifyAppAction({
   );
 }
 
-export function notifyPageEntry(title: string, message: string, dedupeKey: string) {
+export function notifyPageEntry(_title: string, _message: string, _dedupeKey: string) {
+  void _title;
+  void _message;
+  void _dedupeKey;
   // Disabled as per user request
 }
 
@@ -37,14 +40,14 @@ export async function notifyPromise<T>(
   promise: Promise<T>,
   messages: { loading: string; success?: string; error?: string }
 ) {
-  notifyAppAction({ title: messages.loading, type: "loading" as any });
+  notifyAppAction({ title: messages.loading, type: "loading" });
 
   try {
     const result = await promise;
-    if (messages.success) notifyAppAction({ title: messages.success, type: "success" as any });
+    if (messages.success) notifyAppAction({ title: messages.success, type: "success" });
     return result;
   } catch (error) {
-    if (messages.error) notifyAppAction({ title: messages.error, type: "error" as any });
+    if (messages.error) notifyAppAction({ title: messages.error, type: "error" });
     throw error;
   }
 }

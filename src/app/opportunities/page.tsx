@@ -27,21 +27,42 @@ function OpportunitiesPageInner() {
   const { isDarkMode } = useThemeMode();
   const searchParams = useSearchParams();
 
-  const [opportunities, setOpportunities] = useState<any[]>([]);
+  interface OpportunityItem {
+    _id?: string;
+    id?: string;
+    title: string;
+    company: string;
+    category: string;
+    description: string;
+    skills?: string[];
+    applicationLink?: string;
+    createdAt?: string;
+    location?: string;
+    workMode?: string;
+    compensation?: string;
+    deadline?: string;
+    recruiterVerified?: boolean;
+    companyVerified?: boolean;
+    featured?: boolean;
+  }
+
+  const [opportunities, setOpportunities] = useState<OpportunityItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   const [activeTab, setActiveTab] = useState<TabValue>(CATEGORY_ALL);
   const [searchQuery, setSearchQuery] = useState("");
-  const [showPostModal, setShowPostModal] = useState(false);
+  const [showPostModal, setShowPostModal] = useState(
+    () => searchParams?.get("post") === "true"
+  );
 
   const loadOpportunities = async () => {
     setLoading(true);
     setError("");
     try {
-      const res = await api.get("/opportunities");
+      const res = await api.get<OpportunityItem[]>("/opportunities");
       setOpportunities(res.data || []);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
       setError("Failed to load opportunities. Please refresh.");
     } finally {
@@ -50,15 +71,22 @@ function OpportunitiesPageInner() {
   };
 
   useEffect(() => {
-    loadOpportunities();
+    let cancelled = false;
+    api.get<OpportunityItem[]>("/opportunities")
+      .then((res) => {
+        if (!cancelled) setOpportunities(res.data || []);
+      })
+      .catch((err: unknown) => {
+        console.error(err);
+        if (!cancelled) setError("Failed to load opportunities. Please refresh.");
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, []);
-
-  // Allow opening post modal via URL param
-  useEffect(() => {
-    if (searchParams?.get("post") === "true") {
-      setShowPostModal(true);
-    }
-  }, [searchParams]);
 
   const filtered = useMemo(() => {
     return opportunities.filter((opp) => {
@@ -74,7 +102,7 @@ function OpportunitiesPageInner() {
     });
   }, [opportunities, activeTab, searchQuery]);
 
-  const handleApply = (opp: any) => {
+  const handleApply = (opp: OpportunityItem) => {
     if (opp.applicationLink) {
       const trimmed = opp.applicationLink.trim();
       let url = trimmed;

@@ -12,6 +12,62 @@ import { syncTeamMemberLegacyProfile } from "@/lib/teamLegacySync";
 import { compareTermsNewestFirst } from "@/lib/termSort";
 import { createAdminLog } from "@/lib/adminLog";
 
+interface PopulatedTenure {
+  _id: unknown;
+  memberId: {
+    _id: unknown;
+    name?: string;
+    iiit?: string;
+    photo?: unknown;
+    email?: string;
+    linkedin?: string;
+    instagram?: string;
+    twitter?: string;
+    currentCompany?: string;
+    location?: string;
+    aboutText?: string;
+    messageText?: string;
+  };
+  termId?: { name?: string };
+  committeeId?: { name?: string; order?: number };
+  roleId?: { name?: string; roleType?: string };
+  status?: string;
+  createdAt?: Date | string;
+}
+
+interface LegacyMemberFields {
+  role?: string;
+  roleType?: string;
+  team?: string;
+  year?: string;
+  isActive?: boolean;
+  order?: number;
+}
+
+interface FormattedTeamMember {
+  _id: unknown;
+  memberId: unknown;
+  name?: string;
+  role: string;
+  roleType: string;
+  iiit: string;
+  photo?: unknown;
+  email?: string;
+  linkedin?: string;
+  instagram?: string;
+  twitter?: string;
+  currentCompany?: string;
+  location?: string;
+  aboutText?: string;
+  messageText?: string;
+  team: string;
+  year: string;
+  isActive: boolean;
+  tenureStatus?: string;
+  order: number;
+  createdAt?: Date | string;
+}
+
 export async function GET() {
   try {
     await connectDB();
@@ -25,7 +81,7 @@ export async function GET() {
       .lean();
 
     // Map to legacy flat format for frontend compatibility
-    const formattedMembers = tenures.map((t: any) => {
+    const formattedMembers: FormattedTeamMember[] = (tenures as unknown as PopulatedTenure[]).map((t) => {
       const member = t.memberId;
       return {
         _id: t._id, // Using tenure ID as primary key for updates
@@ -33,7 +89,7 @@ export async function GET() {
         name: member.name,
         role: t.roleId?.name || "Member",
         roleType: t.roleId?.roleType || "MEMBER",
-        iiit: member.iiit,
+        iiit: member.iiit || "",
         photo: member.photo,
         email: member.email,
         linkedin: member.linkedin,
@@ -50,19 +106,20 @@ export async function GET() {
         order: t.committeeId?.order || 0,
         createdAt: t.createdAt,
       };
-    }).sort((a, b) => a.order - b.order || new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
+    }).sort((a, b) => a.order - b.order || new Date(a.createdAt ?? 0).getTime() - new Date(b.createdAt ?? 0).getTime());
 
     // Also include TeamMember profiles that do not have an ACTIVE tenure yet
     const allMembers = await TeamMember.find().lean();
-    const presentMemberIds = new Set(formattedMembers.map((f: any) => String(f.memberId)));
+    const presentMemberIds = new Set(formattedMembers.map((f) => String(f.memberId)));
     for (const mem of allMembers) {
       if (!presentMemberIds.has(String(mem._id))) {
+        const legacy = mem as unknown as LegacyMemberFields;
         formattedMembers.push({
           _id: mem._id,
           memberId: mem._id,
           name: mem.name,
-          role: (mem as any).role || "Member",
-          roleType: (mem as any).roleType || "MEMBER",
+          role: legacy.role || "Member",
+          roleType: legacy.roleType || "MEMBER",
           iiit: mem.iiit || "",
           photo: mem.photo,
           email: mem.email,
@@ -73,20 +130,20 @@ export async function GET() {
           location: mem.location,
           aboutText: mem.aboutText,
           messageText: mem.messageText,
-          team: (mem as any).team || "Core",
-          year: (mem as any).year || "",
-          isActive: (mem as any).isActive ?? false,
+          team: legacy.team || "Core",
+          year: legacy.year || "",
+          isActive: legacy.isActive ?? false,
           tenureStatus: "PROFILE",
-          order: (mem as any).order ?? 9999,
+          order: legacy.order ?? 9999,
           createdAt: mem.createdAt,
         });
       }
     }
 
-    formattedMembers.sort((a: any, b: any) =>
+    formattedMembers.sort((a, b) =>
       compareTermsNewestFirst(a.year || "", b.year || "") ||
       a.order - b.order ||
-      new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+      new Date(a.createdAt ?? 0).getTime() - new Date(b.createdAt ?? 0).getTime()
     );
 
     return NextResponse.json(formattedMembers);
@@ -104,7 +161,7 @@ export async function POST(req: NextRequest) {
     const formData = await req.formData();
     const file = formData.get("photo") as File | null;
     
-    const fields: Record<string, any> = {};
+    const fields: Record<string, FormDataEntryValue> = {};
     for (const [key, value] of formData.entries()) {
       if (key !== "photo") fields[key] = value;
     }
@@ -117,7 +174,8 @@ export async function POST(req: NextRequest) {
     }
 
     // 1. Find or create the TeamMember profile
-    let member = await TeamMember.findOne({ email: fields.email?.toLowerCase().trim() });
+    const emailValue = typeof fields.email === "string" ? fields.email : "";
+    let member = await TeamMember.findOne({ email: emailValue.toLowerCase().trim() });
     if (!member) {
       if (!photoData) throw new Error("Photo is required for new members.");
       member = await TeamMember.create({
