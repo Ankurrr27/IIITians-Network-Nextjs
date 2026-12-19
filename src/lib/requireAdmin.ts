@@ -12,7 +12,7 @@ export function requireAdmin(
   if (!auth?.startsWith("Bearer ")) {
     return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
   }
-  const payload = verifyToken(auth.slice(7)) as any;
+  const payload = verifyToken(auth.slice(7)) as (AdminTokenPayload & { kind?: string }) | null;
   if (!payload || (payload.role !== "super_admin" && payload.role !== "admin") || payload.kind) {
     return NextResponse.json(
       { message: "Unauthorized admin access" },

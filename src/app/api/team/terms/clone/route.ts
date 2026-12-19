@@ -27,7 +27,7 @@ export async function POST(req: NextRequest) {
     });
 
     // 2. Fetch tenures from source term based on filters
-    const filterQuery: any = { termId: sourceTermId, status: "ACTIVE" };
+    const filterQuery: Record<string, unknown> = { termId: sourceTermId, status: "ACTIVE" };
     if (copyFilters?.committeeIds?.length) {
       filterQuery.committeeId = { $in: copyFilters.committeeIds };
     }
@@ -41,7 +41,7 @@ export async function POST(req: NextRequest) {
     const sourceTenures = await TermTenure.find(filterQuery).lean();
 
     // 3. Duplicate Tenures to New Term
-    const newTenures = sourceTenures.map((t: any) => ({
+    const newTenures = sourceTenures.map((t) => ({
       memberId: t.memberId,
       termId: newTerm._id,
       committeeId: t.committeeId,
@@ -52,7 +52,7 @@ export async function POST(req: NextRequest) {
     if (newTenures.length > 0) {
       await TermTenure.insertMany(newTenures);
       await TeamMember.updateMany(
-        { _id: { $in: newTenures.map((tenure: any) => tenure.memberId) } },
+        { _id: { $in: newTenures.map((tenure) => tenure.memberId) } },
         { $set: { isActive: true, year: newTermName } }
       );
     }

@@ -4,15 +4,20 @@ import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
-  MapPin,
   MoreHorizontal, Link2, ShieldCheck,
-  Users, Images, ImagePlus,
+  Users, Images,
   BriefcaseBusiness, History, Globe, ExternalLink,
   Linkedin, Instagram,
 } from "lucide-react";
-import type { ICollege, ITeamMember, IAlumni, IDiscussAccount } from "@/types";
+import type { ICollege, ITeamMember, IAlumni, IDiscussAccount, YearlyPlacement } from "@/types";
 import { notifyPageEntry } from "@/utils/appNotifications";
 import PageHeader, { pageHeaderControlClass } from "@/components/PageHeader";
+
+interface CollegePlacementRecord {
+  _id?: string;
+  college?: string | { _id?: string; name?: string };
+  yearlyPlacements?: YearlyPlacement[];
+}
 
 /* ─── Types ──────────────────────────────────────────────────────────────── */
 interface Props {
@@ -20,14 +25,14 @@ interface Props {
   initialTeamMembers: ITeamMember[];
   initialAlumni: IAlumni[];
   initialDiscussClubs: IDiscussAccount[];
-  initialPlacements?: any[];
+  initialPlacements?: CollegePlacementRecord[];
 }
 
 const RECENT_COLLEGE_SEARCHES_KEY = "iiitians-network-recent-college-searches";
 const COLLEGE_PLACEHOLDER = "/placeholder.svg";
 
 const normalizeName = (name: string) => {
-  let n = (name || "").trim().toLowerCase();
+  const n = (name || "").trim().toLowerCase();
   if (n.includes("sricity") || n.includes("sri city") || n === "chittoor" || (n.includes("iiit") && n.includes("chittoor"))) {
     return "iiit sricity_chittoor_canonical";
   }
@@ -50,12 +55,15 @@ export default function CollegesClient({
 
   useEffect(() => {
     notifyPageEntry("Colleges page loaded", "The IIIT directory is ready to explore.", "page-colleges-loaded");
-    try {
-      const stored = JSON.parse(localStorage.getItem(RECENT_COLLEGE_SEARCHES_KEY) || "[]");
-      setRecentSearches(Array.isArray(stored) ? stored.filter(Boolean) : []);
-    } catch {
-      setRecentSearches([]);
-    }
+    const timer = setTimeout(() => {
+      try {
+        const stored = JSON.parse(localStorage.getItem(RECENT_COLLEGE_SEARCHES_KEY) || "[]");
+        setRecentSearches(Array.isArray(stored) ? stored.filter(Boolean) : []);
+      } catch {
+        setRecentSearches([]);
+      }
+    }, 0);
+    return () => clearTimeout(timer);
   }, []);
 
   // Sync search state to URL
@@ -213,12 +221,9 @@ function CollegeCard({
   onSelect: () => void;
 }) {
   const [showMenu, setShowMenu] = useState(false);
-  const [galleryImages, setGalleryImages] = useState<{ url: string; caption?: string }[]>(
-    college.gallery || []
-  );
+  const galleryImages: { url: string; caption?: string }[] = college.gallery || [];
 
   const {
-    _id: id,
     name,
     description,
     website,
@@ -234,9 +239,17 @@ function CollegeCard({
 
   const [coverSrc, setCoverSrc] = useState(coverImage);
   const [logoSrc, setLogoSrc] = useState(logoImage);
+  const [prevCoverImage, setPrevCoverImage] = useState(coverImage);
+  const [prevLogoImage, setPrevLogoImage] = useState(logoImage);
 
-  useEffect(() => { setCoverSrc(coverImage); }, [coverImage]);
-  useEffect(() => { setLogoSrc(logoImage); }, [logoImage]);
+  if (coverImage !== prevCoverImage) {
+    setPrevCoverImage(coverImage);
+    setCoverSrc(coverImage);
+  }
+  if (logoImage !== prevLogoImage) {
+    setPrevLogoImage(logoImage);
+    setLogoSrc(logoImage);
+  }
 
   const formatExternalLink = (url: string) =>
     url.startsWith("http") ? url : `https://${url}`;
@@ -489,7 +502,7 @@ function CollegeDetailDrawer({
   teamCount: number;
   discussClubs: IDiscussAccount[];
   collegeAlumni?: IAlumni[];
-  collegePlacement?: any;
+  collegePlacement?: CollegePlacementRecord | null;
   onClose: () => void;
 }) {
   const { name, description, website, clubLinks = [] } = college;
@@ -798,7 +811,7 @@ function CollegeDetailDrawer({
                     </Link>
                   </div>
                   <div className="flex flex-col gap-3">
-                    {collegeAlumni.slice(0, 10).map((alumnus: any, idx: number) => (
+                    {collegeAlumni.slice(0, 10).map((alumnus, idx: number) => (
                       <div key={idx} className="flex items-center gap-3 rounded-xl border border-slate-100 bg-white p-3 shadow-sm">
                         <div className="h-10 w-10 shrink-0 overflow-hidden rounded-full bg-slate-100">
                           {alumnus.photo?.url ? (
@@ -868,14 +881,14 @@ function CollegeDetailDrawer({
                     </Link>
                   </div>
                   <div className="flex flex-col gap-4">
-                    {collegePlacement.yearlyPlacements
-                      .sort((a: any, b: any) => b.year - a.year)
+                    {[...(collegePlacement.yearlyPlacements || [])]
+                      .sort((a, b) => b.year - a.year)
                       .slice(0, 2)
-                      .map((yearData: any) => (
+                      .map((yearData) => (
                         <div key={yearData.year} className="rounded-xl border border-slate-100 bg-slate-50/50 p-4">
                           <h4 className="mb-3 text-xs font-extrabold text-slate-800">Class of {yearData.year}</h4>
                           <div className="grid gap-3">
-                            {yearData.placements.map((p: any, i: number) => (
+                            {yearData.placements.map((p, i: number) => (
                               <div key={i} className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white p-3 shadow-sm">
                                 <div className="min-w-0 break-words text-sm font-bold text-slate-700">{p.branch}</div>
                                 <div className="shrink-0 text-right flex flex-col gap-0.5">

@@ -1,12 +1,12 @@
 "use client";
 
-import React, { useMemo, useState, useEffect } from "react";
+import React, { useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   BarChart, Bar, Cell, PieChart, Pie, Legend
 } from "recharts";
-import { TrendingUp, Award, Users, Percent, Briefcase } from "lucide-react";
+import { TrendingUp, Award, Percent, Briefcase } from "lucide-react";
 import { formatLpa, summarizePlacementYear, summarizeAllYears, type YearSummary } from "@/lib/placementInsights";
 import type { IPlacement, YearlyPlacement } from "@/types";
 
@@ -19,15 +19,30 @@ interface PlacementAnalyticsProps {
 
 const COLORS = ["#4f46e5", "#cbd5e1"]; // Indigo primary, Slate secondary
 
+interface TooltipPayloadItem {
+  value?: number | string;
+  name?: string;
+  color?: string;
+  fill?: string;
+  payload?: { percentage?: string | number };
+}
+
+interface GlassTooltipProps {
+  active?: boolean;
+  payload?: TooltipPayloadItem[];
+  label?: string | number;
+  formatter?: (value: unknown, name: unknown, item: TooltipPayloadItem) => [string, string];
+}
+
 // Sleek Custom Tooltip Component for Charts
-function GlassTooltip({ active, payload, label, formatter }: any) {
+function GlassTooltip({ active, payload, label, formatter }: GlassTooltipProps) {
   if (active && payload && payload.length) {
     return (
       <div className="rounded-2xl border border-white/20 bg-slate-950/90 p-4 text-xs font-bold text-white shadow-2xl backdrop-blur-md">
         <p className="mb-2 text-slate-400">Record: {label}</p>
         <div className="space-y-1.5">
-          {payload.map((item: any, idx: number) => {
-            const formatted = formatter ? formatter(item.value, item.name, item) : `${item.value} ${item.name}`;
+          {payload.map((item, idx: number) => {
+            const formatted = formatter ? formatter(item.value, item.name, item) : [`${item.value ?? ""}`, `${item.name ?? ""}`];
             return (
               <div key={idx} className="flex items-center gap-2">
                 <span className="h-2 w-2 rounded-full" style={{ backgroundColor: item.color || item.fill }} />
@@ -131,15 +146,10 @@ export default function PlacementAnalytics({
     return tabs;
   }, [hasBranchComparison, hasGrowthTrends, pieData]);
 
-  // Auto-select active tab
-  useEffect(() => {
-    if (availableTabs.length > 0) {
-      if (!availableTabs.some(t => t.id === activeTab)) {
-        setActiveTab(availableTabs[0].id);
-      }
-    } else {
-      setActiveTab("");
-    }
+  // Derive active tab without calling setState inside an effect
+  const resolvedActiveTab = useMemo(() => {
+    if (availableTabs.length === 0) return "";
+    return availableTabs.some((t) => t.id === activeTab) ? activeTab : availableTabs[0].id;
   }, [availableTabs, activeTab]);
 
   if (!currentSummary) return null;
@@ -339,7 +349,7 @@ export default function PlacementAnalytics({
             {/* Mobile: native select dropdown */}
             <select
             className="sm:hidden rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700"
-              value={activeTab}
+              value={resolvedActiveTab}
               onChange={(e) => setActiveTab(e.target.value)}
             >
               {availableTabs.map((t) => (
@@ -354,7 +364,7 @@ export default function PlacementAnalytics({
                   key={t.id}
                   onClick={() => setActiveTab(t.id)}
                   className={`shrink-0 border-b-2 px-3 py-2 text-xs font-semibold transition-colors ${
-                    activeTab === t.id
+                    resolvedActiveTab === t.id
                       ? "border-indigo-600 text-indigo-700"
                       : "border-transparent text-slate-500 hover:text-slate-900"
                   }`}
@@ -367,7 +377,7 @@ export default function PlacementAnalytics({
 
           <div className="mt-4 sm:mt-6 min-h-[260px]">
             <AnimatePresence mode="wait">
-              {activeTab === "branch" && hasBranchComparison && (
+              {resolvedActiveTab === "branch" && hasBranchComparison && (
                 <motion.div
                   key="branch-tab"
                   initial={{ opacity: 0, y: 10 }}
@@ -383,7 +393,7 @@ export default function PlacementAnalytics({
                         <YAxis stroke="#94a3b8" style={{ fontSize: "10px" }} />
                         <Tooltip
                           content={<GlassTooltip />}
-                          formatter={(value: any, name: any) => {
+                          formatter={(value, name) => {
                             if (name === "highestPackage") return [`${value} LPA`, "Highest"];
                             if (name === "avgPackage") return [`${value} LPA`, "Average"];
                             if (name === "placementRate") return [`${value}%`, "Placement Rate"];
@@ -406,7 +416,7 @@ export default function PlacementAnalytics({
                 </motion.div>
               )}
 
-              {activeTab === "trends" && hasGrowthTrends && (
+              {resolvedActiveTab === "trends" && hasGrowthTrends && (
                 <motion.div
                   key="trends-tab"
                   initial={{ opacity: 0, y: 10 }}
@@ -432,7 +442,7 @@ export default function PlacementAnalytics({
                       <YAxis yAxisId="right" orientation="right" stroke="#10b981" style={{ fontSize: "10px" }} />
                       <Tooltip
                         content={<GlassTooltip />}
-                        formatter={(value: any, name: any) => {
+                        formatter={(value, name) => {
                           if (name === "placementRate") return [`${value}%`, "Placement Rate"];
                           if (name === "avgPackage") return [`${value} LPA`, "Average Package"];
                           if (name === "highestPackage") return [`${value} LPA`, "Highest Package"];
@@ -451,7 +461,7 @@ export default function PlacementAnalytics({
                 </motion.div>
               )}
 
-              {activeTab === "ratio" && pieData.length > 0 && (
+              {resolvedActiveTab === "ratio" && pieData.length > 0 && (
                 <motion.div
                   key="ratio-tab"
                   initial={{ opacity: 0, y: 10 }}
@@ -477,7 +487,10 @@ export default function PlacementAnalytics({
                       </Pie>
                       <Tooltip
                         content={<GlassTooltip />}
-                        formatter={(value: any, name: any, prop: any) => [`${value} students (${prop?.payload?.percentage ?? 0}%)`, name ?? "Students"]}
+                        formatter={(value, name, prop) => {
+                          const pct = (prop as { payload?: { percentage?: string | number } } | undefined)?.payload?.percentage ?? 0;
+                          return [`${value} students (${pct}%)`, String(name ?? "Students")];
+                        }}
                       />
                     </PieChart>
                   </ResponsiveContainer>

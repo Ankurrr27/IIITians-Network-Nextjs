@@ -8,7 +8,6 @@ interface GlobalMongoose {
 }
 
 declare global {
-  // eslint-disable-next-line no-var
   var _mongoose: GlobalMongoose | undefined;
 }
 

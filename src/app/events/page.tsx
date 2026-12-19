@@ -18,7 +18,7 @@ function serialize<T>(data: T): T {
 }
 
 export default async function EventsPage() {
-  let events: any[] = [];
+  let events: unknown[] = [];
   try {
     await connectDB();
     events = await Event.find().sort({ date: -1 }).lean();

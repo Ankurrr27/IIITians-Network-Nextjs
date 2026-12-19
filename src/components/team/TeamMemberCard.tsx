@@ -24,7 +24,7 @@ export default function TeamMemberCard({
   onRemoveFromTeam,
 }: TeamMemberCardProps) {
   const photoUrl = member.photo?.url;
-  async function callAction(action: string, payload: Record<string, any> = {}) {
+  async function callAction(action: string, payload: Record<string, unknown> = {}) {
     try {
       const res = await fetch("/api/admin/team/actions", {
         method: "POST",
@@ -34,11 +34,9 @@ export default function TeamMemberCard({
       const data = await res.json();
       if (!res.ok) throw new Error(data?.message || "Request failed");
       // Simple feedback — consumer components can refresh on their own
-      // eslint-disable-next-line no-alert
       alert(`Success: ${action}`);
       return data;
     } catch (err: unknown) {
-      // eslint-disable-next-line no-alert
       alert(err instanceof Error ? err.message : "Action failed");
       throw err;
     }

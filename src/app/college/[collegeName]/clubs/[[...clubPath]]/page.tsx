@@ -459,7 +459,7 @@ interface ClubInfoPanelProps {
   club: GroupedClub;
   onClose: () => void;
   isMobile?: boolean;
-  events?: any[];
+  events?: Record<string, unknown>[];
 }
 
 function ClubInfoPanel({ club, onClose, isMobile = false, events = [] }: ClubInfoPanelProps) {

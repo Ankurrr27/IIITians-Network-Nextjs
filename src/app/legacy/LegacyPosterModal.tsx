@@ -298,7 +298,7 @@ export default function LegacyPosterModal({ entry, onClose, isDarkMode }: Legacy
                 }`}>
                   <Quote className={`absolute -top-9 left-10 h-20 w-20 rounded-full p-4 rotate-180 text-white bg-indigo-600 shadow-lg border-4 ${isDarkMode ? "border-slate-900" : "border-[#f8f9ff]"}`} />
                   <p className={`text-[1.75rem] font-semibold leading-[1.5] italic text-center ${isDarkMode ? "text-slate-200" : "text-slate-800"}`}>
-                    "{quoteText}"
+                    &ldquo;{quoteText}&rdquo;
                   </p>
                 </div>
               )}

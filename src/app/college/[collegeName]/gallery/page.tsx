@@ -47,7 +47,9 @@ export default function CollegeGalleryPage() {
   useEffect(() => {
     if (!collegeName || !colleges.length || upForm.collegeId) return;
     const m = colleges.find((c) => c.name.toLowerCase() === normalizedName);
-    if (m?._id) setUpForm((p) => ({ ...p, collegeId: m._id }));
+    if (!m?._id) return;
+    const timer = setTimeout(() => setUpForm((p) => ({ ...p, collegeId: m._id })), 0);
+    return () => clearTimeout(timer);
   }, [collegeName, colleges, normalizedName, upForm.collegeId]);
 
   const allPhotos = useMemo(() => {

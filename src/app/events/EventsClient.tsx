@@ -22,7 +22,8 @@ export default function EventsClient({ initialEvents }: Props) {
   }, []);
 
   useEffect(() => {
-    setCurrentPage(1);
+    const timer = setTimeout(() => setCurrentPage(1), 0);
+    return () => clearTimeout(timer);
   }, [search, sortBy]);
 
   const filtered = useMemo(() => {

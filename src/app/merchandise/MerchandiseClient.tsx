@@ -256,7 +256,7 @@ function ProductModal({
   isDarkMode: boolean;
   addToCart: (
     product: SerializedProduct,
-    variant: any,
+    variant: SerializedProduct["variantsRaw"][number],
     size: string,
     color: string,
     customization: {
@@ -276,14 +276,16 @@ function ProductModal({
   const [branch, setBranch] = useState("");
   const [batch, setBatch] = useState("");
   const [college, setCollege] = useState(selectedCampus || "");
+  const [prevSelectedCampus, setPrevSelectedCampus] = useState(selectedCampus);
   const [customNotes, setCustomNotes] = useState("");
   const [validationError, setValidationError] = useState("");
 
   const tier = useMemo(() => getPersonalizationTier(product.tags), [product.tags]);
 
-  useEffect(() => {
+  if (selectedCampus !== prevSelectedCampus) {
+    setPrevSelectedCampus(selectedCampus);
     setCollege(selectedCampus || "");
-  }, [selectedCampus]);
+  }
 
   const activeCampusObj = useMemo(() => {
     return iiitCampuses.find(
@@ -1085,14 +1087,17 @@ export default function MerchandiseClient({
 
   // Load & Save Cart
   useEffect(() => {
-    try {
-      const savedCart = localStorage.getItem("iiitians-network-cart");
-      if (savedCart) {
-        setCart(JSON.parse(savedCart));
+    const timer = setTimeout(() => {
+      try {
+        const savedCart = localStorage.getItem("iiitians-network-cart");
+        if (savedCart) {
+          setCart(JSON.parse(savedCart));
+        }
+      } catch (e) {
+        console.error("Failed to load cart from local storage", e);
       }
-    } catch (e) {
-      console.error("Failed to load cart from local storage", e);
-    }
+    }, 0);
+    return () => clearTimeout(timer);
   }, []);
 
   const saveCart = (newCart: CartItem[]) => {
@@ -1118,8 +1123,16 @@ export default function MerchandiseClient({
   useEffect(() => {
     if (!redirectState || !redirectState.active) return;
     if (redirectState.countdown <= 0) {
-      executeRedirect(redirectState.url);
-      return;
+      const timer = setTimeout(() => {
+        setCart([]);
+        try {
+          localStorage.setItem("iiitians-network-cart", "[]");
+        } catch (e) {
+          console.error("Failed to save cart to local storage", e);
+        }
+        window.location.href = redirectState.url;
+      }, 0);
+      return () => clearTimeout(timer);
     }
     const timer = setTimeout(() => {
       setRedirectState((p) => p ? { ...p, countdown: p.countdown - 1 } : null);
@@ -1131,7 +1144,7 @@ export default function MerchandiseClient({
 
   const addToCart = (
     product: SerializedProduct,
-    variant: any,
+    variant: SerializedProduct["variantsRaw"][number],
     size: string,
     color: string,
     customization: {
@@ -1272,7 +1285,7 @@ export default function MerchandiseClient({
         }
 
         // Cart Note
-        let itemNoteParts = [];
+        const itemNoteParts = [];
         if (custom.printName) {
           itemNoteParts.push(`Print Name: ${custom.printName}`);
         }
@@ -1372,7 +1385,7 @@ export default function MerchandiseClient({
         url: redirectUrl,
         countdown: 4,
       });
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Cart redirection error:", err);
       setCheckoutError("Failed to proceed to checkout. Please try again.");
     } finally {
@@ -1387,7 +1400,7 @@ export default function MerchandiseClient({
     // - AND products that are generic custom/department drops (isCustomDrop === true)
     const isGenericIiit = !selectedCampus || selectedCampus === "IIIT" || selectedCampus === "All";
     const targetTag = getShopifyTagForCampus(selectedCampus);
-    let list = products.filter((p) => {
+    const list = products.filter((p) => {
       const matchCampus = isGenericIiit || p.campuses.includes(targetTag) || p.isCustomDrop;
       if (!matchCampus) return false;
 
@@ -1404,7 +1417,7 @@ export default function MerchandiseClient({
     });
 
     // 2. Transform titles and descriptions of products for display
-    let transformedList = list.map((p) => {
+    const transformedList = list.map((p) => {
       const tTitle = transformProductTitle(p.title, selectedCampus);
       const tDesc = generateDescription(tTitle, selectedCampus);
       return {

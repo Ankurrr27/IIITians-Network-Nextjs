@@ -73,11 +73,14 @@ export default function TeamClient({ initialMembers }: Props) {
   }, [initialMembers]);
 
   // Auto-select latest year on first render
+  const effectiveYear = year === "ALL" && years.length > 1 ? years[1] : year;
   useEffect(() => {
     if (year === "ALL" && years.length > 1) {
-      setYear(years[1]);
+      const timer = setTimeout(() => setYear(years[1]), 0);
+      return () => clearTimeout(timer);
     }
   }, [years, year]);
+  void effectiveYear;
 
   const filteredMembers = useMemo(() => {
     const normalizedSearch = search.toLowerCase();

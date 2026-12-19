@@ -1,13 +1,17 @@
 "use client";
 
-import { summarizePlacementYear, formatLpa } from "@/lib/placementInsights";
+import { summarizePlacementYear, type YearlyPlacement } from "@/lib/placementInsights";
+
+interface PlacementDataLike {
+  yearlyPlacements?: YearlyPlacement[];
+}
 
 interface CampusComparisonDashboardProps {
   primaryName: string;
-  primaryData: any;
+  primaryData: PlacementDataLike | null;
   primaryYear: number | null;
   compareName: string;
-  compareData: any;
+  compareData: PlacementDataLike | null;
 }
 
 export default function CampusComparisonDashboard({
@@ -20,10 +24,10 @@ export default function CampusComparisonDashboard({
   
   // Extract latest years
   const primaryYearData = primaryYear 
-    ? primaryData?.yearlyPlacements?.find((y: any) => y.year === primaryYear)
-    : [...(primaryData?.yearlyPlacements || [])].sort((a: any, b: any) => b.year - a.year)[0];
+    ? primaryData?.yearlyPlacements?.find((y) => y.year === primaryYear)
+    : [...(primaryData?.yearlyPlacements || [])].sort((a, b) => b.year - a.year)[0];
     
-  const compareYearData = [...(compareData?.yearlyPlacements || [])].sort((a: any, b: any) => b.year - a.year)[0];
+  const compareYearData = [...(compareData?.yearlyPlacements || [])].sort((a, b) => b.year - a.year)[0];
 
   const primarySummary = primaryYearData ? summarizePlacementYear(primaryYearData) : null;
   const compareSummary = compareYearData ? summarizePlacementYear(compareYearData) : null;

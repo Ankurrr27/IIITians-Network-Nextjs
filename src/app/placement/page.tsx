@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState, Suspense } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useMemo, useState, Suspense } from "react";
+import { useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import api from "@/lib/apiClient";
 import {
@@ -15,17 +15,10 @@ import CampusComparisonDashboard from "./components/CampusComparisonDashboard";
 import PlacementResults from "./components/PlacementResults";
 import PlacementSkeleton from "./components/PlacementSkeleton";
 import LogoLoader from "@/components/LogoLoader";
+import type { IPlacement } from "@/types";
+import type { PlacementCollectionItem } from "@/lib/placementInsights";
 
-const QUICK_CAMPUSES = [
-  "ABV-IIITM Gwalior",
-  "IIIT Kota",
-  "IIIT Guwahati",
-  "IIIT Lucknow",
-  "IIIT Allahabad",
-  "IIIT Pune"
-];
-
-async function getPlacementData<T = any>(url: string, attempts = 2) {
+async function getPlacementData<T = unknown>(url: string, attempts = 2) {
   let lastError: unknown;
   for (let attempt = 0; attempt < attempts; attempt += 1) {
     try {
@@ -53,11 +46,10 @@ export default function PlacementPage() {
 }
 
 function PlacementPageClient() {
-  const router = useRouter();
   const searchParams = useSearchParams();
 
   const [college, setCollege] = useState(searchParams.get("college") || "");
-  const [data, setData] = useState<any>(null);
+  const [data, setData] = useState<IPlacement | null>(null);
   const [year, setYear] = useState<number | null>(
     searchParams.get("year") ? parseInt(searchParams.get("year")!, 10) : null
   );
@@ -69,28 +61,20 @@ function PlacementPageClient() {
   // Comparison State
   const [isComparing, setIsComparing] = useState(false);
   const [compareCollege, setCompareCollege] = useState("");
-  const [compareData, setCompareData] = useState<any>(null);
+  const [compareData, setCompareData] = useState<IPlacement | null>(null);
   const [loadingCompare, setLoadingCompare] = useState(false);
 
   // Load all placement college names
   useEffect(() => {
-    getPlacementData("/placements").then((res) => {
+    getPlacementData<PlacementCollectionItem[]>("/placements").then((res) => {
       const names = (res.data || [])
-        .map((item: any) => item?.college?.name)
-        .filter(Boolean);
-      setCollegeOptions([...new Set(names)].sort() as string[]);
+        .map((item) => item?.college?.name)
+        .filter((name): name is string => Boolean(name));
+      setCollegeOptions([...new Set(names)].sort());
     }).catch(() => setCollegeOptions([]));
   }, []);
 
-  // Handle initial URL params
-  useEffect(() => {
-    const c = searchParams.get("college");
-    const y = searchParams.get("year") ? parseInt(searchParams.get("year")!, 10) : null;
-    if (c) searchCollege(c, y);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const searchCollege = async (name: string, targetYear: number | null = null) => {
+  const searchCollege = useCallback(async (name: string, targetYear: number | null = null) => {
     if (!name?.trim() || loading) return;
     setLoading(true);
     setSearched(true);
@@ -100,16 +84,18 @@ function PlacementPageClient() {
     setCompareCollege("");
     setCompareData(null);
     try {
-      const res = await getPlacementData(`/placements/college-name/${encodeURIComponent(name)}`);
+      const res = await getPlacementData<IPlacement>(`/placements/college-name/${encodeURIComponent(name)}`);
       setData(res.data);
-      const years = (res.data.yearlyPlacements || []).map((e: any) => e.year);
+      const years = (res.data.yearlyPlacements || []).map((e) => e.year);
       let nextYear = targetYear || year;
       if (!nextYear || !years.includes(nextYear)) nextYear = years.length ? Math.max(...years) : null;
       setYear(nextYear);
 
       // Sync URL parameters
       const url = new URL(window.location.href);
-      url.searchParams.set("college", res.data.college?.name || name);
+      const resolvedCollegeName =
+        typeof res.data.college === "object" && res.data.college ? res.data.college.name : undefined;
+      url.searchParams.set("college", resolvedCollegeName || name);
       if (nextYear) {
         url.searchParams.set("year", nextYear.toString());
       } else {
@@ -126,7 +112,19 @@ function PlacementPageClient() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [loading, year]);
+
+  // Handle initial URL params
+  useEffect(() => {
+    const c = searchParams.get("college");
+    const y = searchParams.get("year") ? parseInt(searchParams.get("year")!, 10) : null;
+    if (!c) return;
+    const timer = setTimeout(() => {
+      void searchCollege(c, y);
+    }, 0);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleYearChange = (y: number | null) => {
     setYear(y);
@@ -152,7 +150,7 @@ function PlacementPageClient() {
     setCompareCollege(compareName);
     setLoadingCompare(true);
     try {
-      const res = await getPlacementData(`/placements/college-name/${encodeURIComponent(compareName)}`);
+      const res = await getPlacementData<IPlacement>(`/placements/college-name/${encodeURIComponent(compareName)}`);
       setCompareData(res.data);
     } catch {
       setCompareData(null);
@@ -161,7 +159,7 @@ function PlacementPageClient() {
     }
   };
 
-  const yearData = year ? data?.yearlyPlacements?.find((y2: any) => y2.year === year) : null;
+  const yearData = year ? data?.yearlyPlacements?.find((y2) => y2.year === year) ?? null : null;
   const selectedCollegeName = data?.college?.name || (searched ? college : null);
 
   const filteredSuggestions = useMemo(() => {
@@ -251,7 +249,7 @@ function PlacementPageClient() {
           {data && !loading && (
             <div className="flex flex-col gap-3 sm:col-span-2 sm:flex-row sm:items-center sm:justify-between">
               <YearSelector
-                years={(data.yearlyPlacements || []).map((item: any) => item.year)}
+                years={(data.yearlyPlacements || []).map((item) => item.year)}
                 value={year}
                 onChange={handleYearChange}
               />
@@ -362,7 +360,7 @@ function PlacementPageClient() {
             </div>
             <h3 className="mt-4 text-lg font-black text-slate-900">No placements data found</h3>
             <p className="mt-1 max-w-sm text-sm font-bold text-slate-500">
-              We couldn't retrieve records for "{college}". Please search another campus.
+              We couldn&apos;t retrieve records for &ldquo;{college}&rdquo;. Please search another campus.
             </p>
           </motion.div>
         )}

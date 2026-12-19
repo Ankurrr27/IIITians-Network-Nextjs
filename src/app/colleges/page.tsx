@@ -10,7 +10,7 @@ import TeamMember from "@/models/TeamMember";
 import Alumni from "@/models/Alumni";
 import DiscussAccount from "@/models/DiscussAccount";
 import Placement from "@/models/Placement";
-import type { ICollege, ITeamMember, IAlumni, IDiscussAccount, IPlacementDocument } from "@/types";
+import type { ICollege, ITeamMember, IAlumni, IDiscussAccount } from "@/types";
 import { Suspense } from "react";
 import CollegesClient from "./CollegesClient";
 import LogoLoader from "@/components/LogoLoader";
@@ -25,11 +25,11 @@ function serialize<T>(data: T): T {
 }
 
 export default async function CollegesPage() {
-  let colleges: any[] = [];
-  let teamMembers: any[] = [];
-  let alumni: any[] = [];
-  let discussAccounts: any[] = [];
-  let placements: any[] = [];
+  let colleges: unknown[] = [];
+  let teamMembers: unknown[] = [];
+  let alumni: unknown[] = [];
+  let discussAccounts: unknown[] = [];
+  let placements: unknown[] = [];
 
   try {
     await connectDB();
@@ -62,7 +62,7 @@ export default async function CollegesPage() {
         initialTeamMembers={serialize(teamMembers) as unknown as ITeamMember[]}
         initialAlumni={serialize(alumni) as unknown as IAlumni[]}
         initialDiscussClubs={serialize(discussAccounts) as unknown as IDiscussAccount[]}
-        initialPlacements={serialize(placements) as unknown as any[]}
+        initialPlacements={serialize(placements) as Record<string, unknown>[]}
       />
     </Suspense>
   );

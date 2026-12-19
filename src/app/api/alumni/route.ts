@@ -69,7 +69,6 @@ export async function GET(req: NextRequest) {
       url.searchParams.get("sortOrder") === "newest" ? "newest" : "oldest";
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const query: any = { $and: [{ $or: [{ status: "approved" }, { status: { $exists: false } }] }] };
 
     if (generation.trim()) query.$and.push({ generation: new RegExp(`^${escapeRegex(generation.trim())}$`, "i") });

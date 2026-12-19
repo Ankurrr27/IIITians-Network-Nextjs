@@ -113,27 +113,29 @@ export default function CurrentPresidentSection() {
   }, [members, latestYear]);
 
   const [alumniData, setAlumniData] = useState<IAlumni | null>(null);
-  const [loadingAlumni, setLoadingAlumni] = useState(false);
+  const [, setLoadingAlumni] = useState(false);
 
   useEffect(() => {
     if (!currentPresident?.name) {
-      setAlumniData(null);
-      return;
+      const timer = setTimeout(() => setAlumniData(null), 0);
+      return () => clearTimeout(timer);
     }
-    setLoadingAlumni(true);
 
     let mounted = true;
+    const timer = setTimeout(() => {
+      if (mounted) setLoadingAlumni(true);
+    }, 0);
     api
       .get("/alumni", { params: { search: currentPresident.name } })
       .then((response) => {
         if (!mounted) return;
-        const list = Array.isArray(response.data?.alumni)
+        const list: IAlumni[] = Array.isArray(response.data?.alumni)
           ? response.data.alumni
           : Array.isArray(response.data)
           ? response.data
           : [];
         const match = list.find(
-          (item: any) =>
+          (item) =>
             item.name?.toLowerCase().trim() === currentPresident.name.toLowerCase().trim()
         );
         if (match) {
@@ -153,6 +155,7 @@ export default function CurrentPresidentSection() {
 
     return () => {
       mounted = false;
+      clearTimeout(timer);
     };
   }, [currentPresident]);
 

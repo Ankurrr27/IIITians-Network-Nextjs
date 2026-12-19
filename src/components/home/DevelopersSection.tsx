@@ -39,7 +39,9 @@ export default function DevelopersSection() {
   // Auto rotation
   useEffect(() => {
     const storedPhoto = localStorage.getItem("legacyProfilePhoto");
-    if (storedPhoto) setAnkurPhoto(storedPhoto);
+    if (!storedPhoto) return;
+    const timer = setTimeout(() => setAnkurPhoto(storedPhoto), 0);
+    return () => clearTimeout(timer);
   }, []);
 
   useEffect(() => {

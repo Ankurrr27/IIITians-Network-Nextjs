@@ -9,15 +9,12 @@ export default function SplashProvider({ children }: { children: React.ReactNode
 
   useEffect(() => {
     const hasShownSplash = sessionStorage.getItem("hasShownSplash");
-    if (hasShownSplash) {
-      setShowSplash(false);
-      return;
-    }
-
     const timer = setTimeout(() => {
       setShowSplash(false);
-      sessionStorage.setItem("hasShownSplash", "true");
-    }, 2500); // 2.5s allows the LogoLoader animation to complete beautifully once
+      if (!hasShownSplash) {
+        sessionStorage.setItem("hasShownSplash", "true");
+      }
+    }, hasShownSplash ? 0 : 2500); // 2.5s allows the LogoLoader animation to complete beautifully once
 
     return () => clearTimeout(timer);
   }, []);

@@ -17,8 +17,21 @@ const ecosystemAreas = [
   { icon: Sparkles, label: "HealthTech" },
 ];
 
+interface StartupOpportunity {
+  _id?: string;
+  id?: string;
+  title?: string;
+  company?: string;
+  location?: string;
+  workMode?: string;
+  compensation?: string;
+  applicationLink?: string;
+  companyVerified?: boolean;
+  recruiterVerified?: boolean;
+}
+
 export default function StartupShowcase({ isDarkMode, onPostClick }: StartupShowcaseProps) {
-  const [startupOpps, setStartupOpps] = useState<any[]>([]);
+  const [startupOpps, setStartupOpps] = useState<StartupOpportunity[]>([]);
 
   useEffect(() => {
     api.get("/opportunities?category=Startups")

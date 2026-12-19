@@ -99,7 +99,7 @@ function getPostCollegeName(post: IDiscussPost): string {
 }
 
 export default function DiscussAdminPage() {
-  const [posts, setPosts] = useState<IDiscussPost[] | any[]>([]);
+  const [posts, setPosts] = useState<IDiscussPost[]>([]);
   const [accounts, setAccounts] = useState<IDiscussAccount[]>([]);
   const [activeSection, setActiveSection] = useState<"clubs" | "posts">("clubs");
   const [loading, setLoading] = useState(true);
@@ -122,7 +122,7 @@ export default function DiscussAdminPage() {
       ]);
       setPosts(postsResponse.data || []);
       setAccounts(accountsResponse.data || []);
-    } catch (err: any) {
+    } catch {
       setError("Could not load discuss admin data.");
       setPosts([]);
       setAccounts([]);
@@ -132,7 +132,28 @@ export default function DiscussAdminPage() {
   };
 
   useEffect(() => {
-    loadData();
+    let cancelled = false;
+    Promise.all([
+      api.get<IDiscussPost[]>("/discuss/admin/all"),
+      api.get<IDiscussAccount[]>("/discuss-accounts/admin/all"),
+    ])
+      .then(([postsResponse, accountsResponse]) => {
+        if (cancelled) return;
+        setPosts(postsResponse.data || []);
+        setAccounts(accountsResponse.data || []);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setError("Could not load discuss admin data.");
+        setPosts([]);
+        setAccounts([]);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const updateStatus = async (id: string, status: string) => {
@@ -143,7 +164,7 @@ export default function DiscussAdminPage() {
       const response = await api.patch(`/discuss/${id}`, { status });
       setPosts((prev) => prev.map((post) => (post._id === id ? response.data : post)));
       setSuccess("Post status updated.");
-    } catch (err: any) {
+    } catch {
       setError("Could not update discuss post status.");
     } finally {
       setSavingId("");
@@ -158,7 +179,7 @@ export default function DiscussAdminPage() {
       const response = await api.patch(`/discuss/${id}`, { isPinned });
       setPosts((prev) => prev.map((post) => (post._id === id ? response.data : post)));
       setSuccess(isPinned ? "Post pinned." : "Post unpinned.");
-    } catch (err: any) {
+    } catch {
       setError("Could not update discuss post pin status.");
     } finally {
       setSavingId("");
@@ -173,7 +194,7 @@ export default function DiscussAdminPage() {
       const response = await api.patch(`/discuss/${id}`, { isFeatured });
       setPosts((prev) => prev.map((post) => (post._id === id ? response.data : post)));
       setSuccess(isFeatured ? "Post added to the featured slideshow." : "Post removed from the featured slideshow.");
-    } catch (err: any) {
+    } catch {
       setError("Could not update discuss post feature status.");
     } finally {
       setSavingId("");
@@ -212,8 +233,9 @@ export default function DiscussAdminPage() {
       setPosts((prev) => prev.map((post) => (post._id === editingPost._id ? response.data : post)));
       setEditingPost(null);
       setSuccess("Discuss post updated.");
-    } catch (err: any) {
-      setError(err.response?.data?.message || "Could not update discuss post.");
+    } catch (err: unknown) {
+      const message = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
+      setError(message || "Could not update discuss post.");
     } finally {
       setSavingId("");
     }
@@ -229,7 +251,7 @@ export default function DiscussAdminPage() {
       await api.delete(`/discuss/${id}`);
       setPosts((prev) => prev.filter((post) => post._id !== id));
       setSuccess("Post deleted successfully.");
-    } catch (err: any) {
+    } catch {
       setError("Could not delete discuss post.");
     } finally {
       setSavingId("");
@@ -249,7 +271,7 @@ export default function DiscussAdminPage() {
       );
       setSuccess("Discuss account updated.");
       return true;
-    } catch (err: any) {
+    } catch {
       setError("Could not update discuss account.");
       return false;
     } finally {
@@ -293,7 +315,7 @@ export default function DiscussAdminPage() {
       await api.delete(`/discuss-accounts/admin/${id}`);
       setAccounts((prev) => prev.filter((account) => account._id !== id));
       setSuccess("Discuss account deleted.");
-    } catch (err: any) {
+    } catch {
       setError("Could not delete discuss account.");
     } finally {
       setSavingId("");
@@ -441,7 +463,7 @@ export default function DiscussAdminPage() {
                     <div>
                       <select
                         value={account.role}
-                        onChange={(e) => updateAccount(account._id, { role: e.target.value as any })}
+                        onChange={(e) => updateAccount(account._id, { role: e.target.value as IDiscussAccount["role"] })}
                         disabled={savingId === account._id}
                         className="w-full rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 outline-none focus:border-indigo-600"
                       >

@@ -88,10 +88,11 @@ export default function PostOpportunityModal({ open, onClose, isDarkMode }: Post
         recruiterLinkedIn: linkedinUrl,
       });
       setStep("success");
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
+      const axiosErr = err as { response?: { data?: { message?: string } }; message?: string };
       setSubmitError(
-        err.response?.data?.message || err.message || "Failed to submit opportunity. Please check details."
+        axiosErr.response?.data?.message || axiosErr.message || "Failed to submit opportunity. Please check details."
       );
     } finally {
       setSubmitting(false);
