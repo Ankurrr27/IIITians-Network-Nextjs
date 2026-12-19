@@ -8,7 +8,7 @@ export async function POST() {
     const stats = await SiteStats.findOneAndUpdate(
       {},
       { $inc: { totalViews: 1 } },
-      { new: true, upsert: true }
+      { returnDocument: "after", upsert: true }
     );
     return NextResponse.json({ totalViews: stats.totalViews });
   } catch (err: unknown) {

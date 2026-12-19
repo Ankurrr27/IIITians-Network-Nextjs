@@ -12,6 +12,7 @@ import CollaborateSection from "@/components/home/CollaborateSection";
 import DevelopersSection from "@/components/home/DevelopersSection";
 import ExploreYourIIITSection from "@/components/home/ExploreYourIIITSection";
 import NetworkReachSection from "@/components/home/NetworkReachSection";
+import PastSponsorsSection from "@/components/home/PastSponsorsSection";
 
 export const metadata: Metadata = {
   title: "IIITians Network Connect — Home",
@@ -95,6 +96,8 @@ export default function HomePage() {
 
       {/* 14. Contact Developers Section */}
       <DevelopersSection />
+
+      <PastSponsorsSection />
     </div>
   );
 }

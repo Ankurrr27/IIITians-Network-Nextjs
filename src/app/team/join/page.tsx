@@ -73,6 +73,11 @@ export default function TeamJoinPage() {
     e.preventDefault();
     if (loading) return;
 
+    if (applicantType === "NEW" && !photo) {
+      setError("Please upload a profile photo before submitting your application.");
+      return;
+    }
+
     setLoading(true);
     setError("");
 
@@ -128,19 +133,16 @@ export default function TeamJoinPage() {
   // STEP 0: TYPE SELECTION
   if (step === 0) {
     return (
-      <div className="relative min-h-screen bg-[linear-gradient(180deg,_#eff6ff_0%,_#f9faff_40%,_#ffffff_100%)] flex flex-col items-center justify-center px-4 pb-20 pt-20 sm:pt-24">
-        <div className="w-full max-w-4xl text-center">
-          <div className="inline-flex items-center gap-2 rounded-full border border-indigo-100 bg-white px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.24em] shadow-sm text-indigo-700 mb-6">
-            <Sparkles className="h-4 w-4" /> Join the team
-          </div>
+      <div className="relative min-h-screen bg-slate-50 flex flex-col items-start justify-center px-4 pb-16 pt-28 sm:items-center sm:pt-28">
+        <div className="w-full max-w-5xl text-left sm:text-center">
           <h1 className="mb-4 text-2xl font-semibold tracking-tight text-slate-900 sm:text-4xl">
             Welcome to the Network
           </h1>
-          <p className="text-lg text-slate-600 mb-12">
+          <p className="text-base text-slate-600 mb-8">
             Are you applying for the first time or updating your existing role?
           </p>
 
-          <div className="grid gap-6 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-2">
             <SelectionCard
               title="New Recruit"
               desc="I want to join the IIITians Network team and build my professional profile."
@@ -161,40 +163,36 @@ export default function TeamJoinPage() {
 
   // STEP 1: FORM
   return (
-    <div className="relative min-h-screen bg-[linear-gradient(180deg,_#eff6ff_0%,_#f9faff_40%,_#ffffff_100%)] pb-20 pt-20 sm:pt-24">
+      <div className="relative min-h-screen bg-[linear-gradient(180deg,_#eff6ff_0%,_#f9faff_40%,_#ffffff_100%)] pb-16 pt-24 sm:pt-24">
       <div className="pointer-events-none absolute inset-0 opacity-40 [background-image:radial-gradient(circle_at_20%_20%,rgba(59,130,246,0.12),transparent_0_22%),radial-gradient(circle_at_80%_18%,rgba(125,211,252,0.14),transparent_0_20%)]" />
 
       <section className="relative z-10 px-4 sm:px-6">
-        <div className="mx-auto max-w-7xl">
-          <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
-            <div className="flex flex-wrap items-center justify-center gap-2 lg:justify-start">
-              <div className="inline-flex items-center gap-2 rounded-full border bg-white text-indigo-700 border-indigo-100 shadow-sm px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.24em]">
-                <ShieldCheck className="h-4 w-4" />
-                {applicantType === "NEW" ? "New Application" : "Member Update"}
-              </div>
-              <button onClick={() => setStep(0)} className="text-[10px] font-bold uppercase tracking-widest text-indigo-600 hover:underline">
-                Change Type
+        <div className="mx-auto max-w-5xl">
+          <div className="flex flex-col items-start text-left">
+            <div className="flex flex-wrap items-center gap-2">
+              <button onClick={() => setStep(0)} className="text-xs font-semibold text-indigo-600 hover:text-indigo-800">
+                ← Change type
               </button>
             </div>
-            <h1 className="mt-6 text-2xl font-semibold tracking-tight text-slate-900 sm:text-4xl">
+            <h1 className="mt-4 text-2xl font-bold tracking-tight text-slate-900 sm:text-4xl">
               {applicantType === "NEW" ? "Team Application" : "Tenure Update"}
             </h1>
-            <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-600">
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600 sm:text-base">
               {applicantType === "NEW"
                 ? "Help build the future of the IIIT network. Submit your profile below for review."
                 : "Submit your new role or tenure details for the upcoming session."}
             </p>
           </div>
 
-          <div className="mt-12 grid gap-12 lg:grid-cols-[1fr_340px]">
-            <form onSubmit={handleSubmit} className="space-y-8">
+          <div className="mt-6 grid gap-5 lg:grid-cols-[1fr_300px] lg:gap-8">
+            <form onSubmit={handleSubmit} className="order-2 space-y-5 lg:order-1">
               {error && (
                 <div className="rounded-2xl border border-rose-200 bg-rose-50 text-rose-700 p-4 text-sm font-medium">
                   {error}
                 </div>
               )}
 
-              <div className="grid gap-6 sm:grid-cols-2">
+              <div className="grid gap-4 sm:grid-cols-2">
                 <InputGroup label="Full Name" icon={Sparkles} name="name" value={form.name} onChange={handleChange} placeholder="e.g. Priyanshu Sharma" required />
                 <InputGroup label="Email Address" icon={Mail} name="email" type="email" value={form.email} onChange={handleChange} placeholder="name@iiit.ac.in" required />
 
@@ -269,12 +267,12 @@ export default function TeamJoinPage() {
               </button>
             </form>
 
-            <aside className="space-y-8">
+            <aside className="order-1 space-y-5 lg:order-2">
               {applicantType === "NEW" && (
-                <div className="rounded-3xl border border-slate-200 bg-white p-8 shadow-sm">
-                  <label className="mb-6 block text-[11px] font-bold uppercase tracking-widest text-slate-400 text-center lg:text-left">Profile Photo</label>
-                  <div className="flex flex-col items-center gap-6">
-                    <div className="relative h-44 w-44 overflow-hidden rounded-[2.5rem] bg-slate-50 ring-4 ring-offset-4 ring-offset-white ring-slate-50">
+                <div className="border-0 bg-transparent p-0 shadow-none sm:rounded-2xl sm:border sm:border-slate-200 sm:bg-white sm:p-6 sm:shadow-sm">
+                  <label className="mb-3 block text-[11px] font-bold uppercase tracking-widest text-slate-500">Profile photo <span className="text-indigo-600">*</span></label>
+                  <div className="flex items-center gap-3 sm:flex-col sm:items-center sm:gap-4">
+                    <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-slate-50 ring-2 ring-indigo-100 sm:h-36 sm:w-36">
                       {photo ? (
                         <img src={URL.createObjectURL(photo)} alt="Preview" className="h-full w-full object-cover" />
                       ) : (
@@ -285,7 +283,7 @@ export default function TeamJoinPage() {
                     </div>
                     <button type="button"
                       onClick={() => document.getElementById("photo-upload")?.click()}
-                      className="w-full rounded-xl bg-slate-950 text-white px-4 py-3 text-[10px] font-bold uppercase tracking-widest hover:bg-slate-800 transition">
+                      className="flex-1 rounded-xl bg-indigo-600 px-3 py-2.5 text-xs font-bold text-white transition hover:bg-indigo-700 sm:w-full sm:max-w-xs sm:flex-none sm:py-3">
                       {photo ? "Change Photo" : "Upload Photo"}
                     </button>
                     <input id="photo-upload" type="file" accept="image/*" className="hidden"
@@ -298,7 +296,7 @@ export default function TeamJoinPage() {
                 </div>
               )}
 
-              <div className="rounded-3xl border border-indigo-50 bg-indigo-50/30 p-8">
+              <div className="hidden rounded-3xl border border-indigo-50 bg-indigo-50/30 p-8 lg:block">
                 <h3 className="text-[11px] font-bold uppercase tracking-widest text-indigo-600 mb-6">Process steps</h3>
                 <ul className="space-y-6">
                   <StepItem num="01" text="Submit details for verification." />
@@ -328,13 +326,13 @@ export default function TeamJoinPage() {
 function SelectionCard({ title, desc, icon: Icon, onClick }: { title: string; desc: string; icon: typeof UserPlus; onClick: () => void }) {
   return (
     <button onClick={onClick}
-      className="group relative flex flex-col items-center p-8 text-center transition-all bg-white border-slate-200 hover:border-indigo-600 hover:shadow-2xl hover:shadow-indigo-500/10 rounded-[2.5rem] border-2">
-      <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 group-hover:bg-indigo-600 group-hover:text-white transition-colors">
-        <Icon className="h-8 w-8" />
+      className="group relative flex flex-col items-start rounded-2xl border border-slate-200 bg-white p-6 text-left transition hover:border-indigo-300 hover:shadow-lg hover:shadow-indigo-100/60 sm:items-center sm:text-center">
+      <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 transition-colors group-hover:bg-indigo-600 group-hover:text-white">
+        <Icon className="h-6 w-6" />
       </div>
-      <h3 className="text-xl font-bold text-slate-900">{title}</h3>
-      <p className="mt-3 text-sm leading-relaxed text-slate-500">{desc}</p>
-      <div className="mt-8 flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-indigo-600">
+      <h3 className="text-lg font-bold text-slate-900">{title}</h3>
+      <p className="mt-2 text-sm leading-relaxed text-slate-500">{desc}</p>
+      <div className="mt-5 flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-indigo-600">
         Apply Now <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
       </div>
     </button>

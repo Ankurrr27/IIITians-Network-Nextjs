@@ -134,7 +134,7 @@ export async function PUT(req: NextRequest) {
     const updated = await Alumni.findOneAndUpdate(
       { _id: profile._id, email: profile.email },
       { ...payload, ...(uploadedPhoto ? { photo: uploadedPhoto } : {}) },
-      { new: true, runValidators: true }
+      { returnDocument: "after", runValidators: true }
     );
     if (!updated) {
       return NextResponse.json({ message: "The legacy profile could not be updated." }, { status: 404 });

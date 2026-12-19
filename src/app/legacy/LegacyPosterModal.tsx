@@ -184,15 +184,15 @@ export default function LegacyPosterModal({ entry, onClose, isDarkMode }: Legacy
             className={`relative flex h-[1920px] w-[1080px] flex-col items-center justify-center select-none overflow-hidden ${
               isDarkMode
                 ? "bg-slate-950"
-                : "bg-slate-50"
+                : "bg-[#f8f9ff]"
             }`}
           >
             {/* Mesh Gradient / Ambient Background */}
             <div className="absolute inset-0 pointer-events-none z-0">
               {/* Colored Orbs */}
-              <div className="absolute -top-[200px] -left-[200px] h-[800px] w-[800px] rounded-full bg-indigo-600/30 blur-[120px]" />
-              <div className="absolute top-[400px] -right-[300px] h-[900px] w-[900px] rounded-full bg-violet-600/20 blur-[140px]" />
-              <div className="absolute -bottom-[300px] left-[100px] h-[1000px] w-[1000px] rounded-full bg-blue-600/20 blur-[150px]" />
+              <div className="absolute -top-[260px] -left-[260px] h-[760px] w-[760px] rounded-full bg-indigo-500/18 blur-[110px]" />
+              <div className="absolute top-[560px] -right-[320px] h-[760px] w-[760px] rounded-full bg-violet-500/12 blur-[120px]" />
+              <div className="absolute -bottom-[300px] left-[160px] h-[760px] w-[760px] rounded-full bg-blue-500/12 blur-[130px]" />
               
               {/* Noise Overlay */}
               <div 
@@ -204,35 +204,35 @@ export default function LegacyPosterModal({ entry, onClose, isDarkMode }: Legacy
             </div>
             
             {/* Logo — top left */}
-            <div className="absolute top-16 left-16 z-20 flex items-center gap-6">
+            <div className="absolute top-16 left-16 z-20 flex items-center gap-5">
               <img
                 src={isDarkMode ? "/IIITians-Network-Logo-Dark.png" : "/IIITians-Network-Logo-Blue.png"}
                 alt="IIITians Network"
                 crossOrigin="anonymous"
-                className="h-28 w-auto object-contain drop-shadow-xl"
+                className="h-20 w-auto object-contain"
               />
               <div className="flex flex-col">
-                <p className={`text-[2rem] font-black tracking-[0.2em] uppercase leading-none drop-shadow-md ${isDarkMode ? "text-white" : "text-slate-900"}`}>
+                <p className={`text-[1.65rem] font-black tracking-[0.16em] uppercase leading-none ${isDarkMode ? "text-white" : "text-slate-900"}`}>
                   IIITians Network
                 </p>
-                <p className={`text-[1.3rem] font-bold tracking-[0.12em] mt-2 ${isDarkMode ? "text-indigo-400" : "text-indigo-600"}`}>
+                <p className={`text-[1.1rem] font-bold tracking-[0.12em] mt-2 ${isDarkMode ? "text-indigo-400" : "text-indigo-600"}`}>
                   EST. 2021
                 </p>
               </div>
             </div>
 
             {/* Main Content */}
-            <div className="absolute inset-0 flex flex-col items-center justify-center px-24 pt-[180px] pb-[100px] z-10 w-full h-full">
+            <div className="absolute inset-0 flex flex-col items-center justify-start px-20 pt-[250px] pb-[120px] z-10 w-full h-full">
 
               {/* Image Avatar */}
-              <div className="relative mb-14 flex items-center justify-center">
+              <div className="relative mb-10 flex items-center justify-center">
                 {/* Dynamic Glow */}
-                <div className="absolute inset-[-40px] rounded-full bg-gradient-to-tr from-indigo-500 via-violet-500 to-blue-500 opacity-40 blur-[40px] animate-pulse" />
+                <div className="absolute inset-[-22px] rounded-full bg-indigo-500/25 blur-[28px]" />
                 
                 {/* Glassmorphism Ring */}
                 <div className={`absolute inset-[-16px] rounded-full border-[4px] border-white/20 backdrop-blur-xl ${isDarkMode ? "bg-white/5" : "bg-white/30"}`} />
                 
-                <div className={`h-[420px] w-[420px] overflow-hidden rounded-full ring-[8px] relative z-10 ${
+                <div className={`h-[370px] w-[370px] overflow-hidden rounded-full ring-[8px] relative z-10 ${
                   isDarkMode ? "ring-slate-800 bg-slate-900 shadow-[0_0_80px_rgba(79,70,229,0.3)]" : "ring-white bg-white shadow-[0_0_80px_rgba(79,70,229,0.2)]"
                 }`}>
                   {entry.photo?.url ? (
@@ -251,53 +251,53 @@ export default function LegacyPosterModal({ entry, onClose, isDarkMode }: Legacy
                 </div>
                 
                 {/* Floating Role Icon */}
-                <div className={`absolute bottom-4 right-4 z-20 flex h-28 w-28 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-blue-600 ring-[12px] shadow-2xl backdrop-blur-md ${
+                <div className={`absolute bottom-2 right-2 z-20 flex h-20 w-20 items-center justify-center rounded-full bg-indigo-600 ring-[8px] shadow-xl ${
                   isDarkMode ? "ring-slate-900 border border-white/10" : "ring-slate-50 border border-white/20"
                 }`}>
-                  <Sparkles className="h-14 w-14 text-white" />
+                  <Sparkles className="h-9 w-9 text-white" />
                 </div>
               </div>
 
               {/* Name */}
-              <h2 className={`text-[6.5rem] font-black tracking-tight mb-8 text-center leading-[1.1] ${isDarkMode ? "text-white" : "text-slate-900"}`}>
+              <h2 className={`text-[5.2rem] font-black tracking-tight mb-4 text-center leading-[1.05] ${isDarkMode ? "text-white" : "text-slate-900"}`}>
                 {entry.name}
               </h2>
 
               {/* Role Badge (Glassmorphism Pill) */}
               <div className="flex items-center justify-center mb-8">
-                <div className={`flex items-center gap-6 rounded-full px-12 py-5 shadow-2xl backdrop-blur-md border border-white/20 ${
+                <div className={`flex items-center gap-4 rounded-full px-9 py-4 shadow-lg backdrop-blur-md border border-white/60 ${
                   isDarkMode ? "bg-white/10 shadow-indigo-500/20" : "bg-white/60 shadow-indigo-500/10"
                 }`}>
-                  <Sparkles className={`h-8 w-8 ${isDarkMode ? "text-indigo-400" : "text-indigo-600"}`} />
-                  <span className={`text-[2rem] font-black tracking-[0.25em] uppercase ${
+                  <Sparkles className={`h-6 w-6 ${isDarkMode ? "text-indigo-400" : "text-indigo-600"}`} />
+                  <span className={`text-[1.55rem] font-black tracking-[0.2em] uppercase ${
                     isDarkMode ? "text-white" : "text-indigo-900"
                   }`}>
                     {tagText}
                   </span>
-                  <Sparkles className={`h-8 w-8 ${isDarkMode ? "text-indigo-400" : "text-indigo-600"}`} />
+                  <Sparkles className={`h-6 w-6 ${isDarkMode ? "text-indigo-400" : "text-indigo-600"}`} />
                 </div>
               </div>
 
               {/* Service Line */}
-              <p className={`text-[2.4rem] font-extrabold tracking-wide mb-4 text-center ${isDarkMode ? "text-slate-300" : "text-slate-700"}`}>
+              <p className={`text-[2rem] font-extrabold tracking-wide mb-3 text-center ${isDarkMode ? "text-slate-300" : "text-slate-700"}`}>
                 {serviceLine}
               </p>
 
               {/* Current Job */}
               {showCurrentJob && currentJobLine && (
-                <div className={`flex items-center gap-5 text-[2rem] font-bold mb-10 ${isDarkMode ? "text-slate-400" : "text-slate-500"}`}>
-                  <Briefcase className={`h-10 w-10 shrink-0 ${isDarkMode ? "text-indigo-400" : "text-indigo-600"}`} />
+                <div className={`flex items-center gap-4 text-[1.55rem] font-bold mb-7 ${isDarkMode ? "text-slate-400" : "text-slate-500"}`}>
+                  <Briefcase className={`h-7 w-7 shrink-0 ${isDarkMode ? "text-indigo-400" : "text-indigo-600"}`} />
                   <span>{currentJobLine}</span>
                 </div>
               )}
 
               {/* Quote Box (Glassmorphism) */}
               {showQuote && quoteText && (
-                <div className={`relative mt-12 mb-12 w-full rounded-[2.5rem] px-16 py-16 backdrop-blur-xl border border-white/20 shadow-2xl ${
+                <div className={`relative mt-8 mb-9 w-full rounded-[2rem] px-12 py-12 backdrop-blur-xl border border-white/60 shadow-xl ${
                   isDarkMode ? "bg-white/5 shadow-black/50" : "bg-white/40 shadow-indigo-900/5"
                 }`}>
-                  <Quote className={`absolute -top-12 left-12 h-24 w-24 rounded-full p-5 rotate-180 text-white bg-gradient-to-br from-indigo-500 to-violet-600 shadow-xl border-4 ${isDarkMode ? "border-slate-900" : "border-slate-50"}`} />
-                  <p className={`text-[2.2rem] font-semibold leading-[1.6] italic text-center ${isDarkMode ? "text-slate-200" : "text-slate-800"}`}>
+                  <Quote className={`absolute -top-9 left-10 h-20 w-20 rounded-full p-4 rotate-180 text-white bg-indigo-600 shadow-lg border-4 ${isDarkMode ? "border-slate-900" : "border-[#f8f9ff]"}`} />
+                  <p className={`text-[1.75rem] font-semibold leading-[1.5] italic text-center ${isDarkMode ? "text-slate-200" : "text-slate-800"}`}>
                     "{quoteText}"
                   </p>
                 </div>

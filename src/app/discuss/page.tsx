@@ -1239,8 +1239,6 @@ function DiscussPageClient() {
           </div>
 
           <div className="rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-500 shadow-sm">
-            <Link href="/guide" className="font-bold text-indigo-600 hover:underline">Guide</Link>
-            <span className="mx-2">|</span>
             <Link href="/contact" className="font-bold text-indigo-600 hover:underline">Support</Link>
           </div>
         </aside>

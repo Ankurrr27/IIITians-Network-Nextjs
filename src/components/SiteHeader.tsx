@@ -28,23 +28,18 @@ const quickLinks: Record<string, QuickLink[]> = {
   Institutes: [
     { title: "Explore Institutes", subtitle: "Browse and compare all IIITs", href: "/colleges" },
     { title: "Add Campus Images", subtitle: "Share campus memories", href: "/gallery" },
-    { title: "Gallery Guide", subtitle: "How campus photos are approved", href: "/guide?flow=gallery" },
     { title: "Register your Club", subtitle: "Create a student club account", href: "/discuss?clubAccount=true" },
-    { title: "Club Register Guide", subtitle: "Steps for club verification", href: "/guide?flow=club-register" },
   ],
   Events: [
     { title: "Explore Events", subtitle: "See public events and updates", href: "/events" },
     { title: "Register Your Event", subtitle: "Post through a club account", href: "/discuss?clubAccount=true" },
-    { title: "Event Guide", subtitle: "Learn how event posting works", href: "/guide?flow=events" },
   ],
   Placements: [
     { title: "Placement Explorer", subtitle: "Compare college placement data", href: "/placement" },
-    { title: "How to Read Placements", subtitle: "Understand branches and stats", href: "/guide?flow=placement" },
   ],
   Legacy: [
     { title: "Network Legacy", subtitle: "Browse legacy members", href: "/legacy" },
     { title: "Register Your Account", subtitle: "Submit your legacy profile", href: "/legacy#legacy-form" },
-    { title: "Legacy Guide", subtitle: "How legacy approval works", href: "/guide?flow=legacy" },
   ],
   Opportunities: [
     { title: "Browse Opportunities", subtitle: "Explore all verified listings", href: "/opportunities" },
@@ -55,12 +50,10 @@ const quickLinks: Record<string, QuickLink[]> = {
   Discuss: [
     { title: "Make Announcement", subtitle: "Post an update as a club", href: "/discuss?clubAccount=true" },
     { title: "Register Your Club", subtitle: "Create a Discuss account", href: "/discuss?clubAccount=true&mode=register" },
-    { title: "Discuss Guide", subtitle: "Posting and moderation flow", href: "/guide?flow=discuss" },
   ],
   Team: [
     { title: "Meet the Team", subtitle: "See IIITians Network members", href: "/team" },
     { title: "Register into Network", subtitle: "Fill the team form", href: "/team/join" },
-    { title: "Team Guide", subtitle: "Learn how team joining works", href: "/guide?flow=team" },
   ],
   Contact: [
     { title: "Email", subtitle: "Official inquiries and collaboration", href: "mailto:iiitiansnetwork@gmail.com" },

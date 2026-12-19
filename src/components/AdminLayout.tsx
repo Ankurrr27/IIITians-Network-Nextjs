@@ -14,6 +14,7 @@ const adminLinks = [
   { label: "Team", href: "/team/admin", group: "Community" },
   { label: "Placements", href: "/placement/admin", group: "Operations" },
   { label: "Opportunities", href: "/admin/opportunities", group: "Operations" },
+  { label: "Past Sponsors", href: "/admin/sponsors", group: "Operations" },
   { label: "Notifications", href: "/admin/notifications", group: "Operations" },
   { label: "Popup Schedule", href: "/admin/popup", group: "Operations" },
   { label: "Gallery", href: "/admin/gallery", group: "Operations" },

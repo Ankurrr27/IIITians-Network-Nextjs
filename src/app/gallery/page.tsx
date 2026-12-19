@@ -16,6 +16,7 @@ import {
   Send,
   ChevronLeft,
   ChevronRight,
+  ArrowUp,
 } from "lucide-react";
 import { useParams, useSearchParams } from "next/navigation";
 import api from "@/lib/apiClient";
@@ -76,6 +77,7 @@ function GalleryPageClient() {
   const [uploading, setUploading] = useState(false);
   const [uploadMessage, setUploadMessage] = useState({ type: "", text: "" });
   const [showUploadForm, setShowUploadForm] = useState(false);
+  const [showBackToTop, setShowBackToTop] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const ITEMS_PER_PAGE = 12;
 
@@ -125,6 +127,13 @@ function GalleryPageClient() {
         .then(() => setIsAdmin(true))
         .catch(() => setIsAdmin(false));
     }
+  }, []);
+
+  useEffect(() => {
+    const handleScroll = () => setShowBackToTop(window.scrollY > 420);
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
   useEffect(() => {
@@ -246,7 +255,7 @@ function GalleryPageClient() {
   if (loading) return <GallerySkeleton />;
 
   return (
-    <section className="ui-page-bg relative min-h-screen pb-10 pt-14 sm:pb-12 sm:pt-20">
+    <section className="ui-page-bg relative min-h-screen pb-10 pt-24 sm:pb-12 sm:pt-28">
       <div className="pointer-events-none absolute inset-0 opacity-60 [background-image:radial-gradient(circle_at_20%_20%,rgba(59,130,246,0.16),transparent_0_22%),radial-gradient(circle_at_80%_18%,rgba(125,211,252,0.18),transparent_0_20%),radial-gradient(circle_at_72%_72%,rgba(96,165,250,0.12),transparent_0_24%)]" />
       <div className="ui-page-shell relative z-10">
         <PageHeader
@@ -368,12 +377,12 @@ function GalleryPageClient() {
         )}
 
         {/* Photo Grid */}
-        <div className="columns-2 gap-3 sm:columns-2 sm:gap-4 md:columns-3 lg:columns-3 xl:columns-4">
+        <div className="columns-2 gap-2 sm:columns-2 sm:gap-4 md:columns-3 lg:columns-3 xl:columns-4">
           {paginatedPhotos.map((photo) => (
             <div
               key={photo.url}
               onClick={() => openPhoto(photo, filteredPhotos.indexOf(photo))}
-              className="group relative mb-3 sm:mb-4 inline-block w-full cursor-pointer break-inside-avoid overflow-hidden rounded-xl bg-transparent transition-all duration-300"
+              className="group relative mb-2 sm:mb-4 inline-block w-full cursor-pointer break-inside-avoid overflow-hidden rounded-xl bg-transparent transition-all duration-300"
             >
               <div className="relative overflow-hidden bg-slate-100/50 rounded-xl">
                 <img
@@ -437,6 +446,18 @@ function GalleryPageClient() {
           </div>
         )}
       </div>
+
+      {showBackToTop && (
+        <button
+          type="button"
+          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+          aria-label="Back to top"
+          title="Back to top"
+          className="fixed bottom-5 right-4 z-40 inline-flex h-11 w-11 items-center justify-center rounded-full bg-indigo-600 text-white shadow-lg shadow-indigo-600/25 transition hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-indigo-200 sm:bottom-6 sm:right-6"
+        >
+          <ArrowUp className="h-5 w-5" />
+        </button>
+      )}
 
       {/* Lightbox */}
       <AnimatePresence>

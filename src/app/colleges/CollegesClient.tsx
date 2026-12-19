@@ -406,13 +406,6 @@ function CollegeCard({
                   <Users className="h-4 w-4" /> Register club
                 </Link>
                 <div className="my-1 h-px bg-slate-100" />
-                <Link
-                  href="/guide?flow=discuss"
-                  className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-slate-500 transition hover:bg-slate-50"
-                  onClick={() => setShowMenu(false)}
-                >
-                  <ShieldCheck size={16} /> How it works
-                </Link>
               </div>
             )}
           </div>

@@ -108,8 +108,16 @@ export default function ProfilePage() {
         <div className="ui-panel p-4 sm:p-5">
           <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
             <div className="flex items-center gap-4">
-              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-xl font-black uppercase text-white">
+              <div className="relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-indigo-600 text-xl font-black uppercase text-white">
                 {title.slice(0, 1)}
+                {account.logo?.url && (
+                  <img
+                    src={account.logo.url}
+                    alt={`${title} profile`}
+                    className="absolute inset-0 h-full w-full object-cover"
+                    onError={(event) => { event.currentTarget.style.display = "none"; }}
+                  />
+                )}
               </div>
               <div className="min-w-0">
                 <p className="text-xs font-bold uppercase tracking-[0.16em] text-indigo-600">Profile</p>
@@ -149,7 +157,7 @@ export default function ProfilePage() {
               Discuss activity
             </h2>
             <div className="mt-4 space-y-3">
-              {posts.length > 0 ? posts.slice(0, 5).map((post) => (
+              {posts.length > 0 ? posts.map((post) => (
                 <div key={post._id} className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className={`rounded-full px-2.5 py-1 text-[10px] font-black uppercase ${post.status === "approved" ? "bg-emerald-50 text-emerald-700" : post.status === "rejected" ? "bg-rose-50 text-rose-700" : "bg-amber-50 text-amber-700"}`}>
@@ -161,7 +169,7 @@ export default function ProfilePage() {
                 </div>
               )) : (
                 <p className="ui-empty px-4 py-8 text-sm font-semibold">
-                  No official club posts yet.
+                  {isMember ? "No posts published from this legacy account yet." : "No official club posts yet."}
                 </p>
               )}
             </div>
@@ -172,7 +180,7 @@ export default function ProfilePage() {
               <h2 className="text-lg font-black">Account details</h2>
               <div className="mt-4 space-y-3 text-sm font-semibold text-slate-600">
                 <p className="flex items-center gap-2"><Mail className="h-4 w-4 text-indigo-600" /> {account.email}</p>
-                <p className="flex items-center gap-2"><Building2 className="h-4 w-4 text-indigo-600" /> {account.clubName}</p>
+                <p className="flex items-center gap-2"><Building2 className="h-4 w-4 text-indigo-600" /> {isMember ? account.contactName : account.clubName}</p>
                 {account.lastLogin && <p className="flex items-center gap-2"><Clock className="h-4 w-4 text-indigo-600" /> {new Date(account.lastLogin).toLocaleString()}</p>}
               </div>
             </div>
