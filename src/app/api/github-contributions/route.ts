@@ -7,7 +7,7 @@ type GithubAuthor = { login: string; avatar_url: string; html_url: string };
 type GithubCommit = {
   sha: string;
   author: GithubAuthor | null;
-  commit: { author: { name: string } };
+  commit: { author: { name: string; email?: string } };
   stats?: { additions?: number; deletions?: number };
 };
 
@@ -36,20 +36,22 @@ async function commitRows(since: string) {
     return {
       login,
       author: commit.author as GithubAuthor,
+      email: detail.commit?.author?.email || commit.commit.author.email || "",
       additions: detail.stats?.additions || 0,
       deletions: detail.stats?.deletions || 0,
     };
   }));
-  const grouped = new Map<string, { author: GithubAuthor; total: number; additions: number; deletions: number; changedLines: number }>();
+  const grouped = new Map<string, { author: GithubAuthor; email: string; total: number; additions: number; deletions: number; changedLines: number }>();
   details.filter(Boolean).forEach((item) => {
     if (!item) return;
     const existing = grouped.get(item.login);
     if (existing) {
       existing.total += 1;
+      if (!existing.email && item.email) existing.email = item.email;
       existing.additions += item.additions;
       existing.deletions += item.deletions;
       existing.changedLines = existing.additions + existing.deletions;
-    } else grouped.set(item.login, { author: item.author, total: 1, additions: item.additions, deletions: item.deletions, changedLines: item.additions + item.deletions });
+    } else grouped.set(item.login, { author: item.author, email: item.email, total: 1, additions: item.additions, deletions: item.deletions, changedLines: item.additions + item.deletions });
   });
   return [...grouped.values()].sort((a, b) => b.changedLines - a.changedLines);
 }

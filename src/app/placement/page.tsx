@@ -25,6 +25,21 @@ const QUICK_CAMPUSES = [
   "IIIT Pune"
 ];
 
+async function getPlacementData<T = any>(url: string, attempts = 2) {
+  let lastError: unknown;
+  for (let attempt = 0; attempt < attempts; attempt += 1) {
+    try {
+      return await api.get<T>(url, { timeout: 15000 });
+    } catch (error) {
+      lastError = error;
+      if (attempt < attempts - 1) {
+        await new Promise((resolve) => setTimeout(resolve, 500));
+      }
+    }
+  }
+  throw lastError;
+}
+
 export default function PlacementPage() {
   return (
     <Suspense fallback={
@@ -59,7 +74,7 @@ function PlacementPageClient() {
 
   // Load all placement college names
   useEffect(() => {
-    api.get("/placements").then((res) => {
+    getPlacementData("/placements").then((res) => {
       const names = (res.data || [])
         .map((item: any) => item?.college?.name)
         .filter(Boolean);
@@ -85,7 +100,7 @@ function PlacementPageClient() {
     setCompareCollege("");
     setCompareData(null);
     try {
-      const res = await api.get(`/placements/college-name/${encodeURIComponent(name)}`);
+      const res = await getPlacementData(`/placements/college-name/${encodeURIComponent(name)}`);
       setData(res.data);
       const years = (res.data.yearlyPlacements || []).map((e: any) => e.year);
       let nextYear = targetYear || year;
@@ -137,7 +152,7 @@ function PlacementPageClient() {
     setCompareCollege(compareName);
     setLoadingCompare(true);
     try {
-      const res = await api.get(`/placements/college-name/${encodeURIComponent(compareName)}`);
+      const res = await getPlacementData(`/placements/college-name/${encodeURIComponent(compareName)}`);
       setCompareData(res.data);
     } catch {
       setCompareData(null);
@@ -236,7 +251,7 @@ function PlacementPageClient() {
           {data && !loading && (
             <div className="flex flex-col gap-3 sm:col-span-2 sm:flex-row sm:items-center sm:justify-between">
               <YearSelector
-                years={data.yearlyPlacements.map((item: any) => item.year)}
+                years={(data.yearlyPlacements || []).map((item: any) => item.year)}
                 value={year}
                 onChange={handleYearChange}
               />

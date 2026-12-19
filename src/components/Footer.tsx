@@ -15,6 +15,7 @@ import {
   Users2,
 } from "lucide-react";
 import styles from "./Footer.module.css";
+import WebsiteContributorsTicker from "./home/WebsiteContributorsTicker";
 
 export type FooterLinkProps = {
   href: string;
@@ -156,6 +157,7 @@ export default function Footer({
   linkRenderer?: FooterLinkRenderer;
 } = {}) {
   const [stats, setStats] = useState(DEFAULT_STATS);
+  const [githubContributors, setGithubContributors] = useState<number | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -209,6 +211,15 @@ export default function Footer({
       active = false;
     };
   }, [apiBaseUrl]);
+
+  useEffect(() => {
+    fetch("/api/github-contributions?range=all")
+      .then((response) => response.ok ? response.json() : [])
+      .then((data) => {
+        if (Array.isArray(data)) setGithubContributors(data.length);
+      })
+      .catch(() => undefined);
+  }, []);
 
   return (
     <footer className={styles.footer}>
@@ -289,7 +300,6 @@ export default function Footer({
               ["Gallery", "/gallery"],
               ["Docs", "/docs/"],
               ["Website Contributions", "/website-contribution"],
-              ["Branding Kit", "/guide"],
               ["Sitemap", "/sitemap"],
             ]}
             linkRenderer={linkRenderer}
@@ -310,15 +320,17 @@ export default function Footer({
         <div className={styles.bottom}>
           <div className={styles.creators}>
             <span>Created by</span>
+            <a href="https://ankurdev.vercel.app" target="_blank" rel="noreferrer">Ankur</a>
+            <span className={styles.separator}>·</span>
             <a href="https://www.linkedin.com/in/varun-raj-85592b324" target="_blank" rel="noreferrer">Varun</a>
             <span className={styles.separator}>·</span>
             <a href="https://www.linkedin.com/in/yash-kapoor-a17026251" target="_blank" rel="noreferrer">Yash</a>
             <span className={styles.separator}>·</span>
-            <a href="https://ankurdev.vercel.app" target="_blank" rel="noreferrer">Ankur</a>
-            <span className={styles.separator}>·</span>
             <a href="https://linkedin.com/in/srishti-singh19/" target="_blank" rel="noreferrer">Srishti</a>
             <span className={styles.separator}>·</span>
             <a href="https://linkedin.com/in/utkarsh-pratap-460502251/" target="_blank" rel="noreferrer">Utkarsh</a>
+            <span className={styles.separator}>·</span>
+            <span>+ {githubContributors ?? 6} GitHub contributors</span>
           </div>
           <div className={styles.copyright}>
             <span>© {new Date().getFullYear()} IIITIANS NETWORK</span>
@@ -327,6 +339,7 @@ export default function Footer({
           </div>
         </div>
       </div>
+      <WebsiteContributorsTicker />
     </footer>
   );
 }

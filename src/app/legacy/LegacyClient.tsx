@@ -329,6 +329,15 @@ export default function LegacyClient({ initialAlumni }: Props) {
     event.preventDefault();
     if (submitState.loading) return;
 
+    if (!form.email.trim()) {
+      setSubmitState({ loading: false, error: "Email address is required.", success: "" });
+      return;
+    }
+    if (!photo && !(useTeamPhoto && matchedTeamMember?.photo?.url)) {
+      setSubmitState({ loading: false, error: "Profile photo is required. Upload one before submitting.", success: "" });
+      return;
+    }
+
     setSubmitState({ loading: true, error: "", success: "" });
 
     try {
@@ -463,8 +472,8 @@ export default function LegacyClient({ initialAlumni }: Props) {
 
           {isFormOpen && (
             <div
-              className={`ui-panel overflow-hidden p-4 sm:p-5 ${
-                isDarkMode ? cardShell.dark : "border-indigo-100 bg-[linear-gradient(135deg,rgba(239,246,255,0.9),rgba(255,255,255,0.95))]"
+              className={`ui-panel overflow-hidden p-3 sm:p-5 ${
+                isDarkMode ? cardShell.dark : "border-slate-200 bg-white"
               }`}
             >
               <LegacySubmissionSection
@@ -698,7 +707,7 @@ function LegacySubmissionSection({
 
   return (
     <div>
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} className="space-y-3 sm:space-y-4">
           <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
             {legacyFormFields.map(([name, label, placeholder, type, required, span]) => {
               if (name === "branch") return null;
@@ -918,7 +927,7 @@ function LegacySubmissionSection({
             {(photo || (useTeamPhoto && matchedTeamMember?.photo?.url)) && (
               <div className="mt-4 flex items-center gap-3">
                 <Image
-                  src={photo ? URL.createObjectURL(photo) : matchedTeamMember?.photo?.url || ""}
+                  src={photo ? URL.createObjectURL(photo) : (matchedTeamMember?.photo?.url || "/legacy-graduate-avatar.png")}
                   alt="Legacy profile preview"
                   width={80}
                   height={80}

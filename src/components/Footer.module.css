@@ -225,6 +225,135 @@
   display: none;
 }
 
+.contributorsBand {
+  width: 100%;
+  overflow: hidden;
+  padding: 1.75rem 0 2rem;
+  background: #0b1329;
+  color: #f8fafc;
+}
+
+.contributorsInner {
+  width: 100%;
+  max-width: 80rem;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 2vw, 1.5rem);
+}
+
+.contributorsHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.contributorsTitle {
+  margin: 0;
+  color: #ffffff;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.contributorsViewAll {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: #818cf8;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.contributorsViewAll:hover {
+  color: #a5b4fc;
+}
+
+.contributorsViewport {
+  width: 100%;
+  overflow: hidden;
+}
+
+.contributorsTrack {
+  display: flex;
+  width: max-content;
+  gap: 1rem;
+  animation: contributorsMarquee 34s linear infinite;
+}
+
+.contributorsTrack:hover {
+  animation-play-state: paused;
+}
+
+.contributorCard {
+  display: flex;
+  flex: 0 0 260px;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 4.5rem;
+  padding: 0.75rem;
+  overflow: hidden;
+  border: 1px solid #334155;
+  border-radius: 0.75rem;
+  background: #0d162d;
+  text-decoration: none;
+  transition: border-color 180ms ease, background 180ms ease;
+}
+
+.contributorCard:hover {
+  border-color: #6366f1;
+  background: #1e293b;
+}
+
+.contributorAvatar {
+  display: block;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: 0 0 2.75rem;
+  max-width: 2.75rem;
+  border-radius: 9999px;
+  object-fit: cover;
+}
+
+.contributorInfo {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.contributorName,
+.contributorMeta,
+.contributorLines {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.contributorName {
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.contributorMeta {
+  margin-top: 0.125rem;
+  color: #94a3b8;
+  font-size: 0.75rem;
+}
+
+.contributorLines {
+  margin-top: 0.125rem;
+  color: #818cf8;
+  font-size: 0.625rem;
+  font-weight: 600;
+}
+
+@keyframes contributorsMarquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
 @media (min-width: 640px) {
   .reachCard {
     flex-direction: row;
@@ -244,6 +373,16 @@
 
   .copyrightDivider {
     display: inline;
+  }
+}
+
+@media (max-width: 639px) {
+  .contributorsBand {
+    padding-block: 1.5rem;
+  }
+
+  .contributorCard {
+    flex-basis: 230px;
   }
 }
 
