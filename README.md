@@ -10,17 +10,37 @@
   <a href="https://www.reddit.com/r/t5_fllsp7/s/K2PZSn5MnL"><img src="https://img.shields.io/badge/Reddit-FF4500?style=for-the-badge&logo=reddit&logoColor=white" alt="Reddit" /></a>
 </p>
 
-A premium portal connecting students, recruiters, and alumni across the Indian Institutes of Information Technology (IIIT) network.
-> Owned and maintained by the IIITians Network team.
+<p align="center">
+  A portal connecting students, recruiters, and alumni across the Indian Institutes of Information Technology (IIIT) network.
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Owned_%26_Maintained_by-IIITians_Network-4F46E5?style=flat-square" alt="Owned and maintained by the IIITians Network team" />
+</p>
 
 ## Core Features
 
 - **College Directory**: Comprehensive listing of IIIT institutes, managing website details, logos, and campus cover images.
+- **Placements**: Yearly and branch-wise placement statistics with campus comparison and trend analytics.
 - **Campus Gallery**: Curated photo gallery organized by categories (Infrastructure, Clubs, Events, etc.).
+- **Events**: Upcoming and past events across IIIT campuses including hackathons, tech talks, and fests.
 - **Alumni Network**: Database of legacy profiles and alumni details with administrative validation workflows.
+- **Team**: Current and past team rosters organized by terms, committees, and roles.
 - **Opportunities Portal**: Platform for recruiters to submit jobs/internships (subject to admin approval) and students to browse matching posts.
 - **Discuss Forum**: A community-oriented discussion board with accounts, voting, and views.
 - **Clubs Directory**: Information about tech, cultural, and sports clubs across various campuses.
+- **Merchandise**: Official IIITians Network and campus merchandise store.
+
+## Tech Stack
+
+![Next.js](https://img.shields.io/badge/Next.js_16-000000?style=flat-square&logo=nextdotjs&logoColor=white)
+![React](https://img.shields.io/badge/React_19-61DAFB?style=flat-square&logo=react&logoColor=black)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS_4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
+![MongoDB](https://img.shields.io/badge/MongoDB-47A248?style=flat-square&logo=mongodb&logoColor=white)
+![Mongoose](https://img.shields.io/badge/Mongoose-880000?style=flat-square&logo=mongoose&logoColor=white)
+![Cloudinary](https://img.shields.io/badge/Cloudinary-3448C5?style=flat-square&logo=cloudinary&logoColor=white)
+![Docusaurus](https://img.shields.io/badge/Docusaurus_3-3ECC5F?style=flat-square&logo=docusaurus&logoColor=white)
 
 ---
 
@@ -49,7 +69,7 @@ To maintain the safety and quality of the platform, the following access control
 1. Clone the repository and install dependencies:
 
    ```bash
-   git clone https://github.com/Ankurrr27/IIITians-Network-Nextjs.git
+   git clone https://github.com/IIITiansNetwork-Developers/IIITians-Network-Nextjs.git
    cd IIITians-Network-Nextjs
    npm install
    ```
@@ -96,7 +116,11 @@ Add or update user-facing documentation in `docs-site/docs` and its sidebar in `
 
 ## Contributing
 
-Contributions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
+Contributions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) and our [Code of Conduct](CODE_OF_CONDUCT.md) before opening a pull request.
+
+## Security
+
+To report a vulnerability, please review [SECURITY.md](SECURITY.md).
 
 ## License
 
