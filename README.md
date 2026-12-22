@@ -14,9 +14,13 @@
   A portal connecting students, recruiters, and alumni across the Indian Institutes of Information Technology (IIIT) network.
 </p>
 
-<p align="center">
-  <strong><span style="color: #06b6d4;">Owned and maintained by the IIITians Network team.</span></strong>
-</p>
+<table align="center">
+  <tr>
+    <td align="center" style="border: 1.5px solid #06b6d4; padding: 8px 18px;">
+      <strong><span style="color: #06b6d4; font-size: 16px; letter-spacing: 0.05em;">OWNED AND MAINTAINED BY THE IIITIANS NETWORK TEAM</span></strong>
+    </td>
+  </tr>
+</table>
 
 ## Core Features
 
