@@ -3,10 +3,17 @@
 <h1 align="center">IIITIANS NETWORK</h1>
 
 <p align="center">
+  <a href="https://iiitiansnetwork.in"><img src="https://img.shields.io/badge/Website-iiitiansnetwork.in-06b6d4?style=flat-square&logo=googlechrome&logoColor=white" alt="Website" /></a>
+  <a href="https://github.com/IIITiansNetwork-Developers/IIITians-Network-Nextjs/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/IIITiansNetwork-Developers/IIITians-Network-Nextjs/ci.yml?branch=main&style=flat-square&label=CI" alt="CI" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="License: MIT" /></a>
+  <img src="https://img.shields.io/badge/Maintained_by-IIITians_Network_Team-06b6d4?style=flat-square" alt="Owned and maintained by the IIITians Network Team" />
+</p>
+
+<p align="center">
   <a href="https://www.linkedin.com/company/iiitians-network/"><img src="https://img.shields.io/badge/LinkedIn-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white" alt="LinkedIn" /></a>
-  <a href="https://www.instagram.com/iiitiansnetwork?stkn=YnUybXRlb2J2cWI="><img src="https://img.shields.io/badge/Instagram-E4405F?style=for-the-badge&logo=instagram&logoColor=white" alt="Instagram" /></a>
+  <a href="https://www.instagram.com/iiitiansnetwork"><img src="https://img.shields.io/badge/Instagram-E4405F?style=for-the-badge&logo=instagram&logoColor=white" alt="Instagram" /></a>
   <a href="https://x.com/iiitiansnetwork"><img src="https://img.shields.io/badge/X-000000?style=for-the-badge&logo=x&logoColor=white" alt="X" /></a>
-  <a href="https://youtube.com/@iiitiansnetwork?si=E_hwR3DX940GfQfM"><img src="https://img.shields.io/badge/YouTube-FF0000?style=for-the-badge&logo=youtube&logoColor=white" alt="YouTube" /></a>
+  <a href="https://youtube.com/@iiitiansnetwork"><img src="https://img.shields.io/badge/YouTube-FF0000?style=for-the-badge&logo=youtube&logoColor=white" alt="YouTube" /></a>
   <a href="https://discord.gg/eytqZ7e3BH"><img src="https://img.shields.io/badge/Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord" /></a>
   <a href="https://www.reddit.com/r/t5_fllsp7/s/K2PZSn5MnL"><img src="https://img.shields.io/badge/Reddit-FF4500?style=for-the-badge&logo=reddit&logoColor=white" alt="Reddit" /></a>
 </p>
@@ -14,14 +21,6 @@
 <p align="center">
   A portal connecting students, recruiters, and alumni across the Indian Institutes of Information Technology (IIIT) network.
 </p>
-
-<table align="center">
-  <tr>
-    <td align="center" style="border: 1.5px solid #06b6d4; padding: 8px 18px;">
-      <strong><span style="color: #06b6d4; font-size: 16px; letter-spacing: 0.05em;">OWNED AND MAINTAINED BY THE IIITIANS NETWORK TEAM</span></strong>
-    </td>
-  </tr>
-</table>
 
 ## Core Features
 
@@ -46,6 +45,10 @@
 ![Mongoose](https://img.shields.io/badge/Mongoose-880000?style=flat-square&logo=mongoose&logoColor=white)
 ![Cloudinary](https://img.shields.io/badge/Cloudinary-3448C5?style=flat-square&logo=cloudinary&logoColor=white)
 ![Docusaurus](https://img.shields.io/badge/Docusaurus_3-3ECC5F?style=flat-square&logo=docusaurus&logoColor=white)
+![Framer Motion](https://img.shields.io/badge/Framer_Motion-0055FF?style=flat-square&logo=framer&logoColor=white)
+![Recharts](https://img.shields.io/badge/Recharts-22B5BF?style=flat-square)
+![Leaflet](https://img.shields.io/badge/Leaflet-199900?style=flat-square&logo=leaflet&logoColor=white)
+![JWT](https://img.shields.io/badge/JWT-000000?style=flat-square&logo=jsonwebtokens&logoColor=white)
 
 ---
 
@@ -108,6 +111,34 @@ To maintain the safety and quality of the platform, the following access control
 | `CLOUDINARY_API_KEY` | Yes | Your Cloudinary API key |
 | `CLOUDINARY_API_SECRET` | Yes | Your Cloudinary API secret |
 | `NEXT_PUBLIC_API_BASE_URL` | No | Base URL for API calls; defaults to `/api` |
+
+## Available Scripts
+
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Builds docs (`docs:build`) and starts the Next.js development server |
+| `npm run build` | Builds docs (`docs:build`) and creates a production Next.js build |
+| `npm run start` | Starts the production Next.js server |
+| `npm run lint` | Runs ESLint across the repository |
+| `npm run docs:build` | Builds the Docusaurus site into `docs-site-build/` |
+
+## Project Structure
+
+```text
+├── src/
+│   ├── app/          # Next.js App Router pages, layouts, and API routes
+│   ├── components/   # Reusable UI and section components
+│   ├── data/         # Static/seed datasets
+│   ├── hooks/        # Custom React hooks
+│   ├── lib/          # Database, API client, and shared utilities
+│   ├── models/       # Mongoose schemas and models
+│   ├── theme/        # Theme configuration
+│   ├── types/        # TypeScript type definitions
+│   └── utils/        # Helper functions
+├── docs-site/        # User-facing Docusaurus documentation source
+├── docs/             # Project audit and design documents
+└── public/           # Static assets, icons, robots.txt, and web manifest
+```
 
 ## Documentation
 
