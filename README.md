@@ -119,6 +119,59 @@ npm run docs:build
 
 Add or update user-facing documentation in `docs-site/docs` and its sidebar in `sidebars.ts`. The existing root `docs/` directory remains for project audit and design documents.
 
+## Contributors
+
+Thanks to all the amazing people who have contributed to **IIITians Network**!
+
+<table align="center">
+  <tr>
+    <td align="center" width="200">
+      <a href="https://github.com/Ankurrr27">
+        <img src="https://github.com/Ankurrr27.png?size=160" width="96" height="96" alt="Ankur Singh" /><br />
+        <sub><b>Ankur Singh</b></sub>
+      </a><br />
+      <a href="https://github.com/Ankurrr27"><img src="https://img.shields.io/badge/GitHub-181717?style=flat-square&logo=github&logoColor=white" alt="GitHub" /></a>
+    </td>
+    <td align="center" width="200">
+      <a href="https://github.com/Parth-Garg2629">
+        <img src="https://github.com/Parth-Garg2629.png?size=160" width="96" height="96" alt="Parth Garg" /><br />
+        <sub><b>Parth Garg</b></sub>
+      </a><br />
+      <a href="https://github.com/Parth-Garg2629"><img src="https://img.shields.io/badge/GitHub-181717?style=flat-square&logo=github&logoColor=white" alt="GitHub" /></a>
+    </td>
+    <td align="center" width="200">
+      <a href="https://github.com/acemaster27">
+        <img src="https://github.com/acemaster27.png?size=160" width="96" height="96" alt="Yash Kapoor" /><br />
+        <sub><b>Yash Kapoor</b></sub>
+      </a><br />
+      <a href="https://github.com/acemaster27"><img src="https://img.shields.io/badge/GitHub-181717?style=flat-square&logo=github&logoColor=white" alt="GitHub" /></a>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="200">
+      <a href="https://github.com/RAJ-VARUN13">
+        <img src="https://github.com/RAJ-VARUN13.png?size=160" width="96" height="96" alt="Varun Raj" /><br />
+        <sub><b>Varun Raj</b></sub>
+      </a><br />
+      <a href="https://github.com/RAJ-VARUN13"><img src="https://img.shields.io/badge/GitHub-181717?style=flat-square&logo=github&logoColor=white" alt="GitHub" /></a>
+    </td>
+    <td align="center" width="200">
+      <a href="https://github.com/KunalK0812">
+        <img src="https://github.com/KunalK0812.png?size=160" width="96" height="96" alt="Kunal" /><br />
+        <sub><b>Kunal</b></sub>
+      </a><br />
+      <a href="https://github.com/KunalK0812"><img src="https://img.shields.io/badge/GitHub-181717?style=flat-square&logo=github&logoColor=white" alt="GitHub" /></a>
+    </td>
+    <td align="center" width="200">
+      <a href="https://github.com/divyanshi555">
+        <img src="https://github.com/divyanshi555.png?size=160" width="96" height="96" alt="Divyanshi Purohit" /><br />
+        <sub><b>Divyanshi Purohit</b></sub>
+      </a><br />
+      <a href="https://github.com/divyanshi555"><img src="https://img.shields.io/badge/GitHub-181717?style=flat-square&logo=github&logoColor=white" alt="GitHub" /></a>
+    </td>
+  </tr>
+</table>
+
 ## Contributing
 
 Contributions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) and our [Code of Conduct](CODE_OF_CONDUCT.md) before opening a pull request.
