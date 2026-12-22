@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Owned_%26_Maintained_by-IIITians_Network-4F46E5?style=flat-square" alt="Owned and maintained by the IIITians Network team" />
+  <strong><span style="color: #06b6d4;">Owned and maintained by the IIITians Network team.</span></strong>
 </p>
 
 ## Core Features
