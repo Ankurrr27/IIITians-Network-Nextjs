@@ -1,0 +1,43 @@
+dependencies:
+  - changed-files:
+      - any-glob-to-any-file:
+          - package.json
+          - package-lock.json
+          - .github/dependabot.yml
+
+documentation:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "**/*.md"
+          - docs/**
+          - docs-site/**
+          - docusaurus.config.ts
+          - sidebars.ts
+
+ci:
+  - changed-files:
+      - any-glob-to-any-file:
+          - .github/workflows/**
+          - .github/labeler.yml
+
+UI:
+  - changed-files:
+      - any-glob-to-any-file:
+          - src/components/**
+          - src/app/**/*.css
+          - public/**
+
+seo:
+  - changed-files:
+      - any-glob-to-any-file:
+          - src/app/sitemap.ts
+          - src/app/sitemap/**
+          - public/robots.txt
+          - public/site.webmanifest
+
+backend:
+  - changed-files:
+      - any-glob-to-any-file:
+          - src/app/api/**
+          - src/models/**
+          - src/lib/**

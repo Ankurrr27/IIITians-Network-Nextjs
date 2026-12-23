@@ -2,7 +2,9 @@
 name: Feature request
 about: Suggest an idea for the platform
 title: "[Feature]: "
-labels: enhancement
+labels:
+  - enhancement
+  - needs triage
 ---
 
 ## Problem
