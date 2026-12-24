@@ -356,10 +356,10 @@ function OfficialPostRow({
             </button>
           )}
            {coverUrl && (
-             <a href={coverUrl} target="_blank" rel="noreferrer" className="mt-3 block w-full overflow-hidden rounded-xl bg-slate-100">
+             <div className="mt-3 block w-full overflow-hidden rounded-xl bg-slate-100">
                {/* eslint-disable-next-line @next/next/no-img-element */}
                <img src={coverUrl} alt={post.title} className="h-auto max-h-[28rem] w-full object-contain" />
-             </a>
+             </div>
            )}
           <div className="mt-3 flex flex-wrap items-center gap-3 text-xs sm:text-sm text-slate-500">
             <button

@@ -1505,35 +1505,24 @@ export default function MerchandiseClient({
       <div
         className={`relative min-h-screen pb-12 pt-24 transition-colors duration-300 sm:pb-16 sm:pt-20 ${
           isDarkMode
-            ? "bg-[linear-gradient(180deg,_#090d16_0%,_#0d1424_40%,_#0a0a0a_100%)] text-slate-100"
-            : "bg-[linear-gradient(180deg,_#eff6ff_0%,_#f8faff_40%,_#ffffff_100%)] text-slate-900"
+            ? "bg-slate-950 text-slate-100"
+            : "ui-page-bg text-slate-900"
         }`}
       >
-        {/* Radial Gradient Overlay */}
-        <div className="pointer-events-none absolute inset-0 opacity-60 [background-image:radial-gradient(circle_at_20%_20%,rgba(59,130,246,0.16),transparent_0_22%),radial-gradient(circle_at_80%_18%,rgba(125,211,252,0.18),transparent_0_20%)]" />
-
-        <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6">
+        <div className="relative z-10 ui-page-shell">
           {/* Header */}
           <div className="mb-8 sm:mb-10">
-            <h1
-              className={`mt-4 text-3xl font-extrabold tracking-tight sm:text-5xl ${
-                isDarkMode ? "text-white" : "text-slate-900"
-              }`}
-            >
+            <h1 className={`ui-title mt-4 ${isDarkMode ? "text-white" : ""}`}>
               Represent Your IIIT.
             </h1>
-            <p
-              className={`mt-2.5 max-w-xl text-xs leading-relaxed sm:text-sm ${
-                isDarkMode ? "text-slate-400" : "text-slate-650 font-semibold"
-              }`}
-            >
+            <p className={`ui-subtitle mt-3 max-w-2xl ${isDarkMode ? "text-slate-400" : ""}`}>
               Premium hoodies, polo tees, and oversized tees — customisable for every IIIT campus. Pick your design, add your name, and rep your college.
             </p>
           </div>
 
           {/* ─── Promo Banner ─── */}
           <div
-            className={`mb-6 overflow-hidden rounded-2xl border transition-colors shadow-sm ${
+            className={`mb-6 overflow-hidden rounded-[var(--ui-radius-card)] border transition-colors shadow-sm ${
               isDarkMode
                 ? "border-indigo-800/60 bg-indigo-950/80 text-indigo-100"
                 : "border-indigo-600/20 bg-indigo-600 text-white"
@@ -1567,10 +1556,10 @@ export default function MerchandiseClient({
           {/* ─── Unified Search + Filter + Cart Toolbar ─── */}
           <div className="mb-6 flex items-center gap-2 sm:gap-3">
             {/* Search bar */}
-            <div className={`flex flex-1 items-center gap-2 border px-3 sm:px-4 py-2.5 rounded-2xl transition-colors duration-300 ${
+            <div className={`ui-control flex flex-1 items-center gap-2 px-3 sm:px-4 transition-colors duration-300 ${
               isDarkMode
                 ? "border-slate-800 bg-[#0d1424]"
-                : "border-slate-200 bg-white shadow-sm"
+                : "bg-white shadow-sm"
             }`}>
               <Search size={16} className="text-slate-400 shrink-0" />
               <input
@@ -1590,13 +1579,13 @@ export default function MerchandiseClient({
             {/* Filter toggle button */}
             <button
               onClick={() => setIsFilterOpen(!isFilterOpen)}
-              className={`relative flex h-10 w-10 sm:h-11 sm:w-auto sm:px-4 shrink-0 items-center justify-center gap-2 rounded-2xl border transition-all duration-200 ${
+              className={`relative flex h-10 w-10 sm:h-11 sm:w-auto sm:px-4 shrink-0 items-center justify-center gap-2 rounded-[var(--ui-radius-control)] border transition-all duration-200 ${
                 isFilterOpen
                   ? isDarkMode
                     ? "border-indigo-500/50 bg-indigo-950/40 text-indigo-400"
                     : "border-indigo-200 bg-indigo-50 text-indigo-700"
-                  : isDarkMode
-                    ? "border-slate-800 bg-[#0d1424] text-slate-400 hover:border-slate-700 hover:text-slate-300"
+                : isDarkMode
+                    ? "border-slate-800 bg-slate-900 text-slate-400 hover:border-slate-700 hover:text-slate-300"
                     : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-800 shadow-sm"
               }`}
             >
@@ -1612,7 +1601,7 @@ export default function MerchandiseClient({
             {/* Cart button */}
             <button
               onClick={() => setIsCartOpen(true)}
-              className="relative flex h-10 w-10 sm:h-11 sm:w-auto sm:px-5 shrink-0 items-center justify-center gap-2 rounded-2xl bg-indigo-600 text-white shadow-md shadow-indigo-500/20 transition hover:bg-indigo-700 active:scale-95"
+              className="ui-button ui-button-primary relative flex h-10 w-10 sm:h-11 sm:w-auto sm:px-5 shrink-0 items-center justify-center gap-2 text-white active:scale-95"
             >
               <ShoppingBag size={16} />
               <span className="hidden sm:inline text-xs font-extrabold">Cart</span>
@@ -1634,7 +1623,7 @@ export default function MerchandiseClient({
                 transition={{ duration: 0.2, ease: "easeInOut" }}
                 className="overflow-hidden"
               >
-                <div className={`mb-6 rounded-2xl border p-4 sm:p-5 space-y-5 transition-colors duration-300 ${
+                <div className={`ui-panel mb-6 rounded-[var(--ui-radius-card)] p-4 sm:p-5 space-y-5 transition-colors duration-300 ${
                   isDarkMode
                     ? "border-slate-800 bg-slate-900/40"
                     : "border-slate-200 bg-white shadow-sm"
@@ -1758,7 +1747,7 @@ export default function MerchandiseClient({
           
           
           {/* Results count info */}
-          <p className={`mb-4 text-xs font-semibold ${isDarkMode ? "text-slate-550" : "text-slate-450"}`}>
+          <p className={`mb-4 text-xs font-semibold ${isDarkMode ? "text-slate-400" : "text-slate-500"}`}>
             {filteredAndSorted.length} product{filteredAndSorted.length !== 1 ? "s" : ""} found
           </p>
 
@@ -1770,7 +1759,7 @@ export default function MerchandiseClient({
               <p className="text-xs text-slate-400 mt-1">Try tweaking your search or browse options.</p>
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3">
+            <div className="grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-3">
               {filteredAndSorted.map((product) => {
                 const price = parseRupees(product.minPrice);
                 const isAvailable = product.availableForSale;
@@ -1779,10 +1768,10 @@ export default function MerchandiseClient({
                   <div
                     key={product.id}
                     onClick={() => setOpenProduct(product)}
-                    className={`group flex flex-col justify-between rounded-2xl sm:rounded-3xl border overflow-hidden transition-all duration-300 hover:scale-[1.03] hover:shadow-xl hover:border-slate-300 dark:hover:border-slate-700 cursor-pointer ${
+                    className={`ui-card-hover group flex cursor-pointer flex-col justify-between overflow-hidden rounded-[var(--ui-radius-card)] border transition-all duration-200 ${
                       isDarkMode
                         ? "border-slate-850 bg-slate-900/30 text-slate-100 hover:bg-slate-900/50"
-                        : "border-slate-200/60 bg-white text-slate-900 hover:border-indigo-100 hover:shadow-md shadow-sm"
+                        : "border-slate-200 bg-white text-slate-900 shadow-sm"
                     }`}
                   >
                     <div>
@@ -1830,7 +1819,7 @@ export default function MerchandiseClient({
 
                       {/* Info Details */}
                       <div className="px-3 sm:px-4 pt-3 pb-3 sm:pb-4 space-y-1.5">
-                        <h3 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-slate-100 group-hover:text-indigo-650 dark:group-hover:text-indigo-400 transition-colors duration-200 line-clamp-2 min-h-[36px] sm:min-h-[44px]">
+                        <h3 className="text-sm font-bold leading-snug text-slate-900 transition-colors duration-200 group-hover:text-indigo-600 dark:text-slate-100 sm:text-base line-clamp-2 min-h-[36px] sm:min-h-[44px]">
                           {product.title}
                         </h3>
 
@@ -1868,7 +1857,7 @@ export default function MerchandiseClient({
                     <div className="hidden sm:block mt-5 pt-3.5 mx-3 sm:mx-4 mb-3 sm:mb-4 border-t border-slate-100 dark:border-slate-850/60">
                       <button
                         type="button"
-                        className="w-full inline-flex items-center justify-center gap-1 rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-indigo-700 active:scale-95 shadow-sm"
+                        className="ui-button ui-button-primary w-full inline-flex items-center justify-center gap-1 px-4 py-2.5 text-xs font-bold active:scale-95"
                       >
                         <span>Select Size & Customize</span>
                         <ChevronRight size={13} />

@@ -44,6 +44,12 @@ export async function PATCH(req: NextRequest) {
 
     const formData = await req.formData();
     const file = formData.get("logo") as File | null;
+
+    const editableFields = ["clubName", "contactName", "contactPhone", "website", "instagramHandle", "description"] as const;
+    editableFields.forEach((field) => {
+      const value = formData.get(field);
+      if (typeof value === "string") account[field] = value.trim() as never;
+    });
     
     if (file) {
       if (account.logo?.public_id) {
@@ -52,8 +58,9 @@ export async function PATCH(req: NextRequest) {
       const buffer = Buffer.from(await file.arrayBuffer());
       const result = await uploadToCloudinary(buffer, { folder: "iiitians/discuss-logos" });
       account.logo = { public_id: result.public_id, url: result.secure_url };
-      await account.save();
     }
+
+    await account.save();
 
     // Make sure we don't return password
     const updatedAccount = await DiscussAccount.findById(accountId).select("-password");
