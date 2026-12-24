@@ -89,6 +89,15 @@ You will need Node.js 20.9 or later and npm.
 5. Write clear commit messages, for example `fix: prevent duplicate alumni submissions` or `docs: update setup instructions`.
 6. Open a pull request against `main`, fill in the PR template completely, and link the related issue.
 
+## Labels & Triage
+
+Suitable labels are applied automatically to issues and pull requests:
+
+- **Issues** created from the Bug report or Feature request templates automatically receive `bug` or `enhancement` along with `needs triage`.
+- **Pull requests** are automatically labelled based on changed file paths (`.github/labeler.yml`) and title prefixes (e.g., `fix:`, `feat:`, `docs:`, `chore(deps):`, `chore(ci):`, or keywords like `seo` and `security`).
+- **Dependabot PRs** automatically receive `dependencies` (and `ci` for GitHub Actions updates).
+- Using clear prefixes in your PR and issue titles helps keep triage accurate. Maintainers will update or add labels such as `in progress`, `blocked`, `good first issue`, or `help wanted` during review.
+
 ## Review Process
 
 - A maintainer will review your PR and may request changes. Address feedback with new commits on the same branch; do not open a new PR for the same change.
