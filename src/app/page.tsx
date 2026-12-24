@@ -25,8 +25,8 @@ export default function HomePage() {
     "@context": "https://schema.org",
     "@type": "Organization",
     name: "IIITians Network",
-    url: "https://iiitiansnetwork.in",
-    logo: "https://iiitiansnetwork.in/favicon-32x32.png",
+    url: "https://www.iiitiansnetwork.in",
+    logo: "https://www.iiitiansnetwork.in/favicon-32x32.png",
     description:
       "An autonomous student-led community connecting all 31 Indian Institutes of Information Technology (IIITs) across India.",
     sameAs: [
@@ -41,10 +41,10 @@ export default function HomePage() {
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: "IIITians Network Connect",
-    url: "https://iiitiansnetwork.in",
+    url: "https://www.iiitiansnetwork.in",
     potentialAction: {
       "@type": "SearchAction",
-      target: "https://iiitiansnetwork.in/colleges?search={search_term_string}",
+      target: "https://www.iiitiansnetwork.in/colleges?search={search_term_string}",
       "query-input": "required name=search_term_string",
     },
   };

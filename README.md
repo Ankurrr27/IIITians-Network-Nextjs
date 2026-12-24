@@ -3,7 +3,7 @@
 <h1 align="center">IIITIANS NETWORK</h1>
 
 <p align="center">
-  <a href="https://iiitiansnetwork.in"><img src="https://img.shields.io/badge/Website-iiitiansnetwork.in-06b6d4?style=flat-square&logo=googlechrome&logoColor=white" alt="Website" /></a>
+  <a href="https://www.iiitiansnetwork.in"><img src="https://img.shields.io/badge/Website-iiitiansnetwork.in-06b6d4?style=flat-square&logo=googlechrome&logoColor=white" alt="Website" /></a>
   <a href="https://github.com/IIITiansNetwork-Developers/IIITians-Network-Nextjs/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/IIITiansNetwork-Developers/IIITians-Network-Nextjs/ci.yml?branch=main&style=flat-square&label=CI" alt="CI" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="License: MIT" /></a>
   <img src="https://img.shields.io/badge/Maintained_by-IIITians_Network_Team-06b6d4?style=flat-square" alt="Owned and maintained by the IIITians Network Team" />

@@ -268,7 +268,7 @@ export default function Footer({
               <SocialLink href="mailto:iiitiansnetwork@gmail.com" color="#6366f1" label="Email">
                 <Mail size={17} />
               </SocialLink>
-              <SocialLink href="https://iiitiansnetwork.in" color="#10b981" label="Website">
+              <SocialLink href="https://www.iiitiansnetwork.in" color="#10b981" label="Website">
                 <Globe size={17} />
               </SocialLink>
             </div>
