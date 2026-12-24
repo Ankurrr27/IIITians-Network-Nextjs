@@ -8,7 +8,7 @@ import SplashProvider from "@/components/SplashProvider";
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://iiitiansnetwork.in"),
+  metadataBase: new URL("https://www.iiitiansnetwork.in"),
   title: { default: "IIITians Network Connect", template: "%s | IIITians Network" },
   description:
     "A student-led community connecting IIIT students, alumni, and aspirants across India through data, collaboration, and shared opportunities.",
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
     "colleges"
   ],
   alternates: {
-    canonical: "https://iiitiansnetwork.in",
+    canonical: "https://www.iiitiansnetwork.in",
   },
   openGraph: {
     siteName: "IIITians Network Connect",

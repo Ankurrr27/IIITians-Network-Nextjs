@@ -13,12 +13,12 @@ export const metadata: Metadata = {
     "tech jobs"
   ],
   alternates: {
-    canonical: "https://iiitiansnetwork.in/opportunities",
+    canonical: "https://www.iiitiansnetwork.in/opportunities",
   },
   openGraph: {
     title: "IIIT Internships & Opportunities | IIITians Network",
     description: "Discover verified internships, research roles, and startup positions across the IIIT network. Apply today with your IIIT email.",
-    url: "https://iiitiansnetwork.in/opportunities",
+    url: "https://www.iiitiansnetwork.in/opportunities",
     type: "website",
   },
 };
@@ -32,13 +32,13 @@ export default function OpportunitiesLayout({ children }: { children: React.Reac
         "@type": "ListItem",
         "position": 1,
         "name": "Home",
-        "item": "https://iiitiansnetwork.in"
+        "item": "https://www.iiitiansnetwork.in"
       },
       {
         "@type": "ListItem",
         "position": 2,
         "name": "Opportunities",
-        "item": "https://iiitiansnetwork.in/opportunities"
+        "item": "https://www.iiitiansnetwork.in/opportunities"
       }
     ]
   };
