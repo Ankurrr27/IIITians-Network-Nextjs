@@ -3,16 +3,21 @@
 
 import { useCallback, useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import Script from "next/script";
 import { useParams, useRouter } from "next/navigation";
 import {
+  ArrowUp,
   BadgeCheck,
   ExternalLink,
+  Eye,
   ImagePlus,
   Instagram,
   Linkedin,
+  Link as LinkIcon,
   LogOut,
   Mail,
+  MessageCircle,
   Pencil,
   Save,
   ShieldCheck,
@@ -20,7 +25,7 @@ import {
   UserCircle,
 } from "lucide-react";
 import api from "@/lib/apiClient";
-import type { IAlumni } from "@/types";
+import type { IAlumni, IDiscussPost } from "@/types";
 
 type GoogleCredentialResponse = { credential?: string };
 
@@ -180,11 +185,78 @@ function ProfileDetail({ label, value }: { label: string; value: string }) {
   );
 }
 
+function LegacyDiscussPostCard({ post, profile }: { post: IDiscussPost; profile: IAlumni }) {
+  const [expanded, setExpanded] = useState(false);
+  const images = [
+    ...(post.banner?.url ? [post.banner] : []),
+    ...(post.photos || []),
+  ].filter((image, index, list) => image?.url && list.findIndex((item) => item?.url === image.url) === index);
+  const coverUrl = images[0]?.url;
+  const date = post.createdAt
+    ? new Date(post.createdAt).toLocaleDateString("en-IN", { month: "short", day: "numeric" })
+    : "Recent";
+
+  return (
+    <article className="border-b border-slate-200 py-4 last:border-b-0 sm:py-5">
+      <div className="flex items-start gap-3 sm:gap-4">
+        <div className="shrink-0 pt-1">
+          {profile.photo?.url ? (
+            <Image src={profile.photo.url} alt={profile.name} width={40} height={40} unoptimized className="h-9 w-9 rounded-full object-cover sm:h-10 sm:w-10" />
+          ) : (
+            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-950 text-xs font-bold text-white sm:h-10 sm:w-10">{profile.name?.[0] || "?"}</div>
+          )}
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="text-base font-black leading-snug text-slate-950 sm:text-lg">{post.clubName || profile.name}</p>
+          <p className="mt-1 text-sm font-semibold text-slate-600">{post.collegeName || profile.iiit}</p>
+          <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500 sm:text-sm">
+            <span>{date}</span>
+            <span>•</span>
+            <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[9px] font-black uppercase tracking-wide text-emerald-700">Approved</span>
+            <span className="font-semibold uppercase tracking-wider text-slate-400">{post.type}</span>
+          </div>
+          <h3 className="mt-3 text-base font-bold leading-snug text-slate-950 sm:text-lg">{post.title}</h3>
+          <p className={`mt-2 text-sm leading-relaxed text-slate-600 sm:text-base ${expanded ? "" : "line-clamp-3"}`}>
+            {post.description.split(/(\[.*?\]\(.*?\))/g).map((part, index) => {
+              const match = part.match(/\[(.*?)\]\((.*?)\)/);
+              return match ? (
+                <a key={index} href={match[2]} target="_blank" rel="noreferrer" className="font-bold text-indigo-600 hover:underline">{match[1]}</a>
+              ) : <span key={index}>{part}</span>;
+            })}
+          </p>
+          {post.description.length > 180 && (
+            <button onClick={() => setExpanded((value) => !value)} className="mt-1 text-xs font-bold text-indigo-600 hover:underline">
+              {expanded ? "Show less" : "See more"}
+            </button>
+          )}
+          {coverUrl && (
+            <a href={coverUrl} target="_blank" rel="noreferrer" className="mt-3 block w-full overflow-hidden rounded-xl bg-slate-100">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={coverUrl} alt={post.title} className="h-auto max-h-[28rem] w-full object-contain" />
+            </a>
+          )}
+          <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-slate-500 sm:text-sm">
+            <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5"><ArrowUp className="h-3.5 w-3.5" /> {post.upvotes || 0}</span>
+            <span className="inline-flex items-center gap-1"><Eye className="h-3.5 w-3.5" /> {(post.views || 0).toLocaleString("en-IN")}</span>
+            {post.actionLink && (
+              <a href={post.actionLink} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-full bg-slate-950 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-slate-800">
+                Open link <LinkIcon className="h-3 w-3" />
+              </a>
+            )}
+          </div>
+        </div>
+      </div>
+    </article>
+  );
+}
+
 export default function LegacyProfilePage() {
   const router = useRouter();
   const params = useParams<{ emailid?: string }>();
   const profileSlug = typeof params?.emailid === "string" ? params.emailid : "";
   const [profile, setProfile] = useState<IAlumni | null>(null);
+  const [discussPosts, setDiscussPosts] = useState<IDiscussPost[]>([]);
+  const [hasClubAccount, setHasClubAccount] = useState(false);
   const [canEditProfile, setCanEditProfile] = useState(false);
   const [form, setForm] = useState<ProfileForm>(emptyForm);
   const [isEditing, setIsEditing] = useState(false);
@@ -217,7 +289,7 @@ export default function LegacyProfilePage() {
       setPhotoFile(null);
       setIsEditing(false);
       updateNavbarPhoto(response.data.profile.photo?.url);
-      router.replace(`/legacy/profile/${encodeURIComponent(response.data.profile.email.split("@")[0])}`);
+      router.replace(`/profile/${encodeURIComponent(response.data.profile.email.split("@")[0])}`);
     } catch (error: unknown) {
       setAuthError(getErrorMessage(error, "Could not sign in with Google."));
     } finally {
@@ -327,6 +399,46 @@ export default function LegacyProfilePage() {
       active = false;
     };
   }, [profileSlug]);
+
+  useEffect(() => {
+    if (!profile?.email) {
+      setDiscussPosts([]);
+      return;
+    }
+
+    let active = true;
+    api.get<IDiscussPost[]>("/discuss", { params: { email: profile.email } })
+      .then((response) => {
+        if (active) setDiscussPosts(response.data || []);
+      })
+      .catch(() => {
+        if (active) setDiscussPosts([]);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [profile?.email]);
+
+  useEffect(() => {
+    if (!profile?.email) {
+      setHasClubAccount(false);
+      return;
+    }
+
+    let active = true;
+    api.get<{ exists: boolean }>("/discuss-accounts/public", { params: { email: profile.email } })
+      .then((response) => {
+        if (active) setHasClubAccount(Boolean(response.data?.exists));
+      })
+      .catch(() => {
+        if (active) setHasClubAccount(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [profile?.email]);
 
   const handleFieldChange = (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setForm((current) => ({ ...current, [event.target.name]: event.target.value }));
@@ -535,6 +647,14 @@ export default function LegacyProfilePage() {
                 </div>
               </div>
               <div className="flex w-full flex-row gap-2 sm:w-auto">
+                {hasClubAccount && (
+                  <Link
+                    href={`/club/${encodeURIComponent(profile.email.split("@")[0])}`}
+                    className="ui-button ui-button-ghost inline-flex min-h-10 min-w-0 flex-1 items-center justify-center gap-1 whitespace-nowrap px-2 text-[11px] font-bold sm:flex-none sm:gap-2 sm:px-4 sm:text-xs"
+                  >
+                    Discuss profile
+                  </Link>
+                )}
                 {canEditProfile && (
                 <button
                   type="button"
@@ -545,13 +665,13 @@ export default function LegacyProfilePage() {
                     setSaveMessage("");
                     setIsEditing(true);
                   }}
-                  className="ui-button ui-button-primary inline-flex min-h-10 flex-1 items-center justify-center gap-2 px-3 text-xs font-bold sm:flex-none sm:px-4"
+                  className="ui-button ui-button-primary inline-flex min-h-10 min-w-0 flex-1 items-center justify-center gap-1 whitespace-nowrap px-2 text-[11px] font-bold sm:flex-none sm:gap-2 sm:px-4 sm:text-xs"
                 >
                   <Pencil className="h-4 w-4" />
                   Edit profile
                 </button>
                 )}
-                <button type="button" onClick={logout} className="ui-button ui-button-ghost inline-flex min-h-10 flex-1 items-center justify-center gap-2 px-3 text-xs sm:flex-none">
+                <button type="button" onClick={logout} className="ui-button ui-button-ghost inline-flex min-h-10 min-w-0 flex-1 items-center justify-center gap-1 whitespace-nowrap px-2 text-[11px] sm:flex-none sm:gap-2 sm:text-xs">
                   <LogOut className="h-4 w-4" />
                   Sign out
                 </button>
@@ -669,6 +789,26 @@ export default function LegacyProfilePage() {
                   </div>
                 </section>
               )}
+
+              <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 lg:col-span-2 order-6">
+                <div className="flex items-center justify-between gap-3 border-b border-slate-100 pb-3">
+                  <div>
+                    <h2 className="flex items-center gap-2 text-sm font-extrabold text-slate-900">
+                      <MessageCircle className="h-4 w-4 text-indigo-600" />
+                      Discuss posts
+                    </h2>
+                    <p className="mt-1 text-xs leading-5 text-slate-500">Approved posts connected to this Legacy profile email.</p>
+                  </div>
+                  {discussPosts.length > 0 && <span className="rounded-full bg-indigo-50 px-2.5 py-1 text-[10px] font-black text-indigo-700">{discussPosts.length}</span>}
+                </div>
+                <div className="mt-1">
+                  {discussPosts.length > 0 ? discussPosts.map((post) => (
+                    <LegacyDiscussPostCard key={post._id} post={post} profile={profile} />
+                  )) : (
+                    <p className="py-6 text-sm font-semibold text-slate-500">No approved Discuss posts are connected to this email yet.</p>
+                  )}
+                </div>
+              </section>
             </div>
           </section>
         )}

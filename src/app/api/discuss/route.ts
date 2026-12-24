@@ -54,8 +54,16 @@ export async function GET(req: NextRequest) {
     await connectDB();
     const url = req.nextUrl;
     const status = url.searchParams.get("status");
+    const email = url.searchParams.get("email")?.trim().toLowerCase();
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const query: any = status ? { status } : { status: "approved" };
+    if (email) {
+      const matchingAccount = await DiscussAccount.findOne({ email }).select("_id").lean();
+      query.$or = [
+        { contactEmail: email },
+        ...(matchingAccount ? [{ account: matchingAccount._id }] : []),
+      ];
+    }
     const posts = await Discuss.find(query).sort({ isPinned: -1, createdAt: -1 }).populate("account", "logo clubName collegeName");
     return NextResponse.json(posts, { headers: { "Cache-Control": "no-store, max-age=0" } });
   } catch (err: unknown) {

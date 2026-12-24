@@ -21,7 +21,7 @@ export default async function EventsPage() {
   let events: unknown[] = [];
   try {
     await connectDB();
-    events = await Event.find().sort({ date: -1 }).lean();
+    events = await Event.find({ $or: [{ status: "approved" }, { status: { $exists: false } }] }).sort({ date: -1 }).lean();
   } catch (error) {
     console.error("Failed to fetch events from DB:", error);
   }

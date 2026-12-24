@@ -140,8 +140,8 @@ export default function CollegesClient({
         <PageHeader
           title={
             <span className="ui-heading-row">
-              <span>Colleges Across The</span>
-              <span className="ui-title-accent">IIITians Network</span>
+              <span>IIITs Across</span>
+              <span className="ui-title-accent">India</span>
             </span>
           }
           description="Discover all Indian Institutes of Information Technology. Find campuses, clubs, and people across the nation."

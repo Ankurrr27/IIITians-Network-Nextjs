@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { isAxiosError } from "axios";
 import { Upload, X } from "lucide-react";
 import api from "@/lib/apiClient";
-import type { IEvent, ICollege } from "@/types";
+import type { IAlumni, IDiscussAccount, IEvent, ICollege } from "@/types";
 
 export interface EventFormState {
   title: string;
@@ -26,12 +26,16 @@ interface AddEventFormProps {
   editingEvent: IEvent | null;
   onSuccess: (data: IEvent) => void;
   onCancel: () => void;
+  legacyProfile?: IAlumni;
+  discussAccount?: IDiscussAccount;
 }
 
 export default function AddEventForm({
   editingEvent,
   onSuccess,
   onCancel,
+  legacyProfile,
+  discussAccount,
 }: AddEventFormProps) {
   const [collegeOptions, setCollegeOptions] = useState<string[]>([]);
   const [form, setForm] = useState<EventFormState>(() =>
@@ -44,7 +48,19 @@ export default function AddEventForm({
           clubName: editingEvent.clubName || "",
           link: editingEvent.link || "",
         }
-      : EMPTY_FORM
+      : discussAccount
+        ? {
+            ...EMPTY_FORM,
+            collegeName: discussAccount.collegeName || "",
+            clubName: discussAccount.clubName || "",
+          }
+        : legacyProfile
+        ? {
+            ...EMPTY_FORM,
+            collegeName: legacyProfile.iiit || "",
+            clubName: legacyProfile.name || "",
+          }
+        : EMPTY_FORM
   );
   const [banner, setBanner] = useState<File | null>(null);
   const [preview, setPreview] = useState(editingEvent?.banner?.url || "");
@@ -90,12 +106,20 @@ export default function AddEventForm({
     }
 
     try {
+      const authToken = legacyProfile
+        ? localStorage.getItem("legacyProfileToken")
+        : discussAccount
+          ? localStorage.getItem("discussToken")
+          : "";
+      const requestConfig = authToken
+        ? { headers: { Authorization: `Bearer ${authToken}`, "Content-Type": "multipart/form-data" } }
+        : { headers: { "Content-Type": "multipart/form-data" } };
       const res = editingEvent
         ? await api.patch(`/events/${editingEvent._id}`, data, {
             headers: { "Content-Type": "multipart/form-data" },
           })
         : await api.post("/events", data, {
-            headers: { "Content-Type": "multipart/form-data" },
+            ...requestConfig,
           });
 
       onSuccess(res.data);
@@ -119,7 +143,7 @@ export default function AddEventForm({
     >
       <div className="flex items-center justify-between border-b border-slate-200 pb-2">
         <h3 id="event-form-title" className="text-lg font-semibold text-slate-900">
-          {editingEvent ? "Edit Event" : "Create Event"}
+          {editingEvent ? "Edit Event" : legacyProfile || discussAccount ? "Submit Event for Approval" : "Create Event"}
         </h3>
         <button
           type="button"
@@ -129,6 +153,12 @@ export default function AddEventForm({
           <X size={16} />
         </button>
       </div>
+
+      {(legacyProfile || discussAccount) && !editingEvent && (
+        <p className="rounded-xl border border-indigo-100 bg-indigo-50 px-3 py-2 text-xs font-medium leading-5 text-indigo-700">
+          You are submitting as <span className="font-bold">{legacyProfile?.name || discussAccount?.clubName}</span>. Your event will appear publicly after admin approval.
+        </p>
+      )}
 
       {/* Basic Grid */}
       <div className="grid md:grid-cols-2 gap-4">
@@ -258,7 +288,7 @@ export default function AddEventForm({
           disabled={loading}
           className="inline-flex items-center justify-center rounded-md bg-indigo-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-60"
         >
-          {loading ? "Saving Event..." : "Save Event Details"}
+          {loading ? "Submitting Event..." : legacyProfile || discussAccount ? "Submit for Approval" : "Save Event Details"}
         </button>
         <button
           type="button"

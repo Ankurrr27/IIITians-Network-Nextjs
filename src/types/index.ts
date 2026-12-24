@@ -57,6 +57,9 @@ export interface IEvent {
   isPublished?: boolean;
   banner?: CloudinaryAsset;
   sourceDiscussPostId?: string | null;
+  status?: "pending" | "approved" | "rejected";
+  submittedByEmail?: string;
+  submittedByName?: string;
   createdAt?: string;
   updatedAt?: string;
 }
