@@ -12,12 +12,12 @@ export const metadata: Metadata = {
     "list of IIITs"
   ],
   alternates: {
-    canonical: "https://iiitiansnetwork.in/colleges",
+    canonical: "https://www.iiitiansnetwork.in/colleges",
   },
   openGraph: {
     title: "IIIT Directory & Campus Hubs | IIITians Network",
     description: "Search, compare, and explore fests, clubs, and student hubs across all 31 IIITs.",
-    url: "https://iiitiansnetwork.in/colleges",
+    url: "https://www.iiitiansnetwork.in/colleges",
     type: "website",
   },
 };
@@ -31,13 +31,13 @@ export default function CollegesLayout({ children }: { children: React.ReactNode
         "@type": "ListItem",
         "position": 1,
         "name": "Home",
-        "item": "https://iiitiansnetwork.in"
+        "item": "https://www.iiitiansnetwork.in"
       },
       {
         "@type": "ListItem",
         "position": 2,
         "name": "Colleges",
-        "item": "https://iiitiansnetwork.in/colleges"
+        "item": "https://www.iiitiansnetwork.in/colleges"
       }
     ]
   };

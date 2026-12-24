@@ -4,7 +4,7 @@ import tailwindcss from "@tailwindcss/postcss";
 const config: Config = {
   title: "IIITians Network Docs",
   tagline: "How the network works, feature by feature",
-  url: "https://iiitiansnetwork.in",
+  url: "https://www.iiitiansnetwork.in",
   baseUrl: "/docs/",
   onBrokenLinks: "throw",
   markdown: {
