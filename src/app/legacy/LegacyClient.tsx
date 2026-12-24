@@ -1062,12 +1062,12 @@ function LegacyEntryCard({
       onClick={(event) => {
         const target = event.target as HTMLElement;
         if (target.closest("a, button")) return;
-        router.push(`/legacy/profile/${encodeURIComponent(entry.email.split("@")[0])}`);
+        router.push(`/profile/${encodeURIComponent(entry.email.split("@")[0])}`);
       }}
       onKeyDown={(event) => {
         if (event.key === "Enter" || event.key === " ") {
           event.preventDefault();
-          router.push(`/legacy/profile/${encodeURIComponent(entry.email.split("@")[0])}`);
+          router.push(`/profile/${encodeURIComponent(entry.email.split("@")[0])}`);
         }
       }}
       className={`group relative cursor-pointer overflow-hidden rounded-xl border transition-all duration-300 md:hover:-translate-y-0.5 md:hover:border-slate-300 md:hover:shadow-[0_12px_28px_rgba(15,23,42,0.08)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 md:rounded-[1.25rem] ${
@@ -1095,7 +1095,7 @@ function LegacyEntryCard({
           )}
 
           <Link
-            href={`/legacy/profile/${encodeURIComponent(entry.email.split("@")[0])}`}
+                  href={`/profile/${encodeURIComponent(entry.email.split("@")[0])}`}
             aria-label={`Open full profile of ${entry.name}`}
             className="absolute right-4 top-4 z-30 inline-flex items-center gap-0 overflow-hidden rounded-full border border-white/25 bg-slate-950/75 text-white shadow-lg backdrop-blur transition-all duration-300 hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 sm:opacity-70 sm:group-hover:opacity-100"
           >

@@ -55,6 +55,7 @@ export async function GET(req: NextRequest) {
     await connectDB();
     const url = req.nextUrl;
     const search = url.searchParams.get("search") || "";
+    const email = url.searchParams.get("email") || "";
     const rawGeneration = url.searchParams.get("generation") || "";
     const rawIiit = url.searchParams.get("iiit") || "";
     const generation = rawGeneration.trim() ? normalizeGeneration(rawGeneration.trim()) : "";
@@ -75,6 +76,7 @@ export async function GET(req: NextRequest) {
     if (iiit.trim()) query.$and.push({ iiit: new RegExp(escapeRegex(iiit.trim()), "i") });
     if (legacyType.trim()) query.$and.push({ legacyType: legacyType.trim() });
     if (networkPost.trim()) query.$and.push({ networkPost: new RegExp(escapeRegex(networkPost.trim()), "i") });
+    if (email.trim()) query.$and.push({ email: email.trim().toLowerCase() });
     if (professionalStatus.trim() === "working") query.$and.push({ $or: [{ currentCompany: { $exists: true, $nin: ["", null] } }, { currentRole: { $exists: true, $nin: ["", null] } }] });
     if (professionalStatus.trim() === "open") query.$and.push({ $and: [{ $or: [{ currentCompany: { $exists: false } }, { currentCompany: "" }, { currentCompany: null }] }, { $or: [{ currentRole: { $exists: false } }, { currentRole: "" }, { currentRole: null }] }] });
     if (search.trim()) {

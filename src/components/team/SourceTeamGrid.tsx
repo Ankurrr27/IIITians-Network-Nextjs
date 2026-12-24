@@ -218,7 +218,7 @@ function ExecCard({ member }: { member: SocialMember }) {
                     ) : null
                   )}
                 </div>
-                 <Link href={`/legacy/profile/${encodeURIComponent(member.email.split("@")[0])}`} className="text-xs font-bold text-indigo-600 hover:text-indigo-700">
+                 <Link href={`/profile/${encodeURIComponent(member.email.split("@")[0])}`} className="text-xs font-bold text-indigo-600 hover:text-indigo-700">
                   See Profile &rarr;
                 </Link>
               </div>
@@ -266,7 +266,7 @@ function ExecCard({ member }: { member: SocialMember }) {
                 ) : null
               )}
             </div>
-             <Link href={`/legacy/profile/${encodeURIComponent(member.email.split("@")[0])}`} className="text-xs font-bold text-indigo-600 hover:text-indigo-700">
+             <Link href={`/profile/${encodeURIComponent(member.email.split("@")[0])}`} className="text-xs font-bold text-indigo-600 hover:text-indigo-700">
               See Profile &rarr;
             </Link>
           </div>
@@ -326,14 +326,14 @@ function LeadCard({ member }: { member: SocialMember }) {
 
         {/* Mobile Profile Link */}
         <div className="mt-2.5 border-t border-slate-100 pt-2.5 sm:hidden">
-           <Link href={`/legacy/profile/${encodeURIComponent(member.email.split("@")[0])}`} className="text-[10px] font-bold text-indigo-600 hover:text-indigo-700">
+           <Link href={`/profile/${encodeURIComponent(member.email.split("@")[0])}`} className="text-[10px] font-bold text-indigo-600 hover:text-indigo-700">
             See Profile &rarr;
           </Link>
         </div>
 
         {/* Desktop Profile Link */}
         <div className="hidden sm:block mt-3 border-t border-slate-100 pt-3 text-right">
-           <Link href={`/legacy/profile/${encodeURIComponent(member.email.split("@")[0])}`} className="text-xs font-bold text-indigo-600 hover:text-indigo-700">
+           <Link href={`/profile/${encodeURIComponent(member.email.split("@")[0])}`} className="text-xs font-bold text-indigo-600 hover:text-indigo-700">
             See Profile &rarr;
           </Link>
         </div>
@@ -401,7 +401,7 @@ function MemberCard({ member }: { member: SocialMember }) {
         </div>
 
         <div className="mt-2.5 border-t border-slate-100 pt-2.5">
-           <Link href={`/legacy/profile/${encodeURIComponent(member.email.split("@")[0])}`} className="text-[10px] font-bold text-indigo-600 hover:text-indigo-700">
+           <Link href={`/profile/${encodeURIComponent(member.email.split("@")[0])}`} className="text-[10px] font-bold text-indigo-600 hover:text-indigo-700">
             See Profile &rarr;
           </Link>
         </div>

@@ -150,7 +150,7 @@ export default function SiteHeader({
   };
 
   const profileHref = profileEmail
-    ? `/legacy/profile/${encodeURIComponent(profileEmail.split("@")[0])}`
+    ? `/profile/${encodeURIComponent(profileEmail.split("@")[0])}`
     : "/legacy/profile";
 
   const headerClass = [

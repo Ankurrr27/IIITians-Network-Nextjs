@@ -175,7 +175,7 @@ function PlacementPageClient() {
       <div className="pointer-events-none absolute inset-0 opacity-60 [background-image:radial-gradient(circle_at_20%_20%,rgba(59,130,246,0.16),transparent_0_22%),radial-gradient(circle_at_80%_18%,rgba(125,211,252,0.18),transparent_0_20%),radial-gradient(circle_at_72%_72%,rgba(96,165,250,0.12),transparent_0_24%)]" />
 
       <div className="ui-page-shell relative z-10 w-full min-w-0 space-y-7 pb-10 sm:space-y-9 sm:pb-14">
-        <header className="border-b border-slate-200/80 pb-7 pt-1 sm:pb-9">
+        <header className="pb-7 pt-1 sm:pb-9">
           <div className="relative min-w-0 w-full max-w-3xl pr-3 sm:pr-0">
             <div className="flex min-h-11 min-w-0 items-center gap-2 rounded-xl border border-slate-300 bg-white px-3 shadow-sm transition focus-within:border-indigo-400 focus-within:ring-4 focus-within:ring-indigo-100/70">
                 <Search size={16} className="shrink-0 text-slate-400" />
