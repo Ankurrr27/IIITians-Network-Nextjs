@@ -188,6 +188,7 @@ export interface IDiscussAccount {
   contactPhone?: string;
   website?: string;
   instagramHandle?: string;
+  description?: string;
   email: string;
   role: "club_member" | "club_manager" | "publisher";
   isAuthorized: boolean;

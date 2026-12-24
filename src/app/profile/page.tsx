@@ -3,17 +3,20 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useParams } from "next/navigation";
 import {
   ArrowUp,
   BadgeCheck,
   CalendarPlus,
-  ChevronDown,
   Eye,
   LogIn,
   Link as LinkIcon,
   LogOut,
-  Mail,
   MessageCircle,
+  MoreHorizontal,
+  Pencil,
+  Save,
+  X,
   UserCircle,
   UserPlus,
 } from "lucide-react";
@@ -21,14 +24,16 @@ import api from "@/lib/apiClient";
 import AddEventForm from "@/components/events/AddEventForm";
 import type { IDiscussAccount, IDiscussPost } from "@/types";
 
-function ProfilePostCard({ post, account }: { post: IDiscussPost; account: IDiscussAccount }) {
+function ProfilePostCard({ post, account, canEdit, onEditAccount }: { post: IDiscussPost; account: IDiscussAccount; canEdit: boolean; onEditAccount: () => void }) {
   const [expanded, setExpanded] = useState(false);
+  const [showActions, setShowActions] = useState(false);
   const [promoting, setPromoting] = useState(false);
   const images = [
     ...(post.banner?.url ? [post.banner] : []),
     ...(post.photos || []),
   ].filter((image, index, list) => image?.url && list.findIndex((item) => item?.url === image.url) === index);
   const coverUrl = images[0]?.url;
+  const clubProfileHref = `/club/${encodeURIComponent(account.email.split("@")[0])}`;
   const date = post.createdAt
     ? new Date(post.createdAt).toLocaleDateString("en-IN", { month: "short", day: "numeric" })
     : "Recent";
@@ -53,20 +58,50 @@ function ProfilePostCard({ post, account }: { post: IDiscussPost; account: IDisc
   return (
     <article className="border-b border-slate-200 py-3 last:border-b-0 sm:py-4">
       <div className="flex items-start gap-3 sm:gap-4">
-        <div className="block shrink-0 pt-1">
+        <Link href={clubProfileHref} className="block shrink-0 rounded-full pt-1" aria-label={`Open ${account.clubName} profile`}>
           {account.logo?.url ? (
-            <img src={account.logo.url} alt={account.clubName} className="h-8 w-8 rounded-full object-cover sm:h-10 sm:w-10" />
+            <img src={account.logo.url} alt={account.clubName} className="h-8 w-8 rounded-full object-cover transition hover:ring-2 hover:ring-indigo-300 sm:h-10 sm:w-10" />
           ) : (
-            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-950 text-xs font-bold text-white sm:h-10 sm:w-10 sm:text-sm">
+            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-950 text-xs font-bold text-white transition hover:ring-2 hover:ring-indigo-300 sm:h-10 sm:w-10 sm:text-sm">
               {account.clubName?.[0] || "?"}
             </div>
           )}
-        </div>
+        </Link>
         <div className="min-w-0 flex-1">
-          <h3 className="text-base font-bold leading-snug text-slate-950 sm:text-lg lg:text-xl">{post.title}</h3>
+          <div className="flex items-start gap-2">
+            <h3 className="min-w-0 flex-1 text-base font-bold leading-snug text-slate-950 sm:text-lg lg:text-xl">{post.title}</h3>
+            {canEdit && <div className="relative shrink-0">
+              <button
+                type="button"
+                onClick={() => setShowActions((value) => !value)}
+                aria-label="More post actions"
+                aria-expanded={showActions}
+                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700"
+              >
+                <MoreHorizontal className="h-4 w-4" />
+              </button>
+              {showActions && (
+                <div className="absolute right-0 top-full z-20 mt-2 min-w-52 overflow-hidden rounded-xl border border-slate-200 bg-white p-1.5 text-left shadow-lg shadow-slate-900/10">
+                  <Link href="/discuss?clubAccount=true" onClick={() => setShowActions(false)} className="flex min-h-10 items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold leading-5 whitespace-nowrap text-slate-700 transition hover:bg-indigo-50 hover:text-indigo-700">
+                    <Pencil className="h-4 w-4 shrink-0" /> Edit
+                  </Link>
+                  <button type="button" onClick={() => { setShowActions(false); onEditAccount(); }} className="flex min-h-10 w-full items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold leading-5 whitespace-nowrap text-slate-700 transition hover:bg-indigo-50 hover:text-indigo-700">
+                    <UserCircle className="h-4 w-4 shrink-0" /> Edit account
+                  </button>
+                  {account.isAuthorized && (
+                    <button type="button" onClick={() => { setShowActions(false); void promoteToEvent(); }} disabled={promoting} className="flex min-h-10 w-full items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold leading-5 whitespace-nowrap text-indigo-700 transition hover:bg-indigo-50 disabled:opacity-60">
+                      <CalendarPlus className="h-4 w-4 shrink-0" /> {promoting ? "Submitting..." : "Promote to event"}
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>}
+          </div>
           <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-slate-500 sm:text-sm">
-            <span className="font-semibold text-slate-800">{account.clubName}</span>
-            {account.isAuthorized && <BadgeCheck className="h-3.5 w-3.5 fill-sky-500 text-white" />}
+            <Link href={clubProfileHref} className="inline-flex items-center gap-1 font-semibold text-slate-800 transition hover:text-indigo-600 hover:underline" aria-label={`Open ${account.clubName} profile`}>
+              {account.clubName}
+              {account.isAuthorized && <BadgeCheck className="h-3.5 w-3.5 fill-sky-500 text-white" />}
+            </Link>
             <span>•</span>
             <span>{account.collegeName}</span>
             <span>•</span>
@@ -86,10 +121,10 @@ function ProfilePostCard({ post, account }: { post: IDiscussPost; account: IDisc
             </button>
           )}
           {coverUrl && (
-            <a href={coverUrl} target="_blank" rel="noreferrer" className="mt-3 block w-full overflow-hidden rounded-xl bg-slate-100">
+            <div className="mt-3 block w-full overflow-hidden rounded-xl bg-slate-100">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={coverUrl} alt={post.title} className="h-auto max-h-[28rem] w-full object-contain" />
-            </a>
+            </div>
           )}
           <div className="mt-3 flex flex-nowrap items-center gap-2 overflow-hidden text-xs text-slate-500 sm:gap-3 sm:text-sm">
             <span className="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5"><ArrowUp className="h-3.5 w-3.5" /> {post.upvotes || 0}</span>
@@ -99,17 +134,6 @@ function ProfilePostCard({ post, account }: { post: IDiscussPost; account: IDisc
                 Open link <LinkIcon className="h-3 w-3" />
               </a>
             )}
-            {account.isAuthorized && (
-              <button
-                type="button"
-                onClick={promoteToEvent}
-                disabled={promoting}
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-bold whitespace-nowrap text-indigo-700 transition hover:bg-indigo-100 disabled:opacity-60"
-              >
-                <CalendarPlus className="h-3 w-3" />
-                {promoting ? "Submitting..." : "Promote to event"}
-              </button>
-            )}
           </div>
         </div>
       </div>
@@ -118,28 +142,47 @@ function ProfilePostCard({ post, account }: { post: IDiscussPost; account: IDisc
 }
 
 export default function ProfilePage() {
+  const params = useParams<{ slug?: string }>();
+  const publicSlug = params.slug ? decodeURIComponent(params.slug) : "";
+  const isPublicClub = Boolean(publicSlug);
   const [account, setAccount] = useState<IDiscussAccount | null>(null);
+  const [isOwner, setIsOwner] = useState(!isPublicClub);
   const [posts, setPosts] = useState<IDiscussPost[]>([]);
   const [hasLegacyProfile, setHasLegacyProfile] = useState(false);
   const [showEventForm, setShowEventForm] = useState(false);
-  const [showContact, setShowContact] = useState(() => typeof window !== "undefined" && window.matchMedia("(min-width: 640px)").matches);
-  const [showClubStatus, setShowClubStatus] = useState(() => typeof window !== "undefined" && window.matchMedia("(min-width: 640px)").matches);
+  const [showAccountEditor, setShowAccountEditor] = useState(false);
+  const [accountSaving, setAccountSaving] = useState(false);
+  const [accountError, setAccountError] = useState("");
+  const [accountForm, setAccountForm] = useState({ clubName: "", contactName: "", contactPhone: "", website: "", instagramHandle: "", description: "" });
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const token = localStorage.getItem("discussToken");
-    if (!token) {
+    if (!token && !isPublicClub) {
       setLoading(false);
       return;
     }
 
-    Promise.all([
-      api.get("/discuss-accounts/me", { headers: { Authorization: `Bearer ${token}` } }),
-      api.get("/discuss/mine", { headers: { Authorization: `Bearer ${token}` } }).catch(() => ({ data: [] })),
-    ])
+    const accountRequest = isPublicClub
+      ? api.get("/discuss-accounts/public/profile", { params: { handle: publicSlug } })
+      : api.get("/discuss-accounts/me", { headers: { Authorization: `Bearer ${token}` } });
+    const postsRequest = isPublicClub
+      ? accountRequest.then((response) => api.get("/discuss", { params: { email: response.data.email } }).then((postsResponse) => [response, postsResponse]))
+      : Promise.all([
+          accountRequest,
+          api.get("/discuss/mine", { headers: { Authorization: `Bearer ${token}` } }).catch(() => ({ data: [] })),
+        ]);
+
+    postsRequest
       .then(([accountResponse, postsResponse]) => {
         setAccount(accountResponse.data);
         setPosts(postsResponse.data || []);
+        setIsOwner(!isPublicClub);
+        if (isPublicClub && token) {
+          api.get("/discuss-accounts/me", { headers: { Authorization: `Bearer ${token}` } })
+            .then((ownerResponse) => setIsOwner(ownerResponse.data?._id === accountResponse.data?._id))
+            .catch(() => setIsOwner(false));
+        }
         api.get("/alumni", { params: { email: accountResponse.data.email, limit: 1 } })
           .then((legacyResponse) => {
             const legacyProfiles = Array.isArray(legacyResponse.data?.alumni)
@@ -150,17 +193,51 @@ export default function ProfilePage() {
           .catch(() => setHasLegacyProfile(false));
       })
       .catch(() => {
-        localStorage.removeItem("discussToken");
+        if (!isPublicClub) localStorage.removeItem("discussToken");
         setAccount(null);
       })
       .finally(() => setLoading(false));
-  }, []);
+  }, [isPublicClub, publicSlug]);
 
   const logout = () => {
     localStorage.removeItem("discussToken");
     setAccount(null);
     setPosts([]);
     setShowEventForm(false);
+    setShowAccountEditor(false);
+  };
+
+  const openAccountEditor = () => {
+    if (!account) return;
+    setAccountError("");
+    setAccountForm({
+      clubName: account.clubName || "",
+      contactName: account.contactName || "",
+      contactPhone: account.contactPhone || "",
+      website: account.website || "",
+      instagramHandle: account.instagramHandle || "",
+      description: account.description || "",
+    });
+    setShowAccountEditor(true);
+  };
+
+  const saveAccount = async (event: React.FormEvent) => {
+    event.preventDefault();
+    const token = localStorage.getItem("discussToken");
+    if (!token) return;
+    setAccountSaving(true);
+    setAccountError("");
+    try {
+      const formData = new FormData();
+      Object.entries(accountForm).forEach(([key, value]) => formData.append(key, value));
+      const response = await api.patch("/discuss-accounts/me", formData, { headers: { Authorization: `Bearer ${token}` } });
+      setAccount(response.data);
+      setShowAccountEditor(false);
+    } catch (error: unknown) {
+      setAccountError((error as { response?: { data?: { message?: string } } }).response?.data?.message || "Could not update account.");
+    } finally {
+      setAccountSaving(false);
+    }
   };
 
   if (loading) {
@@ -200,6 +277,7 @@ export default function ProfilePage() {
   }
 
   const isMember = account.role === "club_member";
+  const canEdit = isOwner;
   const title = isMember ? account.contactName : account.clubName;
   const publishedPosts = posts.filter((post) => post.status === "approved").length;
   const pendingPosts = posts.filter((post) => post.status === "pending").length;
@@ -218,7 +296,7 @@ export default function ProfilePage() {
             </div>
             <div className="px-4 sm:px-5">
               {posts.length > 0 ? posts.map((post) => (
-                <ProfilePostCard key={post._id} post={post} account={account} />
+                <ProfilePostCard key={post._id} post={post} account={account} canEdit={canEdit} onEditAccount={openAccountEditor} />
               )) : (
                 <p className="ui-empty px-4 py-8 text-sm font-semibold">
                   {isMember ? "No posts published from this legacy account yet." : "No official club posts yet."}
@@ -230,8 +308,8 @@ export default function ProfilePage() {
           <aside className="relative z-20 order-1 mx-auto w-full max-w-2xl self-start lg:sticky lg:top-24 lg:order-2 lg:col-start-2 lg:row-start-1 lg:mx-0 lg:max-h-[calc(100vh-7rem)] lg:max-w-none lg:overflow-y-auto lg:pr-1">
             <div className="relative overflow-hidden bg-transparent p-4 sm:p-4">
           <div className="relative flex flex-col gap-3">
-            <div className="flex min-w-0 items-start gap-2.5">
-              <div className="relative flex h-[7.5rem] w-[7.5rem] shrink-0 items-center justify-center overflow-hidden rounded-full bg-indigo-600 text-xl font-black uppercase text-white shadow-lg shadow-indigo-600/20 ring-4 ring-white sm:h-24 sm:w-24">
+            <div className="grid min-w-0 grid-cols-[7.5rem_minmax(0,1fr)] items-start gap-x-2.5 gap-y-3 sm:grid-cols-[6rem_minmax(0,1fr)]">
+              <div className="relative col-start-1 row-start-1 flex h-[7.5rem] w-[7.5rem] shrink-0 items-center justify-center overflow-hidden rounded-full bg-indigo-600 text-xl font-black uppercase text-white shadow-lg shadow-indigo-600/20 ring-4 ring-white sm:h-24 sm:w-24">
                 {title.slice(0, 1)}
                 {account.logo?.url && (
                   <img
@@ -242,48 +320,40 @@ export default function ProfilePage() {
                   />
                 )}
               </div>
-              <div className="min-w-0 flex-1 pt-1">
+              <div className="col-start-2 row-start-1 min-w-0 pt-1">
                 <h1 className="min-w-0 break-words text-[clamp(1.35rem,6vw,1.7rem)] font-black leading-[1.05] tracking-tight text-slate-950 sm:text-[1.45rem]">
                   {title}
                   {(isMember || account.isAuthorized) && <BadgeCheck aria-label="Verified club" className="ml-1 inline-block h-4 w-4 align-[0.08em] fill-sky-500 text-white sm:h-4 sm:w-4" />}
                 </h1>
                 <p className="mt-1 truncate text-sm font-semibold text-slate-600">{account.email}</p>
-                <p className="mt-1 text-xs leading-4 text-slate-500 sm:max-w-sm">Official updates published by this club account.</p>
-                <div className="mt-2 flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 px-0 text-[11px] font-semibold text-slate-500">
-                    <span className="h-1 w-1 rounded-full bg-slate-400" />
-                    {publishedPosts} published
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 px-0 text-[11px] font-semibold text-slate-500">
-                    <span className="h-1 w-1 rounded-full bg-slate-400" />
-                    {pendingPosts} pending
-                  </span>
+                <div className="mt-1 flex items-center gap-2 whitespace-nowrap text-sm font-bold">
+                  <span className="text-emerald-600">{publishedPosts} published</span>
+                  <span className="font-normal text-slate-300">|</span>
+                  <span className="text-amber-600">{pendingPosts} pending</span>
                 </div>
               </div>
             </div>
-            <div className="relative hidden grid-cols-2 gap-2 sm:grid">
-              <button
-                type="button"
-                onClick={() => setShowEventForm(true)}
-                className="ui-button ui-button-primary inline-flex min-h-12 w-full items-center justify-center gap-1.5 px-2 text-xs font-bold shadow-md shadow-indigo-600/15"
-              >
-                <CalendarPlus className="h-4 w-4" />
-                Register event
+            {canEdit && <div className="mt-2 grid gap-2">
+              <button type="button" onClick={openAccountEditor} className="ui-button ui-button-ghost inline-flex min-h-12 w-full items-center justify-center gap-1.5 px-2 text-xs font-bold">
+                <Pencil className="h-4 w-4" />
+                Edit account
               </button>
-              {hasLegacyProfile && (
-                <Link
-                  href={`/profile/${encodeURIComponent(account.email.split("@")[0])}`}
-                  className="ui-button ui-button-ghost inline-flex min-h-12 w-full items-center justify-center gap-1.5 px-2 text-xs font-bold"
-                >
-                  <UserCircle className="h-4 w-4" />
-                  Legacy profile
-                </Link>
-              )}
-              <button onClick={logout} className="ui-button ui-button-ghost inline-flex min-h-11 w-full items-center justify-center gap-1.5 px-2 text-xs font-bold">
+              <button onClick={logout} className="inline-flex min-h-12 w-full items-center justify-center gap-1.5 rounded-[var(--ui-radius-control)] border border-rose-200 bg-rose-50 px-2 text-xs font-bold text-rose-700 transition hover:border-rose-300 hover:bg-rose-100">
                 <LogOut className="h-4 w-4" />
                 Logout
               </button>
-            </div>
+            </div>}
+            {account.description?.trim() && <p className="mt-3 px-1 text-sm leading-6 text-slate-600">{account.description}</p>}
+            {canEdit && <div className="mt-3 grid grid-cols-2 gap-2">
+              {hasLegacyProfile && (
+                <Link href={`/profile/${encodeURIComponent(account.email.split("@")[0])}`} className="ui-button ui-button-ghost inline-flex min-h-12 w-full items-center justify-center gap-1.5 px-2 text-xs font-bold">
+                  <UserCircle className="h-4 w-4" /> Legacy profile
+                </Link>
+              )}
+              <button type="button" onClick={() => setShowEventForm(true)} className={`ui-button ui-button-primary inline-flex min-h-12 w-full items-center justify-center gap-1.5 px-2 text-xs font-bold shadow-md shadow-indigo-600/15 ${hasLegacyProfile ? "" : "col-span-2"}`}>
+                <CalendarPlus className="h-4 w-4" /> Register event
+              </button>
+            </div>}
           </div>
 
           {showEventForm && (
@@ -302,38 +372,56 @@ export default function ProfilePage() {
             </div>
           )}
 
-            </div>
-            <div className="hidden border-t border-slate-200 bg-transparent sm:block">
-              <button type="button" onClick={() => setShowContact((value) => !value)} className="flex min-h-12 w-full items-center justify-between gap-3 px-1 text-left">
-                <span className="text-sm font-black text-slate-800">Contact</span>
-                <ChevronDown className={`h-4 w-4 text-slate-500 transition-transform ${showContact ? "rotate-180" : ""}`} />
-              </button>
-              {showContact && (
-                <p className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-700">
-                  <Mail className="h-4 w-4 shrink-0 text-indigo-600" />
-                  <span className="truncate">{account.email}</span>
-                </p>
-              )}
-            </div>
-
-            {!isMember && (
-              <div className="hidden border-b border-slate-200 bg-transparent sm:block">
-                <button type="button" onClick={() => setShowClubStatus((value) => !value)} className="flex min-h-12 w-full items-center justify-between gap-3 px-1 text-left">
-                  <span className="flex items-center gap-2 text-sm font-black text-slate-800"><BadgeCheck className="h-4 w-4 text-indigo-600" /> Club status</span>
-                  <ChevronDown className={`h-4 w-4 text-slate-500 transition-transform ${showClubStatus ? "rotate-180" : ""}`} />
-                </button>
-                {showClubStatus && (
-                  <div className="pb-4">
-                    <p className="text-sm leading-5 text-slate-600">
-                      Verified club managers and publishers can create official announcements from the Discuss page.
-                    </p>
-                    <Link href="/discuss" className="ui-button ui-button-primary mt-4 inline-flex min-h-11 w-full items-center justify-center px-3 py-2 text-sm font-bold shadow-none hover:shadow-none">
-                      Open Discuss
-                    </Link>
+          {showAccountEditor && (
+            <div className="fixed inset-0 z-[210] flex items-center justify-center overflow-y-auto bg-slate-950/55 p-4 sm:p-6" onClick={() => setShowAccountEditor(false)}>
+              <form onSubmit={saveAccount} onClick={(event) => event.stopPropagation()} className="my-0 max-h-[calc(100dvh-2rem)] w-full max-w-3xl overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl sm:max-h-[calc(100dvh-3rem)] sm:p-8">
+                <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-4">
+                  <div>
+                    <h2 className="text-2xl font-black text-slate-950">Edit account</h2>
+                    <p className="mt-1 text-sm text-slate-500">Update your public account details and description.</p>
                   </div>
-                )}
-              </div>
-            )}
+                  <button type="button" onClick={() => setShowAccountEditor(false)} className="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700" aria-label="Close editor">
+                    <X className="h-5 w-5" />
+                  </button>
+                </div>
+                {accountError && <p role="alert" className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2.5 text-sm font-semibold text-rose-700">{accountError}</p>}
+                <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                  {([
+                    ["clubName", "Club name"],
+                    ["contactName", "Contact name"],
+                    ["contactPhone", "Phone"],
+                    ["website", "Website"],
+                    ["instagramHandle", "Instagram handle"],
+                  ] as const).map(([field, label]) => (
+                    <label key={field} className="text-sm font-bold text-slate-700">
+                      {label}
+                      <input
+                        type={field === "contactPhone" ? "tel" : field === "website" ? "url" : "text"}
+                        inputMode={field === "contactPhone" ? "tel" : undefined}
+                        autoComplete={field === "contactPhone" ? "tel" : field === "website" ? "url" : "off"}
+                        value={accountForm[field]}
+                        onChange={(event) => setAccountForm((current) => ({ ...current, [field]: event.target.value }))}
+                        className="mt-2 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-base font-medium text-slate-900 outline-none transition focus:border-indigo-400 focus:bg-white focus:ring-4 focus:ring-indigo-100"
+                      />
+                    </label>
+                  ))}
+                  <label className="text-sm font-bold text-slate-700 sm:col-span-2">
+                    Account description
+                    <textarea rows={5} maxLength={500} value={accountForm.description} onChange={(event) => setAccountForm((current) => ({ ...current, description: event.target.value }))} placeholder="Tell people about your club or account..." className="mt-2 w-full resize-y rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-base font-medium leading-6 text-slate-900 outline-none transition focus:border-indigo-400 focus:bg-white focus:ring-4 focus:ring-indigo-100" />
+                    <span className="mt-1.5 block text-xs font-medium text-slate-400">{accountForm.description.length}/500</span>
+                  </label>
+                </div>
+                <div className="mt-5 flex justify-end gap-2 border-t border-slate-100 pt-4">
+                  <button type="button" onClick={() => setShowAccountEditor(false)} className="ui-button ui-button-ghost px-5 py-3 text-base font-bold">Cancel</button>
+                  <button type="submit" disabled={accountSaving} className="ui-button ui-button-primary inline-flex items-center gap-2 px-5 py-3 text-base font-bold disabled:opacity-60">
+                    <Save className="h-4 w-4" /> {accountSaving ? "Saving..." : "Save changes"}
+                  </button>
+                </div>
+              </form>
+            </div>
+          )}
+
+            </div>
           </aside>
         </div>
       </section>

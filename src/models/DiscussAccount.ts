@@ -9,6 +9,7 @@ export interface IDiscussAccountDocument extends Document {
   email: string;
   password?: string;
   instagramHandle?: string;
+  description?: string;
   googleId?: string;
   role: "club_member" | "club_manager" | "publisher";
   isAuthorized: boolean;
@@ -29,6 +30,7 @@ const discussAccountSchema = new Schema<IDiscussAccountDocument>(
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
     password: { type: String },
     instagramHandle: { type: String, trim: true, default: "" },
+    description: { type: String, trim: true, default: "" },
     googleId: { type: String, unique: true, sparse: true },
     role: { type: String, enum: ["club_member", "club_manager", "publisher"], default: "club_member" },
     isAuthorized: { type: Boolean, default: false },
