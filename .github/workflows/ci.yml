@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   build:
-    name: Lint and build
+    name: Lint, build, and deploy
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -35,6 +35,19 @@ jobs:
       - name: Build
         run: npm run build
         env:
+          MONGODB_URI: mongodb://localhost:27017/ci-dummy
+          JWT_SECRET: ci-dummy-secret
+          ADMIN_SETUP_KEY: ci-dummy-key
+          CLOUDINARY_CLOUD_NAME: ci-dummy
+          CLOUDINARY_API_KEY: ci-dummy
+          CLOUDINARY_API_SECRET: ci-dummy
+
+      - name: Deploy to Netlify
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: npx --yes netlify-cli@latest deploy --prod --build --site "$NETLIFY_SITE_ID"
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
           MONGODB_URI: mongodb://localhost:27017/ci-dummy
           JWT_SECRET: ci-dummy-secret
           ADMIN_SETUP_KEY: ci-dummy-key
