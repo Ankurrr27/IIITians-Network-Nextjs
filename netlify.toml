@@ -1,0 +1,16 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+[build]
+  # Builds the Docusaurus docs (prebuild) and then the Next.js app, which serves them at /docs.
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  # The Cloudinary cloud name is public (it is part of every res.cloudinary.com URL) and
+  # matches the project's own name, so it appears throughout the source. All other
+  # secrets are still scanned.
+  SECRETS_SCAN_OMIT_KEYS = "CLOUDINARY_CLOUD_NAME"
+
+# Set explicitly because the repo contains both Next.js and Docusaurus.
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
