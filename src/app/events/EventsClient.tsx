@@ -3,6 +3,9 @@
 import { useEffect, useMemo, useState } from "react";
 import type { IEvent } from "@/types";
 import EventCard from "@/components/events/EventCard";
+import AddEventForm from "@/components/events/AddEventForm";
+import api from "@/lib/apiClient";
+import type { IAlumni } from "@/types";
 import PageHeader, { pageHeaderControlClass } from "@/components/PageHeader";
 import { notifyPageEntry } from "@/utils/appNotifications";
 
@@ -16,6 +19,9 @@ export default function EventsClient({ initialEvents }: Props) {
   const [search, setSearch] = useState("");
   const [sortBy, setSortBy] = useState("newest");
   const [currentPage, setCurrentPage] = useState(1);
+  const [legacyProfile, setLegacyProfile] = useState<IAlumni | null>(null);
+  const [showSubmitForm, setShowSubmitForm] = useState(false);
+  const [loadingProfile, setLoadingProfile] = useState(false);
 
   useEffect(() => {
     notifyPageEntry("Events page loaded", "Discover upcoming events across IIITs.", "page-events-loaded");
@@ -48,19 +54,35 @@ export default function EventsClient({ initialEvents }: Props) {
   const totalPages = Math.ceil(filtered.length / ITEMS_PER_PAGE);
   const paginated = filtered.slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE);
 
+  const handleAddEvent = async () => {
+    const token = localStorage.getItem("legacyProfileToken");
+    if (!token) {
+      window.location.href = "/legacy/profile";
+      return;
+    }
+
+    setLoadingProfile(true);
+    try {
+      const response = await api.get<{ profile: IAlumni }>("/alumni/profile/me", {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      setLegacyProfile(response.data.profile);
+      setShowSubmitForm(true);
+    } catch {
+      window.location.href = "/legacy/profile";
+    } finally {
+      setLoadingProfile(false);
+    }
+  };
+
   return (
     <section className="ui-page-bg relative min-h-screen pb-10 pt-24 sm:pb-12 sm:pt-28">
       <div className="pointer-events-none absolute inset-0 opacity-60 [background-image:radial-gradient(circle_at_20%_20%,rgba(59,130,246,0.16),transparent_0_22%),radial-gradient(circle_at_80%_18%,rgba(125,211,252,0.18),transparent_0_20%),radial-gradient(circle_at_72%_72%,rgba(96,165,250,0.12),transparent_0_24%)]" />
 
       <div className="ui-page-shell relative z-10">
         <PageHeader
-          title={
-            <span className="ui-heading-row">
-              <span>Events Across The</span>
-              <span className="ui-title-accent">IIITians Network</span>
-            </span>
-          }
-          description="Discover upcoming events, hackathons, and fests from different clubs and colleges across the IIIT ecosystem."
+          title={null}
+          description={null}
           searchValue={search}
           onSearchChange={setSearch}
           searchPlaceholder="Search events, colleges, clubs..."
@@ -77,14 +99,32 @@ export default function EventsClient({ initialEvents }: Props) {
             </select>
           }
           actions={
-            <a
-              href="/discuss?clubAccount=true"
-              className="ui-button ui-button-primary inline-flex h-11 shrink-0 items-center justify-center gap-1.5 px-4 text-sm font-bold tracking-wide w-full sm:w-auto"
+            <button
+              type="button"
+              onClick={handleAddEvent}
+              disabled={loadingProfile}
+              className="ui-button ui-button-primary inline-flex h-11 shrink-0 items-center justify-center gap-1.5 px-4 text-sm font-bold tracking-wide w-full sm:w-auto disabled:opacity-60"
             >
-              Add Your Event
-            </a>
+              {loadingProfile ? "Loading profile..." : "Add Your Event"}
+            </button>
           }
         />
+
+        {showSubmitForm && legacyProfile && (
+          <div className="fixed inset-0 z-[200] flex overflow-y-auto bg-slate-950/55 p-3 sm:p-6" onClick={() => setShowSubmitForm(false)}>
+            <div className="my-auto max-h-[calc(100dvh-1.5rem)] w-full max-w-3xl overflow-y-auto rounded-2xl bg-white p-4 shadow-2xl sm:max-h-[calc(100dvh-3rem)] sm:p-6" onClick={(event) => event.stopPropagation()}>
+              <AddEventForm
+                editingEvent={null}
+                legacyProfile={legacyProfile}
+                onSuccess={() => {
+                  setShowSubmitForm(false);
+                  window.alert("Event submitted for approval. It will appear after admin approval.");
+                }}
+                onCancel={() => setShowSubmitForm(false)}
+              />
+            </div>
+          </div>
+        )}
 
         <EventsGrid events={paginated} />
 

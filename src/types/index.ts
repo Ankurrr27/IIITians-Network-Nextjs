@@ -57,6 +57,9 @@ export interface IEvent {
   isPublished?: boolean;
   banner?: CloudinaryAsset;
   sourceDiscussPostId?: string | null;
+  status?: "pending" | "approved" | "rejected";
+  submittedByEmail?: string;
+  submittedByName?: string;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -185,6 +188,7 @@ export interface IDiscussAccount {
   contactPhone?: string;
   website?: string;
   instagramHandle?: string;
+  description?: string;
   email: string;
   role: "club_member" | "club_manager" | "publisher";
   isAuthorized: boolean;

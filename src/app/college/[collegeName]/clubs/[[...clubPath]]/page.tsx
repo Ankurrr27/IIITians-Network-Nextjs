@@ -190,46 +190,49 @@ export default function CollegeClubsPage() {
   if (loading) return <LoadingSkeleton />;
 
   return (
-    <div className="relative min-h-screen bg-[#fcfdfe] pb-16 pt-20 sm:pb-20 sm:pt-24">
-      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6">
-        <div className="mb-5">
+    <div className="ui-page-bg min-h-screen pb-16 pt-20 sm:pb-20 sm:pt-24">
+      <div className="ui-page-shell">
+        <div className="mb-6">
           <Link
             href="/colleges"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-indigo-600 transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 transition-colors hover:text-indigo-600"
           >
             <ArrowLeft size={13} /> Colleges Directory
           </Link>
 
           <div className="mt-4 max-w-3xl">
-            <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+            <h1 className="ui-title">
               {collegeName} <span className="text-indigo-600">Network</span>
             </h1>
-            <p className="mt-1 text-xs font-medium text-slate-400">
+            <p className="ui-subtitle mt-3">
               Verified student communities and institutional archives.
             </p>
           </div>
         </div>
 
-        <div className="grid gap-5 lg:grid-cols-[1.1fr_0.9fr] xl:grid-cols-[1.2fr_0.8fr]">
-          <div className="space-y-2">
-            <div className="flex items-center justify-between px-1 mb-2">
-              <h3 className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400 flex items-center gap-1.5">
+        <div className="grid gap-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(20rem,0.85fr)]">
+          <div className="space-y-3">
+            <div className="flex flex-col gap-3 px-1 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h3 className="flex items-center gap-2 text-sm font-bold text-slate-900">
                 <LayoutGrid size={13} />
                 Active Communities ({filteredClubs.length})
-              </h3>
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={13} />
+                </h3>
+                <p className="mt-1 text-xs font-medium text-slate-500">Explore verified clubs and student-led initiatives.</p>
+              </div>
+              <div className="relative w-full sm:w-52">
+                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={14} />
                 <input
                   type="text"
                   placeholder="Search..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="rounded-full border border-slate-200 bg-white py-1.5 pl-8 pr-3 text-xs font-medium outline-none transition focus:ring-2 focus:ring-indigo-200 text-slate-800 w-36 sm:w-48"
+                  className="ui-control w-full pl-9 pr-3 text-sm font-medium text-slate-800 outline-none placeholder:text-slate-400 focus:border-indigo-300 focus:ring-4 focus:ring-indigo-100"
                 />
               </div>
             </div>
 
-            <div className="grid gap-1.5">
+            <div className="grid gap-2.5">
               {filteredClubs.length === 0 ? (
                 <EmptyState onReset={() => setSearchQuery("")} />
               ) : (
@@ -418,14 +421,14 @@ function ClubCard({ club, isSelected, onClick, index }: ClubCardProps) {
       animate={{ opacity: 1, x: 0 }}
       transition={{ delay: index * 0.01 }}
       onClick={onClick}
-      className={`group relative flex w-full items-center gap-3 rounded-xl border p-3 text-left transition-all duration-200 ${
+      className={`group relative flex w-full items-center gap-3 rounded-[var(--ui-radius-card)] border p-3 text-left transition-all duration-200 ${
         isSelected
           ? "border-indigo-300 bg-indigo-50/60 shadow-sm ring-1 ring-indigo-200/60"
-          : "border-slate-100 bg-white hover:border-slate-200 hover:bg-slate-50"
+          : "border-slate-200 bg-white hover:border-indigo-200 hover:bg-slate-50"
       }`}
     >
       <div
-        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-sm font-bold transition-all duration-300 ${
+        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-sm font-bold transition-all duration-300 ${
           isSelected
             ? "bg-indigo-600 text-white"
             : "bg-slate-100 text-slate-400 group-hover:bg-indigo-50 group-hover:text-indigo-500"
@@ -607,19 +610,19 @@ function ClubInfoPanel({ club, onClose, isMobile = false, events = [] }: ClubInf
 
 function IntroductionCard({ name, college }: { name: string; college?: ICollege }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-white p-8 text-center">
+    <div className="ui-panel flex min-h-[300px] flex-col items-center justify-center p-8 text-center">
       {college?.logo?.url ? (
-        <div className="relative mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-white shadow-md ring-1 ring-slate-100 p-3">
+        <div className="relative mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-white p-3 shadow-sm ring-1 ring-slate-100">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={college.logo.url} alt={`${name} logo`} className="h-full w-full object-contain" />
         </div>
       ) : (
-        <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-indigo-50 text-indigo-500 mb-4 border border-indigo-100">
+        <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-xl border border-indigo-100 bg-indigo-50 text-indigo-500">
           <Users size={26} />
         </div>
       )}
-      <h3 className="text-base font-semibold text-slate-800">Institute Ecosystem</h3>
-      <p className="mt-2 text-xs font-medium leading-relaxed text-slate-400 max-w-[240px]">
+      <h3 className="text-lg font-bold text-slate-900">Institute Ecosystem</h3>
+      <p className="mt-2 max-w-[260px] text-sm leading-relaxed text-slate-500">
         Select an entity from {name} to view its verified community records.
       </p>
     </div>

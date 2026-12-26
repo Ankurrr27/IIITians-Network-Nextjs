@@ -39,6 +39,7 @@ export default function EventsAdminPage() {
             limit: itemsPerPage,
             search,
             sortBy,
+            status: "all",
           },
         });
         if (!active) return;
@@ -97,6 +98,18 @@ export default function EventsAdminPage() {
     } catch (err) {
       console.error("Failed to delete event:", err);
       alert("Failed to delete event.");
+    }
+  };
+
+  const handleStatusChange = async (id: string, status: "approved" | "rejected") => {
+    try {
+      const formData = new FormData();
+      formData.append("status", status);
+      const response = await api.patch(`/events/${id}`, formData, { headers: { "Content-Type": "multipart/form-data" } });
+      setEvents((current) => current.map((event) => event._id === id ? response.data : event));
+    } catch (error) {
+      console.error("Failed to update event status:", error);
+      alert("Failed to update event status.");
     }
   };
 
@@ -186,6 +199,7 @@ export default function EventsAdminPage() {
                 event={event}
                 onEdit={handleEdit}
                 onDelete={handleDelete}
+                onStatusChange={handleStatusChange}
               />
             ))}
             {events.length === 0 && (

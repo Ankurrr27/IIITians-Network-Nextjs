@@ -356,10 +356,10 @@ function OfficialPostRow({
             </button>
           )}
            {coverUrl && (
-             <a href={coverUrl} target="_blank" rel="noreferrer" className="mt-3 block w-full overflow-hidden rounded-xl bg-slate-100">
+             <div className="mt-3 block w-full overflow-hidden rounded-xl bg-slate-100">
                {/* eslint-disable-next-line @next/next/no-img-element */}
                <img src={coverUrl} alt={post.title} className="h-auto max-h-[28rem] w-full object-contain" />
-             </a>
+             </div>
            )}
           <div className="mt-3 flex flex-wrap items-center gap-3 text-xs sm:text-sm text-slate-500">
             <button
@@ -543,6 +543,16 @@ function DiscussPageClient() {
   const [logoUploading, setLogoUploading] = useState(false);
 
   useEffect(() => {
+    if (!panelMode) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [panelMode]);
+
+  useEffect(() => {
     let active = true;
 
     fetch("/api/discuss-accounts/google")
@@ -616,19 +626,19 @@ function DiscussPageClient() {
   }, [activeTopic, queries, search, querySort]);
 
   const exploreItems = useMemo(() => [
-    ...approvedPosts.slice(0, 4).map((post) => ({
+    ...approvedPosts.map((post) => ({
       id: post._id,
       label: post.type,
       title: post.title,
       subtitle: post.clubName,
     })),
-    ...queries.slice(0, 3).map((query) => ({
+    ...queries.map((query) => ({
       id: query.id,
       label: query.category,
       title: query.title,
       subtitle: `${query.replies} replies`,
     })),
-  ].slice(0, 6), [approvedPosts, queries]);
+  ], [approvedPosts, queries]);
 
   const loadPosts = async () => {
     setLoading(true);
@@ -1088,6 +1098,12 @@ function DiscussPageClient() {
           <div className="grid w-full grid-cols-2 gap-2 md:w-auto md:shrink-0 lg:w-full">
             <button onClick={openComposer} className="inline-flex min-h-10 items-center justify-center whitespace-nowrap rounded-xl bg-indigo-600 px-3 py-2 text-xs font-bold text-white transition hover:bg-indigo-700">Post update</button>
             <button onClick={openClubAccountPanel} className="inline-flex min-h-10 items-center justify-center whitespace-nowrap rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-slate-700 transition hover:bg-slate-50">Account</button>
+            <Link
+              href={`/club/${encodeURIComponent(account.email.split("@")[0])}`}
+              className="col-span-2 inline-flex min-h-9 items-center justify-center gap-1.5 rounded-xl border border-indigo-100 bg-indigo-50/70 px-3 py-2 text-xs font-bold text-indigo-700 transition hover:border-indigo-200 hover:bg-indigo-100"
+            >
+              Open club profile <ExternalLink className="h-3.5 w-3.5" />
+            </Link>
           </div>
         </div>
       ) : (
@@ -1223,8 +1239,8 @@ function DiscussPageClient() {
         <aside className="min-w-0 space-y-3 px-4 sm:px-0 lg:sticky lg:top-24 lg:self-start">
           <div className="hidden lg:block">{renderClubAccountCard()}</div>
           <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-            <h2 className="flex items-center gap-2 text-lg font-bold text-slate-950"><BookOpen className="h-5 w-5" /> Explore</h2>
-            <div className="mt-4 space-y-4">
+            <h2 className="flex items-center gap-2 text-lg font-bold text-slate-950"><BookOpen className="h-5 w-5" /> Explore topics</h2>
+            <div className="custom-scrollbar mt-4 max-h-[32rem] space-y-4 overflow-y-auto pr-1 overscroll-contain">
               {exploreItems.map((item) => (
                 <div key={item.id} className="border-b border-slate-100 pb-4 last:border-0 last:pb-0">
                   {item.label !== "announcement" && (
@@ -1245,35 +1261,52 @@ function DiscussPageClient() {
       </div>
 
       {panelMode && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-slate-950/30" onClick={closePanel}>
-          <div className="h-[100dvh] w-full max-w-md overflow-y-auto overscroll-contain bg-white shadow-2xl sm:max-w-lg lg:max-w-xl" onClick={(e) => e.stopPropagation()}>
-            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-100 bg-white/95 px-4 py-3.5 shadow-sm backdrop-blur sm:px-6 sm:py-4">
+        <div className="fixed inset-0 z-50 flex justify-end overflow-hidden bg-slate-950/30" onClick={closePanel}>
+          <div className="h-[100dvh] max-h-[100dvh] w-full max-w-md overflow-y-auto overscroll-contain bg-white shadow-2xl sm:max-w-lg lg:max-w-xl" onClick={(e) => e.stopPropagation()}>
+            <div className={`sticky top-0 z-10 flex items-center justify-between border-b px-4 py-3.5 shadow-sm backdrop-blur sm:px-6 sm:py-4 ${panelMode === "composer" && editingId ? "border-indigo-200 bg-gradient-to-r from-indigo-50 via-white to-violet-50/70" : "border-slate-100 bg-white/95"}`}>
               <div className="flex min-w-0 items-center gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+                <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${panelMode === "composer" && editingId ? "bg-indigo-600 text-white shadow-lg shadow-indigo-600/20" : "bg-indigo-50 text-indigo-600"}`}>
                   {panelMode === "composer" ? <Send className="h-5 w-5" /> : <ShieldCheck className="h-5 w-5" />}
                 </div>
                 <div className="min-w-0">
-                  <h2 className="truncate font-bold text-slate-900">{panelMode === "composer" ? (editingId ? "Edit post" : "Post update") : "Club account"}</h2>
-                  <p className="mt-0.5 text-xs text-slate-500">{panelMode === "composer" ? "Share an update with the network" : "Manage your club presence and posts"}</p>
+                  <div className="flex items-center gap-2">
+                    <h2 className="truncate font-bold text-slate-900">{panelMode === "composer" ? (editingId ? "Edit post" : "Post update") : "Club account"}</h2>
+                    {panelMode === "composer" && editingId && <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-indigo-700">Draft refresh</span>}
+                  </div>
+                  <p className="mt-0.5 text-xs text-slate-500">{panelMode === "composer" ? (editingId ? "Polish your update before saving" : "Share an update with the network") : "Manage your club presence and posts"}</p>
                 </div>
               </div>
               <button onClick={closePanel} className="ml-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-slate-500 transition hover:bg-slate-100 hover:text-slate-900" aria-label="Close panel"><X className="h-5 w-5" /></button>
             </div>
-            <div className="space-y-4 p-4 sm:p-6">
+            <div className={`space-y-4 p-4 sm:p-6 ${panelMode === "composer" ? "bg-gradient-to-b from-slate-50/80 via-white to-white" : ""}`}>
               {panelMode === "composer" ? (
                 <>
                   {postState.error && <Message tone="error">{postState.error}</Message>}
                   {postState.success && <Message tone="success">{postState.success}</Message>}
                   <form onSubmit={handleSubmitPost} className="space-y-4">
-                    <input required placeholder="Title" value={postForm.title} onChange={(e) => setPostForm({ ...postForm, title: e.target.value })} className={input} />
-                    <select value={postForm.type} onChange={(e) => setPostForm({ ...postForm, type: e.target.value })} className={input}>
-                      {POST_TYPES.map((t) => <option key={t}>{t}</option>)}
-                    </select>
-                    <input placeholder="Action link (optional)" value={postForm.actionLink} onChange={(e) => setPostForm({ ...postForm, actionLink: e.target.value })} className={input} />
+                    <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+                      <div className="mb-4 flex items-center justify-between">
+                        <div>
+                          <p className="text-sm font-bold text-slate-900">Tell the network</p>
+                          <p className="mt-0.5 text-xs text-slate-500">Start with a clear headline and post type.</p>
+                        </div>
+                        <Sparkles className="h-4 w-4 text-indigo-500" />
+                      </div>
+                      <div className="space-y-3">
+                        <input required placeholder="Give your post a headline" value={postForm.title} onChange={(e) => setPostForm({ ...postForm, title: e.target.value })} className={`${input} text-base font-semibold`} />
+                        <div className="grid gap-3 sm:grid-cols-2">
+                          <select value={postForm.type} onChange={(e) => setPostForm({ ...postForm, type: e.target.value })} className={input} aria-label="Post type">
+                            {POST_TYPES.map((t) => <option key={t}>{t}</option>)}
+                          </select>
+                          <input placeholder="Action link (optional)" value={postForm.actionLink} onChange={(e) => setPostForm({ ...postForm, actionLink: e.target.value })} className={input} />
+                        </div>
+                      </div>
+                    </div>
                     {postForm.type === "event" && (
-                      <input type="date" required value={postForm.eventDate} onChange={(e) => setPostForm({ ...postForm, eventDate: e.target.value })} className={input} />
+                      <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-4"><label className="mb-2 block text-xs font-bold uppercase tracking-wider text-amber-800">Event date</label><input type="date" required value={postForm.eventDate} onChange={(e) => setPostForm({ ...postForm, eventDate: e.target.value })} className={`${input} border-amber-200 bg-white`} /></div>
                     )}
-                    <div>
+                    <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+                      <div className="mb-3 flex items-center justify-between"><p className="text-sm font-bold text-slate-900">Your message</p><span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Markdown links supported</span></div>
                       <button type="button" onClick={() => {
                         const url = window.prompt("Enter link URL:");
                         const text = window.prompt("Enter link text:");
@@ -1282,10 +1315,10 @@ function DiscussPageClient() {
                         <LinkIcon className="h-3.5 w-3.5" />
                         Add inline link
                       </button>
-                      <textarea required rows={6} placeholder="Description... (You can use [Text](URL) for links)" value={postForm.description} onChange={(e) => setPostForm({ ...postForm, description: e.target.value })} className={`${input} resize-none`} />
+                      <textarea required rows={6} placeholder="What should the community know?" value={postForm.description} onChange={(e) => setPostForm({ ...postForm, description: e.target.value })} className={`${input} resize-none leading-6`} />
                     </div>
-                    <div>
-                      <label className="mb-2 block text-xs font-bold uppercase tracking-widest text-slate-400">Attach Images</label>
+                    <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+                      <div className="mb-3 flex items-center justify-between"><div><p className="text-sm font-bold text-slate-900">Visuals</p><p className="mt-0.5 text-xs text-slate-500">Choose a crop style after selecting an image.</p></div><ImageIcon className="h-4 w-4 text-indigo-500" /></div>
                       <div className="flex flex-wrap gap-2">
                         {postPhotos.map((f, i) => (
                           <div key={`${f.name}-${i}`} className="relative h-16 w-16 overflow-hidden rounded-xl ring-1 ring-slate-200">
@@ -1298,7 +1331,7 @@ function DiscussPageClient() {
                         <input id="discuss-photo-input" type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) setRawCropFile(f); e.target.value = ""; }} />
                       </div>
                     </div>
-                    <button type="submit" disabled={postState.loading} className="inline-flex items-center gap-2 rounded-xl bg-slate-950 px-5 py-3 text-sm font-semibold text-white disabled:opacity-60">
+                    <button type="submit" disabled={postState.loading} className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-indigo-600/20 transition hover:from-indigo-700 hover:to-violet-700 disabled:opacity-60">
                       <Send className="h-4 w-4" /> {postState.loading ? "Saving..." : editingId ? "Save changes" : "Publish"}
                     </button>
                   </form>
@@ -1491,7 +1524,7 @@ function DiscussPageClient() {
       {rawCropFile && (
         <ImageCropModal
           file={rawCropFile}
-          aspect={16 / 9}
+          aspect={1}
           onClose={() => setRawCropFile(null)}
           onCrop={(cropped) => { setPostPhotos((ps) => [...ps, cropped]); setRawCropFile(null); }}
         />

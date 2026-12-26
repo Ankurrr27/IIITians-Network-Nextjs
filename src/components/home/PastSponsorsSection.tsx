@@ -35,7 +35,7 @@ export default function PastSponsorsSection() {
         </div>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           {sponsors.map((sponsor) => {
-            const card = <div className="flex min-h-28 flex-col items-center justify-center rounded-xl border border-slate-200 bg-slate-50 p-4 text-center transition hover:border-indigo-200 hover:bg-white hover:shadow-sm"><img src={sponsor.logoUrl} alt={sponsor.name} className="max-h-10 max-w-[130px] object-contain" /><span className="mt-3 text-xs font-semibold text-slate-700">{sponsor.name}</span></div>;
+            const card = <div className="flex min-h-32 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 p-2 text-center transition hover:border-indigo-200 hover:bg-white hover:shadow-sm"><img src={sponsor.logoUrl} alt={sponsor.name} className="h-28 w-full max-w-none object-contain" /></div>;
             return sponsor.website ? <a key={sponsor._id} href={sponsor.website} target="_blank" rel="noreferrer" title={`Visit ${sponsor.name}`}>{card}</a> : <div key={sponsor._id}>{card}</div>;
           })}
         </div>

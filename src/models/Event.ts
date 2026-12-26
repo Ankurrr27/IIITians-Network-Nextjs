@@ -9,6 +9,9 @@ export interface IEventDocument extends Document {
   link?: string;
   banner?: { public_id?: string; url?: string };
   sourceDiscussPostId?: mongoose.Types.ObjectId | null;
+  status?: "pending" | "approved" | "rejected";
+  submittedByEmail?: string;
+  submittedByName?: string;
   createdAt?: Date;
   updatedAt?: Date;
 }
@@ -28,6 +31,9 @@ const eventSchema = new Schema<IEventDocument>(
       default: null,
       index: true,
     },
+    status: { type: String, enum: ["pending", "approved", "rejected"], default: "approved", index: true },
+    submittedByEmail: { type: String, trim: true, lowercase: true, index: true },
+    submittedByName: { type: String, trim: true },
   },
   { timestamps: true }
 );

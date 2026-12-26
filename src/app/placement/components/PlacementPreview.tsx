@@ -17,7 +17,7 @@ export default function PlacementPreview({ onSelectCollege }: PlacementPreviewPr
 
   useEffect(() => {
     api.get("/placements")
-      .then((res) => setItems(summarizePlacementCollection(res.data || []).slice(0, 9)))
+      .then((res) => setItems(summarizePlacementCollection(res.data || [])))
       .catch(() => setItems([]))
       .finally(() => setLoading(false));
   }, []);
@@ -36,7 +36,7 @@ export default function PlacementPreview({ onSelectCollege }: PlacementPreviewPr
     <section className="pt-2">
       {loading ? (
         <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
-          {Array.from({ length: 9 }).map((_, index) => (
+              {Array.from({ length: 31 }).map((_, index) => (
             <div key={index} className="animate-pulse rounded-2xl border border-slate-200/80 bg-white p-4">
               <div className="h-4 w-2/3 rounded bg-slate-200/70" />
               <div className="mt-2 h-3 w-1/3 rounded bg-slate-100" />

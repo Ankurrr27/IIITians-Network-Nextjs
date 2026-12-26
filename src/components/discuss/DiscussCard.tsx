@@ -67,12 +67,7 @@ export default function DiscussCard({ post, onApprove, onReject, onDelete }: Dis
 
       {/* ─── Desktop layout: horizontal ─── */}
       <div className="hidden md:grid md:min-h-[11rem] md:grid-cols-[20rem_minmax(0,1fr)]">
-        <a
-          href={coverUrl}
-          target="_blank"
-          rel="noreferrer"
-          className="relative block min-h-44 overflow-hidden bg-slate-950 lg:min-h-full"
-        >
+        <div className="relative block min-h-44 overflow-hidden bg-slate-950 lg:min-h-full">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={coverUrl}
@@ -84,7 +79,7 @@ export default function DiscussCard({ post, onApprove, onReject, onDelete }: Dis
               +{images.length - 1} photos
             </span>
           )}
-        </a>
+        </div>
 
         <div className="flex flex-col justify-center gap-2 p-4 sm:p-5">
           {/* Meta row */}

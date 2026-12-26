@@ -10,12 +10,12 @@ export const metadata: Metadata = {
     "student community leaders"
   ],
   alternates: {
-    canonical: "https://iiitiansnetwork.in/team",
+    canonical: "https://www.iiitiansnetwork.in/team",
   },
   openGraph: {
     title: "Our Team & Contributors | IIITians Network",
     description: "Meet the coordinators, developers, and designers building the nationwide IIIT network.",
-    url: "https://iiitiansnetwork.in/team",
+    url: "https://www.iiitiansnetwork.in/team",
     type: "website",
   },
 };
@@ -29,13 +29,13 @@ export default function TeamLayout({ children }: { children: React.ReactNode }) 
         "@type": "ListItem",
         "position": 1,
         "name": "Home",
-        "item": "https://iiitiansnetwork.in"
+        "item": "https://www.iiitiansnetwork.in"
       },
       {
         "@type": "ListItem",
         "position": 2,
         "name": "Team",
-        "item": "https://iiitiansnetwork.in/team"
+        "item": "https://www.iiitiansnetwork.in/team"
       }
     ]
   };
